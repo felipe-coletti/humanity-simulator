@@ -46,8 +46,8 @@ class HUD:
         for human in world.humans_at(x, y):
             if human.alive:
                 lines.append(
-                    f'human {human.id} · hunger {human.hunger:.0f} · '
-                    f'thirst {human.thirst:.0f} · {human.goal.value}'
+                    f'human {human.id} · satiety {human.satiety:.0f} · '
+                    f'hydration {human.hydration:.0f} · {human.goal.value}'
                 )
             else:
                 lines.append(f'human {human.id} · dead')

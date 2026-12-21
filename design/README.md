@@ -196,7 +196,7 @@ The world is generated from a seed: the same seed always produces the same world
 
 ### Humans
 
-For now humans only survive. Hunger and thirst grow from 0 to 100; reaching 100 kills. At 45 the human goes after the most urgent need: it walks (shortest path, around water) to a tile next to water and drinks, or to a mature wheat plant and eats it straight from the plant, which goes back to its first stage. Otherwise it wanders and rests. Every random choice comes from the world's seed, so the same seed replays the same story.
+For now humans only survive. Satiety and hydration start at 100 and fall over time; reaching 0 kills. At 55 or below, the human goes after whichever is lower: it walks (shortest path, around water) to a tile next to water and drinks, or to a mature wheat plant and eats it straight from the plant, which goes back to its first stage. Otherwise it wanders and rests. Every random choice comes from the world's seed, so the same seed replays the same story.
 
 There is no gathering, inventory or scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/human.py`.
 
@@ -248,4 +248,4 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-20 | Trees with 6 growth stages and wheat with 3, matching the sprites. |
 | 2026-12-20 | Rain is visual only until its influence on the economy is decided. |
 | 2026-12-21 | Humans drawn as rectangles until `human.png` exists. |
-| 2026-12-21 | Hunger or thirst at 100 kills. Humans drink next to water and eat mature wheat straight from the plant, until gathering and inventories exist. |
+| 2026-12-21 | Satiety and hydration go from 100 (full) to 0 (death). Humans drink next to water and eat mature wheat straight from the plant, until gathering and inventories exist. |

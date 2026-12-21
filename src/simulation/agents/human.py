@@ -7,18 +7,18 @@ from simulation.world.resources import ResourceKind
 from simulation.world.terrain import Terrain
 
 
-# Needs go from 0 (satisfied) to MAX_NEED. Reaching it kills.
-MAX_NEED = 100
+# Satiety and hydration go from FULL down to 0. Reaching 0 kills.
+FULL = 100
 
-# Points gained per second.
-HUNGER_RATE = 0.8
-THIRST_RATE = 1.4
+# Points lost per second.
+SATIETY_DECAY = 0.8
+HYDRATION_DECAY = 1.4
 
-# A need at or above this makes the human go after it.
-SEEK_THRESHOLD = 45
+# At or below this, the human goes after food or water.
+SEEK_THRESHOLD = 55
 
-# Points a mature wheat plant removes from hunger. Eating it takes the
-# plant back to its first stage.
+# Satiety a mature wheat plant gives. Eating it takes the plant back to
+# its first stage.
 WHEAT_NOURISHMENT = 60
 
 # Tiles per second.
@@ -58,8 +58,8 @@ class Human:
     x: float
     y: float
 
-    hunger: float = 0.0
-    thirst: float = 0.0
+    satiety: float = FULL
+    hydration: float = FULL
     alive: bool = True
 
     goal: Goal = Goal.REST
@@ -79,10 +79,10 @@ class Human:
         if not self.alive:
             return
 
-        self.hunger = min(MAX_NEED, self.hunger + HUNGER_RATE * dt)
-        self.thirst = min(MAX_NEED, self.thirst + THIRST_RATE * dt)
+        self.satiety = max(0.0, self.satiety - SATIETY_DECAY * dt)
+        self.hydration = max(0.0, self.hydration - HYDRATION_DECAY * dt)
 
-        if self.hunger >= MAX_NEED or self.thirst >= MAX_NEED:
+        if self.satiety <= 0 or self.hydration <= 0:
             self.die()
             return
 
@@ -107,12 +107,12 @@ class Human:
 
     def _urgent_need(self):
         needs = [
-            (self.thirst, Goal.DRINK),
-            (self.hunger, Goal.EAT)
+            (self.hydration, Goal.DRINK),
+            (self.satiety, Goal.EAT)
         ]
-        value, goal = max(needs, key=lambda need: need[0])
+        value, goal = min(needs, key=lambda need: need[0])
 
-        return goal if value >= SEEK_THRESHOLD else None
+        return goal if value <= SEEK_THRESHOLD else None
 
     def _decide(self, world):
         need = self._urgent_need()
@@ -181,14 +181,14 @@ class Human:
         x, y = self.tile
 
         if self.goal is Goal.DRINK and _next_to_water(world, x, y):
-            self.thirst = 0.0
+            self.hydration = FULL
             self._face_water(world, x, y)
 
         elif self.goal is Goal.EAT and _has_mature_wheat(world, x, y):
             wheat = world.resource_at(x, y)
             wheat.stage = 0
             wheat.growth_time = 0.0
-            self.hunger = max(0.0, self.hunger - WHEAT_NOURISHMENT)
+            self.satiety = min(FULL, self.satiety + WHEAT_NOURISHMENT)
 
         # If the target was gone (someone else ate the wheat), the rest
         # is short and the human decides again.
@@ -223,8 +223,9 @@ def _has_mature_wheat(world, x, y):
 
 def spawn_humans(world, count):
     '''
-    Places humans on random walkable tiles, with needs already partly
-    grown so they do not all get hungry at the same moment.
+    Places humans on random walkable tiles, with satiety and hydration
+    already partly spent so they do not all get hungry at the same
+    moment.
     '''
     rng = world.rng
     humans = []
@@ -236,8 +237,8 @@ def spawn_humans(world, count):
             continue
 
         human = Human(len(world.humans) + len(humans), x, y)
-        human.hunger = rng.uniform(0, SEEK_THRESHOLD)
-        human.thirst = rng.uniform(0, SEEK_THRESHOLD)
+        human.satiety = rng.uniform(SEEK_THRESHOLD, FULL)
+        human.hydration = rng.uniform(SEEK_THRESHOLD, FULL)
         human.rest_time = rng.uniform(*REST_SECONDS)
         humans.append(human)
 

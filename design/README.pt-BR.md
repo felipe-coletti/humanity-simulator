@@ -196,7 +196,7 @@ O mundo é gerado a partir de uma semente: a mesma semente sempre produz o mesmo
 
 ### Humanos
 
-Por enquanto, os humanos apenas sobrevivem. Fome e sede crescem de 0 a 100; chegar a 100 mata. A partir de 45, o humano vai atrás da necessidade mais urgente: caminha (pelo caminho mais curto, contornando a água) até um tile ao lado da água e bebe, ou até um pé de trigo maduro e o come direto da planta, que volta ao primeiro estágio. Caso contrário, vagueia e descansa. Toda escolha aleatória vem da semente do mundo, então a mesma semente repete a mesma história.
+Por enquanto, os humanos apenas sobrevivem. Saciedade e hidratação começam em 100 e caem com o tempo; chegar a 0 mata. Em 55 ou menos, o humano vai atrás da que estiver mais baixa: caminha (pelo caminho mais curto, contornando a água) até um tile ao lado da água e bebe, ou até um pé de trigo maduro e o come direto da planta, que volta ao primeiro estágio. Caso contrário, vagueia e descansa. Toda escolha aleatória vem da semente do mundo, então a mesma semente repete a mesma história.
 
 Ainda não há coleta, inventário nem escassez: com 12 humanos, comida e água sobram e ninguém morre. A pressão virá dos territórios reivindicados. Os números estão em `src/simulation/agents/human.py`.
 
@@ -248,4 +248,4 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-20 | Árvores com 6 estágios de crescimento e trigo com 3, de acordo com os sprites. |
 | 2026-12-20 | Chuva apenas visual até que sua influência sobre a economia seja decidida. |
 | 2026-12-21 | Humanos desenhados como retângulos até que `human.png` exista. |
-| 2026-12-21 | Fome ou sede em 100 mata. Os humanos bebem ao lado da água e comem o trigo maduro direto da planta, até que existam coleta e inventários. |
+| 2026-12-21 | Saciedade e hidratação vão de 100 (saciado) a 0 (morte). Os humanos bebem ao lado da água e comem o trigo maduro direto da planta, até que existam coleta e inventários. |

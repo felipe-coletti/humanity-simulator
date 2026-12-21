@@ -41,13 +41,18 @@ class HUD:
             if node.growth:
                 text += f' stage {node.stage + 1}/{node.growth.stages}'
 
+            if node.remaining is not None:
+                text += f' · {node.remaining} left'
+
         lines = [text]
 
         for human in world.humans_at(x, y):
             if human.alive:
+                carrying = ', '.join(f'{item.value} {count}' for item, count in human.inventory.items())
                 lines.append(
                     f'human {human.id} · satiety {human.satiety:.0f} · '
-                    f'hydration {human.hydration:.0f} · {human.goal.value}'
+                    f'hydration {human.hydration:.0f} · {human.activity}'
+                    f' · carrying {carrying or "nothing"}'
                 )
             else:
                 lines.append(f'human {human.id} · dead')

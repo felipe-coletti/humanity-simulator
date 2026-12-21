@@ -2,8 +2,9 @@ import math
 from dataclasses import dataclass, field
 from enum import Enum
 
+from simulation.economy import Inventory, Item
+from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
 from simulation.world.pathfinding import NEIGHBORS, find_path
-from simulation.world.resources import ResourceKind
 from simulation.world.terrain import Terrain
 
 
@@ -14,12 +15,21 @@ FULL = 100
 SATIETY_DECAY = 0.8
 HYDRATION_DECAY = 1.4
 
-# At or below this, the human goes after food or water.
+# At or below this, the human eats or drinks from the inventory, or goes
+# gather food or water if it has none.
 SEEK_THRESHOLD = 55
 
-# Satiety a mature wheat plant gives. Eating it takes the plant back to
-# its first stage.
-WHEAT_NOURISHMENT = 60
+# What consuming one unit restores.
+NOURISHMENT = {
+    Item.WHEAT: ('satiety', 30),
+    Item.WATER: ('hydration', 40)
+}
+
+# Units of each item a human keeps in reserve when nothing is urgent.
+RESERVE = {
+    Item.WATER: 2,
+    Item.WHEAT: 2
+}
 
 # Tiles per second.
 WALK_SPEED = 2.5
@@ -33,8 +43,7 @@ REST_SECONDS = (0.5, 2.5)
 class Goal(Enum):
     REST = 'rest'
     WANDER = 'wander'
-    DRINK = 'drink'
-    EAT = 'eat'
+    GATHER = 'gather'
 
 
 class Facing(Enum):
@@ -47,9 +56,9 @@ class Facing(Enum):
 @dataclass
 class Human:
     '''
-    For now a human only survives: it wanders, drinks next to water and
-    eats mature wheat straight from the plant. Gathering, inventories
-    and everything social come later.
+    For now a human only survives: it gathers food and water, keeps a
+    small reserve, eats and drinks from its inventory, and wanders.
+    Everything social comes later.
     '''
 
     id: int
@@ -62,18 +71,39 @@ class Human:
     hydration: float = FULL
     alive: bool = True
 
+    inventory: Inventory = field(default_factory=Inventory)
+
     goal: Goal = Goal.REST
+
+    # Item the human is walking to gather, or gathering.
+    target_item: Item | None = None
+
     facing: Facing = Facing.DOWN
     path: list = field(default_factory=list)
     rest_time: float = 0.0
+
+    # Seconds of gathering work left; above 0 the human stands still.
+    work_time: float = 0.0
 
     @property
     def tile(self):
         return round(self.x), round(self.y)
 
     @property
-    def moving(self):
-        return bool(self.path)
+    def working(self):
+        return self.work_time > 0
+
+    @property
+    def activity(self):
+        if not self.alive:
+            return 'dead'
+
+        if self.goal is Goal.GATHER:
+            verb = 'gathering' if self.working else 'going to gather'
+
+            return f'{verb} {self.target_item.value}'
+
+        return self.goal.value
 
     def update(self, dt, world):
         if not self.alive:
@@ -84,6 +114,16 @@ class Human:
 
         if self.satiety <= 0 or self.hydration <= 0:
             self.die()
+            return
+
+        self._consume()
+
+        if self.working:
+            self.work_time -= dt
+
+            if not self.working:
+                self._finish_gathering(world)
+
             return
 
         if self.path:
@@ -97,40 +137,72 @@ class Human:
         self.rest_time -= dt
 
         # An urgent need interrupts the rest.
-        if self.rest_time <= 0 or self._urgent_need() is not None:
+        if self.rest_time <= 0 or self._missing_needs():
             self._decide(world)
 
     def die(self):
         self.alive = False
         self.path.clear()
         self.goal = Goal.REST
+        self.target_item = None
+        self.work_time = 0.0
 
-    def _urgent_need(self):
-        needs = [
-            (self.hydration, Goal.DRINK),
-            (self.satiety, Goal.EAT)
+    def _need(self, item):
+        attribute, _ = NOURISHMENT[item]
+
+        return getattr(self, attribute)
+
+    def _consume(self):
+        '''
+        Eats or drinks one unit of whatever is low and in the inventory.
+        '''
+        for item in NOURISHMENT:
+            if self._need(item) <= SEEK_THRESHOLD and self.inventory.remove(item):
+                self._restore(item)
+
+    def _restore(self, item):
+        attribute, amount = NOURISHMENT[item]
+        setattr(self, attribute, min(FULL, getattr(self, attribute) + amount))
+
+    def _missing_needs(self):
+        '''
+        Food or water that is low and not in the inventory, most urgent
+        first.
+        '''
+        missing = [
+            item for item in NOURISHMENT
+            if self._need(item) <= SEEK_THRESHOLD and not self.inventory.has(item)
         ]
-        value, goal = min(needs, key=lambda need: need[0])
 
-        return goal if value <= SEEK_THRESHOLD else None
+        return sorted(missing, key=self._need)
 
     def _decide(self, world):
-        need = self._urgent_need()
-
-        if need is not None:
-            path = find_path(world, self.tile, self._goal_test(world, need))
-
-            if path is not None:
-                self._start(need, path, world)
+        for item in self._missing_needs():
+            if self._go_gather(item, world):
                 return
+
+        if self.inventory.space > 0:
+            for item, amount in RESERVE.items():
+                if self.inventory.count(item) < amount and self._go_gather(item, world):
+                    return
 
         self._wander(world)
 
-    def _goal_test(self, world, goal):
-        if goal is Goal.DRINK:
-            return lambda x, y: _next_to_water(world, x, y)
+    def _go_gather(self, item, world):
+        path = find_path(world, self.tile, lambda x, y: can_gather(world, x, y, item))
 
-        return lambda x, y: _has_mature_wheat(world, x, y)
+        if path is None:
+            return False
+
+        self.goal = Goal.GATHER
+        self.target_item = item
+        self.path = path
+
+        # Already there.
+        if not path:
+            self._arrive(world)
+
+        return True
 
     def _wander(self, world):
         rng = world.rng
@@ -141,20 +213,15 @@ class Human:
         path = find_path(world, self.tile, lambda x, y: (x, y) == target, WANDER_DISTANCE * 2)
 
         if path:
-            self._start(Goal.WANDER, path, world)
+            self.goal = Goal.WANDER
+            self.target_item = None
+            self.path = path
         else:
             self._rest(world)
 
-    def _start(self, goal, path, world):
-        self.goal = goal
-        self.path = path
-
-        # Already there.
-        if not path:
-            self._arrive(world)
-
     def _rest(self, world):
         self.goal = Goal.REST
+        self.target_item = None
         self.rest_time = world.rng.uniform(*REST_SECONDS)
 
     def _walk(self, dt):
@@ -180,18 +247,37 @@ class Human:
     def _arrive(self, world):
         x, y = self.tile
 
-        if self.goal is Goal.DRINK and _next_to_water(world, x, y):
-            self.hydration = FULL
-            self._face_water(world, x, y)
+        if self.goal is Goal.GATHER and can_gather(world, x, y, self.target_item):
+            self.work_time = GATHER_SECONDS[self.target_item]
 
-        elif self.goal is Goal.EAT and _has_mature_wheat(world, x, y):
-            wheat = world.resource_at(x, y)
-            wheat.stage = 0
-            wheat.growth_time = 0.0
-            self.satiety = min(FULL, self.satiety + WHEAT_NOURISHMENT)
+            if self.target_item is Item.WATER:
+                self._face_water(world, x, y)
 
-        # If the target was gone (someone else ate the wheat), the rest
-        # is short and the human decides again.
+            return
+
+        # The target was gone (someone else harvested it first): a short
+        # rest, then the human decides again.
+        self._rest(world)
+
+    def _finish_gathering(self, world):
+        item = self.target_item
+        x, y = self.tile
+        gained = gather(world, x, y, item)
+        added = self.inventory.add(item, gained)
+
+        # With a full inventory, food and water are consumed on the spot.
+        if gained and not added and item in NOURISHMENT:
+            self._restore(item)
+
+        self._consume()
+
+        # Water does not run out: keep filling up while there is room.
+        wants_more = item in RESERVE and self.inventory.count(item) < RESERVE[item]
+
+        if added and wants_more and self.inventory.space > 0 and can_gather(world, x, y, item):
+            self.work_time = GATHER_SECONDS[item]
+            return
+
         self._rest(world)
 
     def _face_water(self, world, x, y):
@@ -206,19 +292,6 @@ def _facing(dx, dy):
         return Facing.LEFT if dx < 0 else Facing.RIGHT
 
     return Facing.UP if dy < 0 else Facing.DOWN
-
-
-def _next_to_water(world, x, y):
-    return any(
-        world.in_bounds(x + dx, y + dy) and world.terrain_at(x + dx, y + dy) is Terrain.WATER
-        for dx, dy in NEIGHBORS
-    )
-
-
-def _has_mature_wheat(world, x, y):
-    node = world.resource_at(x, y)
-
-    return node is not None and node.kind is ResourceKind.WHEAT and node.mature
 
 
 def spawn_humans(world, count):

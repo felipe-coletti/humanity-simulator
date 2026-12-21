@@ -1,7 +1,8 @@
 import unittest
 
-from simulation.agents import Goal, Human
-from simulation.agents.human import FULL, SEEK_THRESHOLD, WHEAT_NOURISHMENT
+from simulation.agents import Human
+from simulation.agents.human import FULL, NOURISHMENT, RESERVE, SEEK_THRESHOLD
+from simulation.economy import Item
 from simulation.world import GROWTH, ResourceKind, Terrain, World, generate_world
 from simulation.world.pathfinding import find_path
 
@@ -9,6 +10,17 @@ from simulation.world.pathfinding import find_path
 def run(world, seconds, step=0.1):
     for _ in range(round(seconds / step)):
         world.update(step)
+
+
+def mature(kind):
+    return GROWTH[kind].stages - 1
+
+
+def add_human(world, x, y, **attributes):
+    human = Human(len(world.humans), x, y, **attributes)
+    world.humans.append(human)
+
+    return human
 
 
 class PathfindingTest(unittest.TestCase):
@@ -31,47 +43,61 @@ class PathfindingTest(unittest.TestCase):
 
 
 class HumanTest(unittest.TestCase):
-    def add_human(self, world, x, y, **needs):
-        human = Human(len(world.humans), x, y, **needs)
-        world.humans.append(human)
-
-        return human
-
-    def test_thirsty_human_walks_to_water_and_drinks(self):
+    def test_thirsty_human_fetches_water_and_drinks(self):
         world = World(10, 1, seed=1)
         world.set_terrain(9, 0, Terrain.WATER)
-        human = self.add_human(world, 0, 0, hydration=SEEK_THRESHOLD - 1)
+        human = add_human(world, 0, 0, hydration=SEEK_THRESHOLD - 1)
 
-        run(world, 6)
+        run(world, 8)
 
         self.assertTrue(human.alive)
         self.assertGreater(human.hydration, SEEK_THRESHOLD)
 
-    def test_hungry_human_eats_mature_wheat(self):
+    def test_hungry_human_harvests_wheat_and_eats(self):
         world = World(10, 1, seed=1)
-        world.set_terrain(9, 0, Terrain.WATER)
-        wheat = world.add_resource(ResourceKind.WHEAT, 5, 0, GROWTH[ResourceKind.WHEAT].stages - 1)
-        human = self.add_human(world, 0, 0, satiety=10)
+        wheat = world.add_resource(ResourceKind.WHEAT, 5, 0, mature(ResourceKind.WHEAT))
+        human = add_human(world, 0, 0, satiety=20)
 
-        run(world, 4)
+        run(world, 5)
 
         self.assertEqual(wheat.stage, 0)
-        self.assertGreaterEqual(human.satiety, 10 + WHEAT_NOURISHMENT - 5)
+        self.assertGreater(human.satiety, SEEK_THRESHOLD)
+
+    def test_eats_from_inventory_without_walking(self):
+        world = World(3, 1, seed=1)
+        human = add_human(world, 1, 0, satiety=SEEK_THRESHOLD)
+        human.inventory.add(Item.WHEAT, 1)
+
+        world.update(0.1)
+
+        _, amount = NOURISHMENT[Item.WHEAT]
+        self.assertGreater(human.satiety, SEEK_THRESHOLD + amount - 1)
+        self.assertEqual(human.inventory.count(Item.WHEAT), 0)
+        self.assertEqual(human.tile, (1, 0))
 
     def test_immature_wheat_is_not_food(self):
         world = World(3, 1, seed=1)
         wheat = world.add_resource(ResourceKind.WHEAT, 2, 0, 0)
-        human = self.add_human(world, 0, 0, satiety=10)
+        human = add_human(world, 0, 0, satiety=20)
 
-        world.update(0.1)
+        run(world, 3)
 
         self.assertEqual(wheat.stage, 0)
-        self.assertNotEqual(human.goal, Goal.EAT)
+        self.assertFalse(human.inventory.has(Item.WHEAT))
 
-    def test_wheat_does_not_overfill(self):
+    def test_keeps_a_reserve_of_water(self):
+        world = World(6, 1, seed=1)
+        world.set_terrain(5, 0, Terrain.WATER)
+        human = add_human(world, 0, 0)
+
+        run(world, 10)
+
+        self.assertGreaterEqual(human.inventory.count(Item.WATER), RESERVE[Item.WATER])
+
+    def test_satiety_never_passes_full(self):
         world = World(3, 1, seed=1)
-        world.add_resource(ResourceKind.WHEAT, 2, 0, GROWTH[ResourceKind.WHEAT].stages - 1)
-        human = self.add_human(world, 0, 0, satiety=SEEK_THRESHOLD)
+        human = add_human(world, 0, 0, satiety=SEEK_THRESHOLD)
+        human.inventory.add(Item.WHEAT, 5)
 
         run(world, 2)
 
@@ -79,7 +105,7 @@ class HumanTest(unittest.TestCase):
 
     def test_dies_without_water(self):
         world = World(3, 3, seed=1)
-        human = self.add_human(world, 1, 1, hydration=1)
+        human = add_human(world, 1, 1, hydration=1)
 
         run(world, 2)
 
@@ -95,7 +121,7 @@ class HumanTest(unittest.TestCase):
             world = generate_world(40, 30, seed=seed, humans=6)
             run(world, 30)
 
-            return [(h.x, h.y, h.satiety, h.hydration, h.alive) for h in world.humans]
+            return [(h.x, h.y, h.satiety, h.hydration, h.alive, h.inventory) for h in world.humans]
 
         self.assertEqual(story(5), story(5))
 

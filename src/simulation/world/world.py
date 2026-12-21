@@ -1,5 +1,6 @@
 import random
 
+from simulation.world.pathfinding import NEIGHBORS
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
 
@@ -37,6 +38,12 @@ class World:
 
         if not terrain.walkable:
             self.resources.pop((x, y), None)
+
+    def next_to_water(self, x, y):
+        return any(
+            self.in_bounds(x + dx, y + dy) and self.terrain_at(x + dx, y + dy) is Terrain.WATER
+            for dx, dy in NEIGHBORS
+        )
 
     def resource_at(self, x, y):
         return self.resources.get((x, y))

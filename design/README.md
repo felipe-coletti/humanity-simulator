@@ -196,9 +196,22 @@ The world is generated from a seed: the same seed always produces the same world
 
 ### Humans
 
-For now humans only survive. Satiety and hydration start at 100 and fall over time; reaching 0 kills. At 55 or below, the human goes after whichever is lower: it walks (shortest path, around water) to a tile next to water and drinks, or to a mature wheat plant and eats it straight from the plant, which goes back to its first stage. Otherwise it wanders and rests. Every random choice comes from the world's seed, so the same seed replays the same story.
+For now humans only survive. Satiety and hydration start at 100 and fall over time; reaching 0 kills. At 55 or below, the human eats wheat or drinks water from its inventory; if it has none, it goes gather some, walking the shortest path around water. When nothing is urgent, it keeps a reserve of 2 water and 2 wheat, and otherwise wanders and rests. Every random choice comes from the world's seed, so the same seed replays the same story.
 
-There is no gathering, inventory or scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/human.py`.
+There is no scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/human.py`.
+
+### Gathering and inventories
+
+These are laws of the world: they say what a tile yields, not who is allowed to take it. The numbers are in `src/simulation/world/gathering.py`, `src/simulation/world/resources.py` and `src/simulation/economy/inventory.py`.
+
+| Item | Source | Work | Yield | Renewal |
+| --- | --- | ---: | ---: | --- |
+| Water | Tile next to water | 1 s | 2 | Never runs out. |
+| Wheat | Mature wheat | 2 s | 2 | The plant goes back to its first stage. |
+| Stone | Stone | 3 s | 1 | Each stone holds 8 units, then disappears. |
+| Wood | Mature tree | 4 s | 3 | The tree goes back to its first stage. |
+
+A human carries up to 10 units, whatever the items, and stands still while gathering. One wheat restores 30 satiety and one water restores 40 hydration. With a full inventory, food and water are consumed on the spot. Nobody gathers stone or wood yet: they will matter once spears exist.
 
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
@@ -217,7 +230,7 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 - [x] Implement the camera and/or the observer's movement.
 - [x] Distribute resources on the map.
 - [x] Create autonomous humans with movement, hunger and thirst.
-- [ ] Implement gathering, inventories and resource growth (growth already exists).
+- [x] Implement gathering, inventories and resource growth.
 - [ ] Implement spear making and bread production.
 - [ ] Implement territory claims and transfers.
 - [ ] Implement barter and prices initially set by force.
@@ -248,4 +261,7 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-20 | Trees with 6 growth stages and wheat with 3, matching the sprites. |
 | 2026-12-20 | Rain is visual only until its influence on the economy is decided. |
 | 2026-12-21 | Humans drawn as rectangles until `human.png` exists. |
-| 2026-12-21 | Satiety and hydration go from 100 (full) to 0 (death). Humans drink next to water and eat mature wheat straight from the plant, until gathering and inventories exist. |
+| 2026-12-21 | Satiety and hydration go from 100 (full) to 0 (death). |
+| 2026-12-21 | Raw wheat is edible until bread exists. |
+| 2026-12-21 | Stone is finite (8 units per stone); water never runs out; trees and wheat regrow after harvest. |
+| 2026-12-21 | A human carries up to 10 units and keeps a reserve of 2 water and 2 wheat. |

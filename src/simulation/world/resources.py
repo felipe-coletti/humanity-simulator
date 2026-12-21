@@ -25,6 +25,13 @@ GROWTH = {
 }
 
 
+# Finite resources: units a deposit holds when it appears. Resources
+# not listed here never run out.
+DEPOSITS = {
+    ResourceKind.STONE: 8
+}
+
+
 @dataclass
 class ResourceNode:
     kind: ResourceKind
@@ -34,6 +41,14 @@ class ResourceNode:
 
     # Seconds already spent in the current stage.
     growth_time: float = 0.0
+
+    # Units left in a finite deposit; None for resources that never run
+    # out.
+    remaining: int | None = None
+
+    def __post_init__(self):
+        if self.remaining is None:
+            self.remaining = DEPOSITS.get(self.kind)
 
     @property
     def growth(self):

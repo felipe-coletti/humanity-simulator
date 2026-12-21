@@ -50,6 +50,10 @@ class World:
         # Spears rulers gave to their guards.
         self.guards_armed = 0
 
+        # Sales on credit, and debts collected by force.
+        self.credit_sales = 0
+        self.collections = 0
+
         # Time the bread monopoly began: once a ruler of something else
         # plants wheat, wheat leaves trade and only bread is sold.
         self.bread_monopoly = None
@@ -113,6 +117,11 @@ class World:
 
             if not human.alive and not human.buried:
                 self.bury(human)
+
+                # Imported here: the world package must not import the
+                # economy at load time.
+                from simulation.economy.credit import forget
+                forget(self, human)
 
         use_up_graves(self)
 

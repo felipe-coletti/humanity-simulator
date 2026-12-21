@@ -4,6 +4,7 @@ from enum import Enum
 
 from simulation.economy import Inventory, Item
 from simulation.economy.barter import choose_payment, tradable, trade
+from simulation.economy.credit import DEBT_TERM, balance, enforceable, may_owe, settle
 from simulation.economy.prices import value
 from simulation.territory.conflict import fight, guards_of, keeps
 from simulation.territory.rules import attached_source, claimable_source, is_source, may_buy, may_claim, may_extend, may_gather
@@ -130,6 +131,7 @@ class Goal(Enum):
     SEEDS = 'seeds'
     SECRET = 'secret'
     ESCORT = 'escort'
+    COLLECT = 'collect'
     CHALLENGE = 'challenge'
 
 
@@ -227,6 +229,12 @@ class Human:
     # A ruler this human means to fight for their territory.
     rival: int | None = None
 
+    # Working for a ruler to pay a debt, until it is paid.
+    bound: bool = False
+
+    # A debtor this ruler is going to collect from.
+    collect_from: int | None = None
+
     @property
     def tile(self):
         return round(self.x), round(self.y)
@@ -268,6 +276,9 @@ class Human:
 
         if self.goal is Goal.SECRET:
             return f'going to trade in secret with human {self.trade_with}'
+
+        if self.goal is Goal.COLLECT:
+            return f'going to collect a debt from human {self.collect_from}'
 
         if self.goal is Goal.ESCORT:
             return f'escorting human {self.employer}'
@@ -508,6 +519,9 @@ class Human:
         if self._escort(world):
             return
 
+        if self._go_collect(world):
+            return
+
         if self._arm_guard(world):
             return
 
@@ -744,6 +758,99 @@ class Human:
 
         if not path:
             self._rest(world)
+
+        return True
+
+    def _go_collect(self, world):
+        '''
+        A ruler walks to the nearest debtor whose debt has fallen due
+        and whom it can still make pay.
+        '''
+        territory = self._own_territory(world)
+
+        if territory is None:
+            self.collect_from = None
+            return False
+
+        debtors = {}
+
+        for human in world.humans:
+            if (
+                human.alive and human is not self
+                and balance(territory, human) < 0
+                and territory.due.get(human.id, float('inf')) <= world.time
+                and human.employer != self.id
+                and enforceable(world, territory, human)
+            ):
+                debtors.setdefault(human.tile, human)
+
+        if not debtors:
+            self.collect_from = None
+            return False
+
+        near = {
+            (x + dx, y + dy): human
+            for (x, y), human in debtors.items()
+            for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+        }
+        path = find_path(world, self.tile, lambda x, y: (x, y) in near)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.COLLECT
+        self.target_item = None
+        self.collect_from = near[path[-1] if path else self.tile].id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _seize(self, world):
+        '''
+        Takes everything the debtor carries into the store. What is
+        still owed, the debtor pays in work. Returns False if the
+        debtor is out of reach.
+        '''
+        territory = self._own_territory(world)
+        debtor = next((h for h in world.humans if h.id == self.collect_from), None)
+        self.collect_from = None
+
+        if territory is None or debtor is None or not debtor.alive or balance(territory, debtor) >= 0:
+            return True
+
+        if abs(debtor.x - self.x) > 1.5 or abs(debtor.y - self.y) > 1.5:
+            return False
+
+        if not enforceable(world, territory, debtor):
+            return True
+
+        taken = 0.0
+
+        for item, units in list(debtor.inventory.items()):
+            debtor.inventory.remove(item, units)
+            territory.store.add(item, units)
+
+            if tradable(world, item, free=True):
+                taken += value(world, item) * units
+
+        world.collections += 1
+        settle(world, territory, debtor, taken)
+
+        if balance(territory, debtor) < 0:
+            debtor.employer = self.id
+            debtor.bound = True
+            debtor.defiant = False
+            debtor.rival = None
+            debtor.path.clear()
+            debtor._rest(world)
+
+            # If it runs away, the debt falls due again.
+            territory.due[debtor.id] = world.time + DEBT_TERM
+
+        self._rest(world)
 
         return True
 
@@ -1253,7 +1360,13 @@ class Human:
 
         return path, territory, good, value(world, good)
 
-    def _can_pay(self, world, price, attribute):
+    def _can_pay(self, world, price, attribute, territory=None):
+        if territory is not None:
+            if may_owe(world, territory, self):
+                return True
+
+            price -= max(0.0, balance(territory, self))
+
         return choose_payment(world, self.inventory, price, exclude=self._not_to_pay_with(world, attribute), free=self._free(world)) is not None
 
     def _go_buy(self, attribute, world, route=None):
@@ -1269,7 +1382,7 @@ class Human:
 
         path, territory, good, price = route
 
-        if not self._can_pay(world, price, attribute):
+        if not self._can_pay(world, price, attribute, territory):
             goods = self._not_to_pay_with(world, attribute)
             self.paying = self._go_fetch_payment(world, price, goods) or self._go_earn(world, exclude=goods)
 
@@ -1344,7 +1457,7 @@ class Human:
             if good is None or not may_buy(world, self, good):
                 break
 
-            if not trade(world, self.inventory, territory.store, good, self._not_to_pay_with(world, attribute), free=self._free(world)):
+            if not trade(world, self.inventory, territory.store, good, self._not_to_pay_with(world, attribute), free=self._free(world), account=(territory, self)):
                 break
 
             bought += 1
@@ -1566,6 +1679,11 @@ class Human:
         if self.goal is Goal.PLANT:
             self.plant_wheat(world)
 
+        if self.goal is Goal.COLLECT and not self._seize(world):
+            # The debtor walked away: follow them.
+            if self._go_collect(world):
+                return
+
         if self.goal is Goal.CHALLENGE and self._challenge(world) is None:
             # The ruler walked away: follow them.
             if self._go_challenge(world):
@@ -1636,6 +1754,10 @@ class Human:
             # Lost if the territory ended meanwhile.
             if territory is not None:
                 territory.store.add(item, gained)
+
+                # A debtor's work pays its debt.
+                if balance(territory, self) < 0:
+                    settle(world, territory, self, gained * value(world, item))
 
             self._rest(world)
             return

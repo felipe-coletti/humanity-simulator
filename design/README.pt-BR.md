@@ -298,7 +298,7 @@ Em 10 sementes ao longo de 60 minutos, a instituição foi fundada em 9, entre 1
 
 Por isso, o governante estoca conforme o preço: sob a instituição, a meta é 20 vezes o preço do seu recurso, até 200. Um recurso caro atrai oferta, como um dono que quer vender mais dele. Governantes com trabalhadores não repõem o estoque; seus trabalhadores o enchem.
 
-Um humano paga tudo de uma vez, com o que carrega, e não há troco. Quando um bem custa mais do que alguém consegue carregar do mais barato, ele não pode ser comprado: em uma semente, três governantes da pedra morreram de fome com 9 águas enquanto o trigo custava 9,77. A ideia para isso é o crédito no estoque, até que uma instituição financeira passe a controlar os preços e o crédito.
+Um humano paga tudo de uma vez, com o que carrega, e não há troco. Quando um bem custa mais do que alguém consegue carregar do mais barato, ele não pode ser comprado: em uma semente, três governantes da pedra morreram de fome com 9 águas enquanto o trigo custava 9,77. O crédito no estoque agora resolve isso (veja Crédito), até que uma instituição financeira passe a controlar os preços e o crédito.
 
 Em 30 sementes ao longo de 60 minutos, com o estoque seguindo o preço e sem reivindicações sobre a terra de outros: sobreviveram 305 dos 360 humanos (287 antes das duas mudanças), nenhum mundo caiu para 6 sobreviventes ou menos (4 antes), e o maior preço de um recurso bruto foi 16,7 (82 antes). O trabalho ficou raro: trabalhadores aos 60 minutos em 3 mundos (22 antes). Cada mudança o reduz: com estoques mais cheios, comprar fica mais fácil, e sem reivindicações sobrepostas parte da margem fica livre para sempre, então os desarmados sempre podem beber e comprar comida com água.
 
@@ -347,6 +347,18 @@ Em 30 sementes ao longo de 60 minutos, 44 dos 97 trabalhadores se tornaram desob
 O HUD conta os conflitos, as trocas de dono e os guardas na linha da sociedade, mostra a força de luta de cada humano e marca os guardas.
 
 Em 30 sementes ao longo de 60 minutos, os governantes armaram 30 guardas em 16 mundos, nunca mais de 2 ao mesmo tempo. Houve 21 conflitos, e 10 deram um novo dono a um território. 9 foram começados por guardas contra o próprio governante, 9 por trabalhadores armados e 3 por armados sem terra. Aliados tomaram um lado 4 vezes, todos humanos livres defendendo um governante; nenhum guarda esteve perto da luta de outro guarda. Sobreviveram 314 dos 360 humanos. Sortear a força de cada humano muda todos os mundos, então esses números não se comparam um a um com os anteriores.
+
+### Crédito
+
+Cada estoque guarda uma conta para cada humano: crédito quando ele pagou mais que o preço, dívida quando pagou menos. As contas são do estoque: passam com ele a um novo governante, e somem com o devedor ou com o território.
+
+- **Pagar:** o crédito no estoque paga primeiro. Pagar mais que o preço deixa a diferença como crédito, o troco que o escambo nunca deu.
+- **Dever:** quem não consegue pagar pode comprar fiado se o governante, ou um dos seus guardas, o venceria; um guarda do governante, só se o governante o venceria. Governantes de outros territórios nunca devem. O comprador paga o que tem e deve o resto; uma dívida por vez.
+- **Cobrar:** a dívida vence 180 segundos depois. O governante vai até o devedor, se ainda consegue fazê-lo pagar, e leva para o estoque tudo o que ele carrega, lança inclusive. O que ainda faltar, o devedor paga trabalhando para o governante: cada unidade que coleta paga o seu preço, e, quitada a dívida, ele fica livre de novo.
+
+O HUD conta os devedores na linha da sociedade e mostra as contas de um estoque no seu tile.
+
+Em 30 sementes ao longo de 60 minutos houve 545 vendas fiado em 27 mundos e 172 dívidas cobradas. Quase toda cobrança quitou a dívida inteira: só um devedor precisou pagar trabalhando. As trocas foram de 3153 para 5649, os trabalhadores de 99 para 80 e a sobrevivência de 314 para 316 dos 360; o crédito virou um jeito de sobreviver além de trabalhar para um governante.
 
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
@@ -440,3 +452,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-21 | O jogador não interfere: é a única consciência no mapa, e cabe a ele notar o que a sociedade simulada não tem. |
 | 2026-12-21 | A força é individual (inata, dobrada pela lança, reduzida pela fome e pela sede); lutas são duelos em sequência, e quem está perto toma o lado que lhe dá mais ganho esperado. |
 | 2026-12-21 | Governantes só armam guardas enquanto venceriam todos eles juntos; guardas escoltam, vigiam, lutam por interesse e podem se voltar contra o governante. |
+| 2026-12-21 | Estoques vendem fiado a quem o governante ou os seus guardas venceriam (um guarda, só se o governante o venceria): o comprador paga o que tem e deve o resto, pagar a mais deixa crédito, e uma dívida vencida após 180 segundos é cobrada levando o que o devedor carrega e o resto em trabalho. As contas são do estoque. |

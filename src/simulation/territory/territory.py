@@ -27,6 +27,12 @@ class Territory:
     # has no limit: wealth piles up.
     store: Inventory = field(default_factory=lambda: Inventory(UNLIMITED))
 
+    # Balance of each human at the store, by id: positive is credit,
+    # negative is debt. Debts fall due at the time in due. Both pass
+    # with the store to a new ruler.
+    ledger: dict = field(default_factory=dict)
+    due: dict = field(default_factory=dict)
+
 
 class Territories:
     '''

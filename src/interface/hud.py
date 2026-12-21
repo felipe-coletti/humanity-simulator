@@ -62,6 +62,10 @@ class HUD:
             stock = ', '.join(f'{item.value} {count}' for item, count in territory.store.items())
             lines.append(f'    store: {stock or "empty"}')
 
+            if territory.ledger:
+                accounts = ', '.join(f'human {id} {owed:+.1f}' for id, owed in sorted(territory.ledger.items()))
+                lines.append(f'    accounts: {accounts}')
+
         for human in world.humans_at(x, y):
             if human.alive:
                 carrying = ', '.join(f'{item.value} {count}' for item, count in human.inventory.items())
@@ -95,6 +99,7 @@ class HUD:
             f'{monopoly} · rules broken {world.broken_rules} · workers caught {world.caught}'
             f' · conflicts {world.conflicts} · owners changed {world.owners_changed}'
             f' · guards {sum(1 for human in world.humans if human.alive and human.guard)}'
+            f' · debtors {sum(1 for territory in world.territories for owed in territory.ledger.values() if owed < 0)}'
         )
 
     @staticmethod

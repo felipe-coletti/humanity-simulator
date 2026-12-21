@@ -298,7 +298,7 @@ Over 60 minutes in 10 seeds, the institution was founded in 9, between 191 and 4
 
 So a ruler stocks according to the price: under the institution, the target is 20 times the price of their resource, up to 200. A dear resource draws supply, as owners would want to sell more of it. Rulers with workers do not restock; their workers fill the store.
 
-A human pays all at once, with what it carries, and there is no change. When a good costs more than someone can carry of the cheapest one, it cannot be bought at all: in one seed three stone rulers starved holding 9 water while wheat cost 9.77. Credit at the store is the idea for this, until a financial institution takes over prices and credit.
+A human pays all at once, with what it carries, and there is no change. When a good costs more than someone can carry of the cheapest one, it cannot be bought at all: in one seed three stone rulers starved holding 9 water while wheat cost 9.77. Credit at the store now solves this (see Credit), until a financial institution takes over prices and credit.
 
 Over 30 seeds and 60 minutes, with the stock following the price and no claims over others' land: 305 of 360 humans survived (287 before both changes), no world fell to 6 survivors or fewer (4 before), and the highest raw price was 16.7 (82 before). Labor became rare: workers at 60 minutes in 3 worlds (22 before). Each change reduces it: with fuller stores buying is easier, and without overlapping claims some shore stays free for good, so the unarmed can always drink and buy food with water.
 
@@ -347,6 +347,18 @@ Over 30 seeds and 60 minutes, 44 of 97 workers became defiant, 113 rules were br
 The HUD counts conflicts, owners changed and guards on the society line, shows each human's fighting strength and marks guards.
 
 Over 30 seeds and 60 minutes, rulers armed 30 guards in 16 worlds, never more than 2 at a time. There were 21 conflicts and 10 gave a territory a new owner. 9 were started by guards turning on their ruler, 9 by armed workers and 3 by armed humans without land. Allies took a side 4 times, all free humans defending a ruler; no guard was ever near another guard's fight. 314 of 360 humans survived. Drawing each human's strength changes every world, so these numbers do not compare one to one with earlier ones.
+
+### Credit
+
+Every store keeps an account for each human: credit when they paid more than the price, debt when they paid less. Accounts belong to the store: they pass with it to a new ruler, and die with the debtor or with the territory.
+
+- **Paying:** credit at the store pays first. Paying more than the price leaves the difference as credit, the change that barter never gave.
+- **Owing:** whoever cannot pay may buy on credit if the ruler, or one of its guards, would beat them; a guard of the ruler, only if the ruler would. Rulers of other territories never owe. The buyer pays what it has and owes the rest; one debt at a time.
+- **Collecting:** a debt falls due 180 seconds later. The ruler walks to the debtor, if it can still make them pay, and takes everything they carry, spear included, into the store. What is still owed, the debtor pays working for the ruler: each unit it gathers pays its price, and the debt paid, it is free again.
+
+The HUD counts debtors on the society line and shows a store's accounts on its tile.
+
+Over 30 seeds and 60 minutes there were 545 sales on credit in 27 worlds and 172 debts collected. Almost every collection paid the debt in full: only one debtor had to work it off. Trades went from 3153 to 5649, workers from 99 to 80 and survival from 314 to 316 of 360; credit is now a way to survive besides working for a ruler.
 
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
@@ -440,3 +452,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-21 | The player does not intervene: it is the only consciousness on the map, and noticing what the simulated society lacks is up to it. |
 | 2026-12-21 | Strength is individual (inborn, doubled by a spear, lowered by hunger and thirst); fights are duels in sequence, and anyone near takes the side that gives them the most expected gain. |
 | 2026-12-21 | Rulers arm guards only while they would beat all of them together; guards escort, keep watch, fight by interest and may turn on their ruler. |
+| 2026-12-21 | Stores sell on credit to whom the ruler or its guards would beat (a guard, only if the ruler would): the buyer pays what it has and owes the rest, overpaying leaves credit, and a debt due after 180 seconds is collected by taking what the debtor carries and the rest in work. Accounts belong to the store. |

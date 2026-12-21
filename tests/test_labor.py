@@ -39,6 +39,10 @@ class LaborTest(unittest.TestCase):
     def test_with_nothing_left_the_unarmed_offer_to_work(self):
         worker = add_human(self.world, 0, 9, satiety=SEEK_THRESHOLD - 1)
 
+        # Already in debt, not yet due: no more credit.
+        self.territory.ledger[worker.id] = -1
+        self.territory.due[worker.id] = 10 ** 9
+
         run(self.world, 15)
 
         self.assertEqual(worker.employer, self.ruler.id)

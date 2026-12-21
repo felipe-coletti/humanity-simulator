@@ -90,7 +90,8 @@ class MarketTest(unittest.TestCase):
         ruler = add_human(world, 29, 0)
         territory = world.territories.claim(ruler.id, Item.WHEAT, (25, 0))
         territory.store.add(Item.WHEAT, 6)
-        buyer = add_human(world, 1, 0, satiety=SEEK_THRESHOLD - 1)
+        # Stronger than the ruler, so it gets no credit and pays.
+        buyer = add_human(world, 1, 0, satiety=SEEK_THRESHOLD - 1, strength=2)
 
         run(world, 30)
 

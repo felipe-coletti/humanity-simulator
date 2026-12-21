@@ -1,5 +1,7 @@
 '''
-Barter: goods for goods, with no change given back.
+Barter: goods for goods. Without an account at the store no change is
+given back; with one, overpaying leaves credit and, for whom the store
+trusts by force, underpaying leaves debt (see credit).
 '''
 
 from simulation.economy.items import Item
@@ -68,21 +70,35 @@ def choose_payment(world, inventory, price, exclude=(), free=False):
     return best[1] if best else None
 
 
-def trade(world, buyer, store, item, exclude=(), free=False):
+def trade(world, buyer, store, item, exclude=(), free=False, account=None):
     '''
     The buyer takes one unit of the item from the store and pays its
     price from its own inventory, never with the item itself nor with
     anything in exclude; free says whether the buyer is a free human.
-    Returns False, and changes nothing, if the store has none or the
-    buyer cannot pay.
+    With an account, (territory, human), credit at the store pays
+    first, overpaying adds to it and, if the buyer cannot pay and may
+    owe, it pays what it has and owes the rest. Returns False, and
+    changes nothing, if the store has none or the buyer cannot pay.
     '''
+    from simulation.economy.credit import balance, may_owe, settle
+
     if not store.has(item) or not tradable(world, item):
         return False
 
-    payment = choose_payment(world, buyer, value(world, item), exclude=(item, *exclude), free=free)
+    price = value(world, item)
+    exclude = (item, *exclude)
+    credit = max(0.0, balance(*account)) if account else 0.0
+    payment = choose_payment(world, buyer, max(0.0, price - credit), exclude=exclude, free=free)
 
     if payment is None:
-        return False
+        if account is None or not may_owe(world, *account):
+            return False
+
+        payment = {
+            good: units for good, units in buyer.items()
+            if tradable(world, good, free) and good not in exclude
+        }
+        world.credit_sales += 1
 
     for good, units in payment.items():
         buyer.remove(good, units)
@@ -91,5 +107,9 @@ def trade(world, buyer, store, item, exclude=(), free=False):
     store.remove(item)
     buyer.add(item, 1)
     world.trades += 1
+
+    if account:
+        paid = sum(value(world, good) * units for good, units in payment.items())
+        settle(world, *account, paid - price)
 
     return True

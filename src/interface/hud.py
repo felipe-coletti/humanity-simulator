@@ -1,5 +1,7 @@
 import pygame
 
+from simulation.economy.prices import price_list
+
 from settings import TEXT_COLOR
 
 
@@ -19,7 +21,8 @@ class HUD:
             f'seed {world.seed}   time {world.time:.0f}s{"   PAUSED" if paused else ""}'
             f'{"   rain" if rain else ""}   zoom {camera.zoom}x'
             f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}'
-            f'   territories {len(world.territories)}',
+            f'   territories {len(world.territories)}   trades {world.trades}',
+            'prices ' + ' · '.join(f'{item.value} {price}' for item, price in price_list(world).items()),
             *self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
         ]
 
@@ -51,6 +54,10 @@ class HUD:
             text += f' · territory of human {territory.owner} ({territory.item.value})'
 
         lines = [text]
+
+        if territory is not None:
+            stock = ', '.join(f'{item.value} {count}' for item, count in territory.store.items())
+            lines.append(f'    store: {stock or "empty"}')
 
         for human in world.humans_at(x, y):
             if human.alive:

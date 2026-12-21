@@ -247,7 +247,19 @@ Cada humano nasce com uma ambição de 0 a 1, sorteada pela semente e elevada ao
 
 Cada território tem uma cor, mostrada como preenchimento semitransparente e contorno; o contorno do governante assume essa cor. O código está em `src/simulation/territory/`.
 
-Mesmo sem escambo, as reivindicações já decidem quem vive. Em alguns mundos, todos os campos de trigo acabam dentro de territórios de trigo, e todos os outros morrem de fome em poucos minutos, inclusive os governantes da pedra, da madeira e da água: o poder não elimina as necessidades materiais dos governantes (seção 3.4).
+Sem escambo, as reivindicações decidiam quem vivia: em alguns mundos, todos os campos de trigo acabavam dentro de territórios de trigo, e todos os outros morriam de fome em poucos minutos, inclusive os governantes da pedra, da madeira e da água. O poder não elimina as necessidades materiais dos governantes (seção 3.4). É o escambo que os mantém vivos.
+
+### Escambo e preços impostos pela força
+
+Um recurso com governante vale 5; um sem governante vale 1. Os preços são os mesmos para todos, então entre governantes seus recursos valem o mesmo, como na seção 3.3. Produtos valem seus insumos: o pão vale trigo mais água, a lança vale pedra mais madeira. O código está em `src/simulation/economy/`.
+
+- **Estoque:** cada território tem um estoque no centro, marcado por uma bandeira. O governante o mantém abastecido com 6 unidades do seu recurso, tira dele o que precisa para comer e beber, e carrega 2 pedras ou madeiras para pagar o que compra. Os pagamentos entram no estoque, que não tem limite: a riqueza se acumula.
+- **Compra:** um humano que não consegue coletar comida ou água onde pode vai ao estoque mais próximo que tenha e compra até completar a reserva. Paga com os bens que cobrem o preço com o menor excedente e depois com menos unidades; não há troco. Comida nunca é paga com comida, nem água com água, e lanças nunca são oferecidas.
+- **Pagar sem moeda:** um humano sem nada para oferecer coleta recursos livres (água, madeira, pedra, trigo, nessa ordem) para pagar. Quando os quatro recursos têm governante, os desarmados não têm mais o que oferecer: é aí que entra o trabalho em troca de proteção (seção 4).
+
+Os mundos que entravam em colapso sem escambo agora sobrevivem. As trocas são raras enquanto restam recursos livres: só compra quem não consegue coletar.
+
+A chance de decidir buscar poder é baixa (0,5% por decisão tranquila com ambição 1), então a maioria dos mundos termina com 3 ou 4 governantes após 20 minutos, como na história da seção 3. Com 3%, de 7 a 9 dos 12 humanos se tornavam governantes.
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 | Controle | Ação |
@@ -268,7 +280,7 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 - [x] Implementar coleta, inventários e crescimento dos recursos.
 - [x] Implementar fabricação de lanças e produção de pão.
 - [x] Implementar reivindicação e transferência de territórios.
-- [ ] Implementar escambo e preços inicialmente determinados pela força.
+- [x] Implementar escambo e preços inicialmente determinados pela força.
 - [ ] Implementar trabalho em troca de proteção.
 - [ ] Implementar a instituição econômica quando houver quatro governantes.
 - [ ] Permitir ações que contrariem as regras sociais e mudanças de propriedade.
@@ -303,6 +315,10 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | A ambição, um traço de 0 a 1, decide quem busca poder; qualquer um pode. |
 | 2026-12-21 | Reivindicações são quadrados de 10 × 10 ao redor de uma fonte livre, para o recurso com menos governantes (pedra, madeira, trigo, água em caso de empate). |
 | 2026-12-21 | Governantes armados reconhecem os territórios uns dos outros automaticamente, até que existam regras de conflito. Um território acaba com seu governante. |
+| 2026-12-21 | Recursos com governante valem 5 e os livres valem 1, para todos; produtos valem seus insumos. |
+| 2026-12-21 | Cada território tem um estoque ilimitado no centro: o governante o abastece e os compradores pagam nele. |
+| 2026-12-21 | Compradores pagam com o menor excedente e não recebem troco; comida nunca é paga com comida, nem água com água. |
+| 2026-12-21 | Chance de buscar poder reduzida para 0,5% por decisão tranquila, para que poucos se tornem governantes. |
 | 2026-12-21 | O monopólio do pão só começa depois que um humano de outro território usa trigo para plantar; a partir daí, todos passam a negociar pão no lugar do próprio trigo. |
 | 2026-12-21 | A pedra é finita (8 unidades por pedra); a água nunca acaba; árvores e trigo voltam a crescer depois da colheita. |
 | 2026-12-21 | Um humano carrega até 10 unidades e mantém uma reserva de 2 águas e 2 trigos. |

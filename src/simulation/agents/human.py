@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from simulation.economy import Inventory, Item
+from simulation.economy.barter import choose_payment, trade
+from simulation.economy.prices import value
 from simulation.territory.rules import claimable_source, may_claim, may_gather
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.farming import can_plant, plant
@@ -30,6 +32,12 @@ NOURISHMENT = {
     Item.WATER: ('hydration', 40)
 }
 
+# Goods that restore each need, best first.
+FOODS = {
+    'satiety': (Item.BREAD, Item.WHEAT),
+    'hydration': (Item.WATER,)
+}
+
 # What a human gathers when a need is low and it has nothing to consume.
 SOURCES = {
     'satiety': Item.WHEAT,
@@ -42,9 +50,18 @@ RESERVE = {
     'hydration': 2
 }
 
+# Units of their own resource a ruler keeps in the store for sale, and
+# carries to pay for what it buys (stone and wood only).
+STOCK_TARGET = 6
+RULER_CARRY = 2
+
+# Free resources gathered to pay with, when a human has nothing to
+# offer, in order of preference.
+EARN_ORDER = (Item.WATER, Item.WOOD, Item.STONE, Item.WHEAT)
+
 # Chance, at each calm decision, that a human with ambition 1 decides
 # to arm itself and claim a territory. It scales with ambition.
-ASPIRE_CHANCE = 0.03
+ASPIRE_CHANCE = 0.005
 
 # Resources claimed in order of preference, when several have the same
 # number of rulers: weapon materials first, then food, then water.
@@ -65,6 +82,8 @@ class Goal(Enum):
     GATHER = 'gather'
     CRAFT = 'craft'
     CLAIM = 'claim'
+    TRADE = 'trade'
+    HOME = 'home'
 
 
 class Facing(Enum):
@@ -120,6 +139,12 @@ class Human:
     # stands still.
     work_time: float = 0.0
 
+    # Territory whose store the human is walking to, to buy.
+    trade_with: int | None = None
+
+    # A ruler gathering their own resource for the store.
+    restocking: bool = False
+
     @property
     def tile(self):
         return round(self.x), round(self.y)
@@ -144,6 +169,12 @@ class Human:
         if self.goal is Goal.CLAIM:
             return f'going to claim {self.target_item.value}'
 
+        if self.goal is Goal.TRADE:
+            return f'going to buy {self.target_item.value}'
+
+        if self.goal is Goal.HOME:
+            return 'going home'
+
         return self.goal.value
 
     @property
@@ -161,6 +192,7 @@ class Human:
             self.die()
             return
 
+        self._tend_store(world)
         self._consume()
 
         if self.working:
@@ -229,6 +261,50 @@ class Human:
         attribute, amount = NOURISHMENT[item]
         setattr(self, attribute, min(FULL, getattr(self, attribute) + amount))
 
+    def _own_territory(self, world):
+        return world.territories.of(self.id)
+
+    def _at_home(self, world):
+        territory = self._own_territory(world)
+
+        return territory is not None and self.tile in territory.tiles
+
+    def _tend_store(self, world):
+        '''
+        A ruler inside their territory takes from the store what it
+        needs, and leaves there what it has to sell.
+        '''
+        if not self._at_home(world):
+            return
+
+        store = self._own_territory(world).store
+
+        for attribute, goods in FOODS.items():
+            for good in goods:
+                while self._supply(attribute) < RESERVE[attribute] and self.inventory.space > 0 and store.remove(good):
+                    self.inventory.add(good, 1)
+
+        item = self._own_territory(world).item
+
+        # Stone and wood are carried to trade. Food and water are kept up
+        # to the reserve, counting the other goods that do the same job.
+        attribute = next((a for a, goods in FOODS.items() if item in goods), None)
+
+        if attribute is None:
+            carry = RULER_CARRY
+        else:
+            others = self._supply(attribute) - self.inventory.count(item)
+            carry = max(0, RESERVE[attribute] - others)
+
+        surplus = self.inventory.count(item) - carry
+
+        if surplus > 0:
+            self.inventory.remove(item, surplus)
+            store.add(item, surplus)
+        else:
+            while self.inventory.count(item) < carry and self.inventory.space > 0 and store.remove(item):
+                self.inventory.add(item, 1)
+
     def _missing_needs(self):
         '''
         Needs that are low with nothing in the inventory to restore
@@ -243,13 +319,16 @@ class Human:
 
     def _decide(self, world):
         for attribute in self._missing_needs():
-            if self._go_gather(SOURCES[attribute], world):
+            if self._provide(attribute, world):
                 return
 
         if self.inventory.space > 0:
             for attribute, amount in RESERVE.items():
-                if self._supply(attribute) < amount and self._go_gather(SOURCES[attribute], world):
+                if self._supply(attribute) < amount and self._provide(attribute, world):
                     return
+
+        if self._restock(world):
+            return
 
         # Bread feeds more than raw wheat, so wheat becomes bread as long
         # as at least one water is left afterwards.
@@ -261,6 +340,134 @@ class Human:
             return
 
         self._wander(world)
+
+    def _provide(self, attribute, world):
+        '''
+        Gets food or water: from its own store, by gathering where it may,
+        or by buying.
+        '''
+        if self._go_home_for(attribute, world):
+            return True
+
+        if self._go_gather(SOURCES[attribute], world):
+            return True
+
+        return self._go_buy(attribute, world)
+
+    def _go_home_for(self, attribute, world):
+        territory = self._own_territory(world)
+
+        if territory is None or not any(territory.store.has(good) for good in FOODS[attribute]):
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in territory.tiles)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.HOME
+        self.target_item = None
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _restock(self, world):
+        '''
+        A ruler keeps their store stocked with their own resource.
+        '''
+        territory = self._own_territory(world)
+
+        if territory is None or territory.store.count(territory.item) >= STOCK_TARGET:
+            return False
+
+        if self.inventory.space <= 0:
+            return False
+
+        item = territory.item
+        path = find_path(
+            world,
+            self.tile,
+            lambda x, y: (x, y) in territory.tiles and self._may_gather_at(world, x, y, item)
+        )
+
+        if path is None:
+            return False
+
+        self.goal = Goal.GATHER
+        self.target_item = item
+        self.restocking = True
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _go_buy(self, attribute, world):
+        '''
+        Walks to the nearest store selling something that restores the
+        need. Without the means to pay, gathers free goods to pay with.
+        '''
+        goods = FOODS[attribute]
+        sellers = {
+            territory.center: territory
+            for territory in world.territories
+            if territory.owner != self.id and any(territory.store.has(good) for good in goods)
+        }
+
+        if not sellers:
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in sellers)
+
+        if path is None:
+            return False
+
+        territory = sellers[path[-1] if path else self.tile]
+        good = next(good for good in goods if territory.store.has(good))
+
+        if choose_payment(world, self.inventory, value(world, good), exclude=goods) is None:
+            return self._go_earn(world, exclude=goods)
+
+        self.goal = Goal.TRADE
+        self.target_item = good
+        self.trade_with = territory.id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _go_earn(self, world, exclude):
+        if self.inventory.space <= 0:
+            return False
+
+        for item in EARN_ORDER:
+            if item not in exclude and value(world, item) == 1 and self._go_gather(item, world):
+                return True
+
+        return False
+
+    def _buy(self, world):
+        territory = world.territories.get(self.trade_with)
+        self.trade_with = None
+
+        if territory is None or self.tile != territory.center:
+            return
+
+        attribute = next(a for a, goods in FOODS.items() if self.target_item in goods)
+
+        # Buys up to the reserve, while it can pay and the store has some.
+        while self._supply(attribute) < RESERVE[attribute]:
+            good = next((g for g in FOODS[attribute] if territory.store.has(g)), None)
+
+            # Paying for food with food, or water with water, gains nothing.
+            if good is None or not trade(world, self.inventory, territory.store, good, FOODS[attribute]):
+                break
 
     def _pursue_ambition(self, world):
         '''
@@ -369,6 +576,7 @@ class Human:
             self._rest(world)
 
     def _rest(self, world):
+        self.restocking = False
         self.goal = Goal.REST
         self.target_item = None
         self.rest_time = world.rng.uniform(*REST_SECONDS)
@@ -404,6 +612,10 @@ class Human:
 
             return
 
+        if self.goal is Goal.TRADE:
+            self._buy(world)
+            self._consume()
+
         if self.goal is Goal.CLAIM and may_claim(world, self) and claimable_source(world, x, y, self.target_item):
             world.territories.claim(self.id, self.target_item, (x, y))
             self.aspiring = False
@@ -418,6 +630,13 @@ class Human:
 
         # The tile may have been claimed by someone else meanwhile.
         gained = gather(world, x, y, item) if may_gather(world, self, x, y) else 0
+
+        if self.restocking:
+            self.restocking = False
+            self._own_territory(world).store.add(item, gained)
+            self._rest(world)
+            return
+
         added = self.inventory.add(item, gained)
 
         # With a full inventory, food and water are consumed on the spot.

@@ -29,6 +29,9 @@ class World:
         self.humans = []
         self.territories = Territories(width, height)
 
+        # Trades made since the world began.
+        self.trades = 0
+
     def in_bounds(self, x, y):
         return 0 <= x < self.width and 0 <= y < self.height
 

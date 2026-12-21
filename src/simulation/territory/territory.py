@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 
+from simulation.economy.inventory import UNLIMITED, Inventory
 from simulation.economy.items import Item
 
 
@@ -17,10 +18,14 @@ class Territory:
     # The resource it was claimed for.
     item: Item
 
-    # Tile it was claimed around.
+    # Tile it was claimed around. The store stands there.
     center: tuple
 
     tiles: set = field(default_factory=set)
+
+    # Goods of the ruler that others can buy, and what they paid. It
+    # has no limit: wealth piles up.
+    store: Inventory = field(default_factory=lambda: Inventory(UNLIMITED))
 
 
 class Territories:
@@ -40,6 +45,9 @@ class Territories:
 
     def __len__(self):
         return len(self._territories)
+
+    def get(self, id):
+        return next((t for t in self._territories if t.id == id), None)
 
     def at(self, x, y):
         return self._by_tile.get((x, y))

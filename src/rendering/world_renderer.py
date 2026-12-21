@@ -69,6 +69,8 @@ class WorldRenderer:
                 outline = territory_color(territory) if territory else None
                 draw_human(canvas, thing, camera, self.sprites.spear, outline)
 
+        self.territories.draw_flags(canvas, world, camera)
+
         for overlay in overlays:
             overlay(canvas, camera)
 

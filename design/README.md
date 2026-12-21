@@ -247,7 +247,19 @@ Each human is born with an ambition from 0 to 1, drawn from the seed and squared
 
 Each territory has a color, shown as a semi-transparent fill and a border; a ruler's outline takes that color. The code is in `src/simulation/territory/`.
 
-Without barter, claims already decide who lives. In some worlds every wheat field ends up inside a wheat territory, and everyone else starves within minutes, the stone, wood and water rulers included: power does not remove the rulers' material needs (section 3.4).
+Without barter, claims decided who lived: in some worlds every wheat field ended up inside a wheat territory, and everyone else starved within minutes, the stone, wood and water rulers included. Power does not remove the rulers' material needs (section 3.4). Barter is what keeps them alive.
+
+### Barter and prices imposed by force
+
+A resource with a ruler is worth 5; one without is worth 1. Prices are the same for everyone, so between rulers their resources are worth the same, as in section 3.3. Products are worth their inputs: bread is wheat plus water, a spear is stone plus wood. The code is in `src/simulation/economy/`.
+
+- **Store:** each territory has a store at its center, marked by a flag. The ruler keeps it stocked with 6 units of their resource, takes from it what it needs to eat and drink, and carries 2 stone or wood to pay for what it buys. Payments go into the store, which has no limit: wealth piles up.
+- **Buying:** a human who cannot gather food or water where it may goes to the nearest store that has some and buys up to its reserve. It pays with the goods that cover the price with the least overpayment, then the fewest units; there is no change. Food is never paid with food, nor water with water, and spears are never offered.
+- **Paying without money:** a human with nothing to offer gathers free resources (water, wood, stone, wheat, in that order) to pay with. Once all four resources have rulers, the unarmed have nothing left to offer: that is where labor for protection comes in (section 4).
+
+The worlds that collapsed without barter now survive. Trades stay rare while free resources remain: only those who cannot gather buy.
+
+The chance of deciding to seek power is low (0.5% per calm decision at ambition 1), so most worlds end up with 3 or 4 rulers after 20 minutes, as in the story of section 3. With 3%, 7 to 9 of the 12 humans became rulers.
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
 | Control | Action |
@@ -268,7 +280,7 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 - [x] Implement gathering, inventories and resource growth.
 - [x] Implement spear making and bread production.
 - [x] Implement territory claims and transfers.
-- [ ] Implement barter and prices initially set by force.
+- [x] Implement barter and prices initially set by force.
 - [ ] Implement labor in exchange for protection.
 - [ ] Implement the economic institution once there are four rulers.
 - [ ] Allow actions that break social rules, and changes of ownership.
@@ -303,6 +315,10 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Ambition, a trait from 0 to 1, decides who seeks power; anyone can. |
 | 2026-12-21 | Claims are 10 × 10 squares around a free source, for the resource with the fewest rulers (stone, wood, wheat, water on a tie). |
 | 2026-12-21 | Armed rulers recognize each other's territories automatically, until conflict rules exist. A territory ends with its ruler. |
+| 2026-12-21 | Ruled resources are worth 5 and free ones 1, for everyone; products are worth their inputs. |
+| 2026-12-21 | Each territory has an unlimited store at its center: the ruler stocks it and buyers pay into it. |
+| 2026-12-21 | Buyers pay with the least overpayment and get no change; food is never paid with food, nor water with water. |
+| 2026-12-21 | Chance of seeking power lowered to 0.5% per calm decision, so few become rulers. |
 | 2026-12-21 | The bread monopoly begins only after a human from another territory uses wheat to plant; from then on, everyone trades bread in place of their own wheat. |
 | 2026-12-21 | Stone is finite (8 units per stone); water never runs out; trees and wheat regrow after harvest. |
 | 2026-12-21 | A human carries up to 10 units and keeps a reserve of 2 water and 2 wheat. |

@@ -64,3 +64,17 @@ class TerritoryRenderer:
                     if world.territories.at(x + dx, y + dy) is not territory:
                         start, end = line(px, py)
                         pygame.draw.line(canvas, color, start, end)
+
+    def draw_flags(self, canvas, world, camera):
+        '''
+        A flag on each territory's center, where its store stands.
+        '''
+        for territory in world.territories:
+            x, y = territory.center
+            pole_x = x * TILE_SIZE + TILE_SIZE - 4 - camera.x
+            base_y = (y + 1) * TILE_SIZE - 3 - camera.y
+            top_y = base_y - 12
+
+            pygame.draw.line(canvas, (40, 40, 40), (pole_x, base_y), (pole_x, top_y))
+            pygame.draw.rect(canvas, territory_color(territory), (pole_x + 1, top_y, 5, 4))
+            pygame.draw.rect(canvas, (40, 40, 40), (pole_x + 1, top_y, 5, 4), 1)

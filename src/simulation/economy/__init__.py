@@ -1,9 +1,8 @@
 '''
-Items and inventories. Barter and prices (first imposed by force) come
-later: see the prototype scope in design/README.md.
+Items, inventories, prices and barter.
 '''
 
-from simulation.economy.inventory import CARRY_CAPACITY, Inventory
+from simulation.economy.inventory import CARRY_CAPACITY, UNLIMITED, Inventory
 from simulation.economy.items import Item
 
-__all__ = ['CARRY_CAPACITY', 'Inventory', 'Item']
+__all__ = ['CARRY_CAPACITY', 'UNLIMITED', 'Inventory', 'Item']

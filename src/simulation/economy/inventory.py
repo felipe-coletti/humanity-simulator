@@ -4,6 +4,9 @@ from collections import Counter
 # Units a human can carry, whatever the item.
 CARRY_CAPACITY = 10
 
+# An inventory without limit, such as a territory's store.
+UNLIMITED = float('inf')
+
 
 class Inventory:
     def __init__(self, capacity=CARRY_CAPACITY):

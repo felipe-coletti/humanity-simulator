@@ -1,0 +1,4 @@
+# Translated file pairs: when one side changes, the other must change in the
+# same push or pull request. One pair per line, paths separated by spaces.
+# Lines starting with # are ignored.
+design/README.md design/README.pt-BR.md

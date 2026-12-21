@@ -1,0 +1,243 @@
+# Simulador do surgimento da civilização
+
+[English](README.md) | **Português**
+
+Documento vivo. Quando uma decisão mudar, atualize a seção correspondente e adicione uma linha ao [registro de decisões](#registro-de-decisões). Atualize também a versão em inglês: o CI falha se um commit alterar apenas uma delas.
+
+## 1. Conceito
+
+Jogo sandbox de simulação econômica e territorial sobre a formação da civilização a partir das relações de poder entre indivíduos autônomos.
+
+A sociedade começa sem propriedade territorial reconhecida, preços institucionalizados, governantes ou trabalhadores subordinados. Essas estruturas surgem das interações entre os humanos e da distribuição dos recursos.
+
+O jogador não é um humano nem representa uma civilização. É uma entidade observadora que pode flutuar pelo mapa e acompanhar a simulação.
+
+O primeiro escopo é econômico e territorial. Sistemas políticos mais sofisticados ficam para versões posteriores.
+
+## 2. Mundo e recursos
+
+O mundo é bidimensional, com terrenos e objetos organizados em uma grade de tiles.
+
+| Recurso | Utilidade inicial |
+| --- | --- |
+| Pedra | Fabricação de lanças e outros objetos. |
+| Madeira | Fabricação de lanças e outros objetos. |
+| Trigo | Plantio e produção de alimentos. |
+| Água | Hidratação e produção. |
+| Pão | Alimento produzido a partir do trigo. |
+
+Os humanos têm fome e sede, portanto precisam obter recursos regularmente.
+
+A lança é a primeira arma e exige pedra e madeira para ser produzida. Seu surgimento introduz uma assimetria de poder entre os indivíduos.
+
+O trigo e as árvores possuem estágios de crescimento representados por sprites.
+
+## 3. Surgimento da propriedade e do comércio
+
+### 3.1. Estado inicial
+
+Os humanos são livres para obter recursos. Não existem governantes, fronteiras ou uma instituição responsável pelos preços.
+
+### 3.2. Primeiro governante
+
+1. A percebe que nenhum outro indivíduo possui uma arma.
+2. A obtém pedra e madeira e fabrica uma lança.
+3. A reivindica uma área ao redor de uma fonte de pedra, inicialmente com dimensões propostas de 10 × 10 tiles.
+4. A impõe que uma unidade de seu recurso vale cinco unidades de qualquer recurso livre.
+
+O direito territorial surge, inicialmente, da capacidade de impor uma reivindicação pela força.
+
+### 3.3. Equilíbrio de poder
+
+1. B realiza trocas com A para obter os materiais necessários à fabricação de sua própria lança.
+2. B reivindica uma área ao redor de uma fonte de madeira.
+3. A e B passam a reconhecer seus respectivos territórios.
+4. Seus recursos passam a ter o mesmo valor entre si, enquanto os recursos sem governante continuam valendo cinco vezes menos.
+
+Exemplo de valores relativos antes da instituição econômica:
+
+| Situação | Pedra | Madeira | Trigo | Água |
+| --- | ---: | ---: | ---: | ---: |
+| Nenhum governante | 1 | 1 | 1 | 1 |
+| A governa a pedra | 5 | 1 | 1 | 1 |
+| B governa a madeira | 5 | 5 | 1 | 1 |
+| C governa o trigo | 5 | 5 | 5 | 1 |
+| D governa a água | 5 | 5 | 5 | 5 |
+
+Esses valores representam relações de escambo, não uma moeda.
+
+A igualdade entre indivíduos armados limita abusos unilaterais, mas não elimina tentativas de obter vantagens nas negociações.
+
+### 3.4. Interdependência
+
+C precisa negociar com A e B para obter uma lança e pode reivindicar a área do trigo. D pode seguir o mesmo processo e reivindicar a água.
+
+| Governante | Recurso controlado | Dependência criada |
+| --- | --- | --- |
+| A | Pedra | Fabricação de armas. |
+| B | Madeira | Fabricação de armas. |
+| C | Trigo | Alimentação. |
+| D | Água | Hidratação. |
+
+A e B precisam respeitar seus interesses recíprocos para continuar obtendo os materiais de fabricação de armas. Ambos também dependem de C para alimentação e de D para hidratação.
+
+O poder não elimina as necessidades materiais dos governantes.
+
+## 4. Trabalho e proteção
+
+Indivíduos desarmados podem estabelecer relações de dependência com indivíduos armados.
+
+- Um governante oferece proteção em troca de trabalho.
+- Os trabalhadores participam da extração ou produção de recursos.
+- O governante controla os recursos produzidos pelos trabalhadores.
+- Os trabalhadores passam a depender do acesso aos recursos necessários à sobrevivência.
+
+A hierarquia surge dessas relações, sem que os humanos precisem começar com classes sociais predefinidas.
+
+## 5. Primeira instituição econômica
+
+Quando os quatro recursos fundamentais estiverem sob o controle de governantes, estes estabelecem a primeira instituição econômica.
+
+Sua função é determinar os valores dos recursos com base na escassez, substituindo os preços arbitrários definidos pela força.
+
+Trata-se do primeiro **sistema imparcial** da sociedade: o valor de um recurso não depende da identidade ou posição de seu proprietário, mas de um critério impessoal.
+
+A instituição não torna a sociedade igualitária. Os governantes continuam controlando seus territórios e restringem o acesso dos trabalhadores à pedra e à madeira para impedir que adquiram armas e reivindiquem propriedades.
+
+A imparcialidade da precificação e a desigualdade das regras de propriedade coexistem.
+
+A fórmula exata de precificação por escassez ainda não foi definida.
+
+## 6. Processamento e monopólios
+
+O governante do trigo pode vender apenas pão em vez de trigo, preservando o controle sobre a produção agrícola.
+
+- O trigo pode ser plantado e utilizado na produção de alimentos.
+- O pão é um bem de consumo que não permite reproduzir a plantação.
+- Outros governantes e trabalhadores dependem do abastecimento de alimentos enquanto não tiverem acesso ao trigo.
+
+Isso introduz a distinção entre matéria-prima e produto processado, bem como a primeira cadeia produtiva alimentar.
+
+## 7. Desobediência e mudanças territoriais
+
+E, trabalhador de C, e F, trabalhador de D, podem negociar clandestinamente, ocultar pedra e madeira, obter armas e tentar assumir o controle de um dos recursos.
+
+As restrições estabelecidas pelos governantes são regras sociais, não impossibilidades físicas.
+
+A simulação deve distinguir:
+
+- **Leis do mundo:** determinam o que os indivíduos são fisicamente capazes de fazer.
+- **Leis da sociedade:** determinam o que os indivíduos podem fazer sem contrariar as regras vigentes.
+
+O reconhecimento de novos proprietários e as consequências das disputas territoriais fazem parte da evolução econômica do mundo. Interesses políticos mais complexos podem ser implementados posteriormente.
+
+## 8. Direção artística e sprites
+
+Pixel art minimalista em perspectiva superior, com tiles de 16 × 16 pixels como padrão proposto, cores naturais pouco saturadas e silhuetas simples.
+
+Terrenos e objetos são representados separadamente. Sprites de objetos, entidades e efeitos utilizam transparência para serem sobrepostos ao terreno.
+
+Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets são horizontais, com frames de mesma largura.
+
+| Asset | Estado | Função |
+| --- | --- | --- |
+| `terrain/grass.png` | Criado | Terreno natural. |
+| `terrain/dirt.png` | Criado | Terra exposta. |
+| `terrain/water.png` | Criado, animado | Terreno e fonte de água; 16 frames de 16 × 16. |
+| `effects/rain.png` | Criado, animado | Efeito de impacto de gotas; 4 frames de 16 × 16. |
+| `resources/stone.png` | Criado | Pedra. |
+| `resources/tree.png` | Criado, com estágios | Fonte renovável de madeira; 6 estágios de 16 × 32. |
+| `resources/wheat.png` | Criado, com estágios | Fonte de trigo; 3 estágios de 16 × 16. |
+| `items/spear.png` | Criado | Lança. |
+| `characters/player.png` | Criado | Entidade observadora branca e abstrata. |
+| `characters/human.png` | Pendente | Indivíduo autônomo. |
+| `items/bread.png` | Pendente | Produto alimentar recém-proposto. |
+
+O número de estágios de crescimento em `src/simulation/world/resources.py` deve ser igual ao número de frames do spritesheet do recurso. Sprites mais altos que um tile, como as árvores, crescem para cima a partir da base do tile.
+
+### Sugestões visuais
+
+- Renderização sem interpolação (nearest neighbor).
+- Água com deslocamento horizontal de um pixel por frame e animação sincronizada entre tiles; intervalo inicial sugerido de 200 ms.
+- Gotas de chuva com animações independentes, posições e momentos de início variados.
+- Lança renderizada separadamente do humano quando equipada.
+- Fronteiras representadas por contornos coloridos e/ou preenchimentos semitransparentes gerados pelo motor gráfico.
+
+## 9. Estrutura técnica
+
+Python com pygame-ce, como os outros projetos. A lógica da simulação fica separada da renderização e da interface: nada em `src/simulation/` importa pygame, o que permite testar o mundo sem ambiente gráfico (`python -m unittest`).
+
+```text
+project/
+├── assets/
+│   └── sprites/
+│       ├── terrain/
+│       ├── resources/
+│       ├── characters/
+│       ├── items/
+│       └── effects/
+├── src/
+│   ├── settings.py
+│   ├── game.py
+│   ├── simulation/
+│   │   ├── world/
+│   │   ├── agents/
+│   │   ├── territory/
+│   │   ├── economy/
+│   │   └── institutions/
+│   ├── rendering/
+│   └── interface/
+├── design/
+├── tests/
+└── main.py
+```
+
+O mundo é gerado a partir de uma semente: a mesma semente sempre produz o mesmo mundo. Água e terra formam manchas irregulares; árvores, pedras e trigo aparecem em aglomerados, com o trigo perto da água. Todo tipo de recurso aparece pelo menos uma vez, porque cada um é a base de um futuro território.
+
+O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
+
+| Controle | Ação |
+| --- | --- |
+| WASD ou setas | Mover o observador (Shift acelera). |
+| Roda do mouse, `+` e `-` | Zoom. |
+| Espaço | Pausar a simulação; o observador continua se movendo. |
+| R | Ligar ou desligar a chuva (apenas visual). |
+| N | Gerar um novo mundo. |
+| Esc | Sair. |
+
+## 10. Escopo do primeiro protótipo
+
+- [x] Renderizar o mapa e os sprites existentes.
+- [x] Implementar a câmera e/ou movimentação do player observador.
+- [x] Distribuir os recursos no mapa.
+- [ ] Criar humanos autônomos com movimentação, fome e sede.
+- [ ] Implementar coleta, inventários e crescimento dos recursos (o crescimento já existe).
+- [ ] Implementar fabricação de lanças e produção de pão.
+- [ ] Implementar reivindicação e transferência de territórios.
+- [ ] Implementar escambo e preços inicialmente determinados pela força.
+- [ ] Implementar trabalho em troca de proteção.
+- [ ] Implementar a instituição econômica quando houver quatro governantes.
+- [ ] Permitir ações que contrariem as regras sociais e mudanças de propriedade.
+
+## 11. Decisões ainda abertas
+
+- Fórmula de escassez e precificação institucional, inclusive para produtos processados.
+- Distribuição e possibilidade de reposição dos recursos; a pedra finita, a renovação da água pelo clima e a durabilidade das armas são sugestões ainda não confirmadas.
+- Influência da chuva sobre a economia e a agricultura.
+- Regras de conflito, reconhecimento de territórios e negociação.
+- Comportamento dos humanos, remuneração dos trabalhadores e condições para a adesão a governantes.
+- Nome do jogo e detalhes finais da interface.
+- Sistemas políticos e outras instituições, reservados para etapas posteriores.
+
+## Princípio central
+
+A civilização não é o ponto de partida da simulação. É o resultado das relações entre indivíduos, recursos, necessidades, poder e regras sociais que se desenvolvem dentro do mundo.
+
+## Registro de decisões
+
+| Data | Decisão |
+| --- | --- |
+| 2026-12-20 | Python com pygame-ce, como os outros projetos. |
+| 2026-12-20 | Mundo de 80 × 60 tiles gerado por semente, com recursos em aglomerados. |
+| 2026-12-20 | Árvores com 6 estágios de crescimento e trigo com 3, de acordo com os sprites. |
+| 2026-12-20 | Chuva apenas visual até que sua influência sobre a economia seja decidida. |

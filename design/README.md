@@ -1,0 +1,243 @@
+# Simulator of the rise of civilization
+
+**English** | [Português](README.pt-BR.md)
+
+A living document. When a decision changes, update the matching section and add a row to the [decision log](#decision-log). Update the Portuguese version too: CI fails if a commit changes only one of them.
+
+## 1. Concept
+
+A sandbox game simulating economy and territory, about how civilization forms out of the power relations between autonomous individuals.
+
+Society starts with no recognized land ownership, no institutional prices, no rulers and no subordinate workers. These structures emerge from the interactions between humans and from how resources are distributed.
+
+The player is neither a human nor a civilization. It is an observing entity that can float over the map and follow the simulation.
+
+The first scope is economic and territorial. More elaborate political systems are left for later versions.
+
+## 2. World and resources
+
+The world is two-dimensional, with terrain and objects laid out on a grid of tiles.
+
+| Resource | Initial use |
+| --- | --- |
+| Stone | Making spears and other objects. |
+| Wood | Making spears and other objects. |
+| Wheat | Planting and food production. |
+| Water | Hydration and production. |
+| Bread | Food made from wheat. |
+
+Humans get hungry and thirsty, so they need to obtain resources regularly.
+
+The spear is the first weapon and needs stone and wood to be made. Its appearance introduces an asymmetry of power between individuals.
+
+Wheat and trees have growth stages represented by sprites.
+
+## 3. The rise of property and trade
+
+### 3.1. Initial state
+
+Humans are free to obtain resources. There are no rulers, no borders and no institution in charge of prices.
+
+### 3.2. First ruler
+
+1. A notices that no other individual has a weapon.
+2. A obtains stone and wood and makes a spear.
+3. A claims an area around a source of stone, initially with proposed dimensions of 10 × 10 tiles.
+4. A imposes that one unit of their resource is worth five units of any free resource.
+
+Territorial right arises, at first, from the ability to enforce a claim by force.
+
+### 3.3. Balance of power
+
+1. B trades with A to obtain the materials needed to make their own spear.
+2. B claims an area around a source of wood.
+3. A and B come to recognize each other's territories.
+4. Their resources become equal in value to each other, while resources without a ruler are still worth five times less.
+
+Example of relative values before the economic institution:
+
+| Situation | Stone | Wood | Wheat | Water |
+| --- | ---: | ---: | ---: | ---: |
+| No ruler | 1 | 1 | 1 | 1 |
+| A rules stone | 5 | 1 | 1 | 1 |
+| B rules wood | 5 | 5 | 1 | 1 |
+| C rules wheat | 5 | 5 | 5 | 1 |
+| D rules water | 5 | 5 | 5 | 5 |
+
+These values are barter ratios, not a currency.
+
+Equality between armed individuals limits unilateral abuse, but does not stop attempts to gain the upper hand in negotiations.
+
+### 3.4. Interdependence
+
+C needs to negotiate with A and B to obtain a spear and can then claim the wheat area. D can follow the same process and claim the water.
+
+| Ruler | Controlled resource | Dependency created |
+| --- | --- | --- |
+| A | Stone | Weapon making. |
+| B | Wood | Weapon making. |
+| C | Wheat | Food. |
+| D | Water | Hydration. |
+
+A and B must respect each other's interests to keep obtaining the materials for weapons. Both also depend on C for food and on D for hydration.
+
+Power does not remove the rulers' material needs.
+
+## 4. Labor and protection
+
+Unarmed individuals can enter relations of dependency with armed individuals.
+
+- A ruler offers protection in exchange for labor.
+- Workers take part in extracting or producing resources.
+- The ruler controls the resources the workers produce.
+- Workers come to depend on access to the resources they need to survive.
+
+Hierarchy arises from these relations, without humans having to start out in predefined social classes.
+
+## 5. First economic institution
+
+Once the four fundamental resources are under the control of rulers, they establish the first economic institution.
+
+Its role is to set the value of resources based on scarcity, replacing the arbitrary prices set by force.
+
+It is society's first **impartial system**: the value of a resource does not depend on who its owner is or on their position, but on an impersonal criterion.
+
+The institution does not make society equal. Rulers still control their territories and restrict workers' access to stone and wood to stop them from acquiring weapons and claiming property.
+
+Impartial pricing and unequal property rules coexist.
+
+The exact scarcity pricing formula is not defined yet.
+
+## 6. Processing and monopolies
+
+The wheat ruler can sell only bread instead of wheat, keeping control over farming.
+
+- Wheat can be planted and used to produce food.
+- Bread is a consumer good that cannot be used to grow a new crop.
+- Other rulers and workers depend on the food supply as long as they have no access to wheat.
+
+This introduces the distinction between raw material and processed product, as well as the first food production chain.
+
+## 7. Disobedience and territorial change
+
+E, a worker of C, and F, a worker of D, can trade in secret, hide stone and wood, obtain weapons and try to take control of one of the resources.
+
+The restrictions set by rulers are social rules, not physical impossibilities.
+
+The simulation must distinguish:
+
+- **Laws of the world:** determine what individuals are physically able to do.
+- **Laws of society:** determine what individuals can do without breaking the rules in force.
+
+The recognition of new owners and the consequences of territorial disputes are part of the world's economic evolution. More complex political interests can be implemented later.
+
+## 8. Art direction and sprites
+
+Minimalist top-down pixel art, with 16 × 16 pixel tiles as the proposed standard, natural colors with low saturation and simple silhouettes.
+
+Terrain and objects are represented separately. Sprites for objects, entities and effects use transparency so they can be drawn over the terrain.
+
+Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are horizontal, with frames of equal width.
+
+| Asset | Status | Role |
+| --- | --- | --- |
+| `terrain/grass.png` | Done | Natural terrain. |
+| `terrain/dirt.png` | Done | Bare soil. |
+| `terrain/water.png` | Done, animated | Terrain and source of water; 16 frames of 16 × 16. |
+| `effects/rain.png` | Done, animated | Raindrop splash effect; 4 frames of 16 × 16. |
+| `resources/stone.png` | Done | Stone. |
+| `resources/tree.png` | Done, with stages | Renewable source of wood; 6 stages of 16 × 32. |
+| `resources/wheat.png` | Done, with stages | Source of wheat; 3 stages of 16 × 16. |
+| `items/spear.png` | Done | Spear. |
+| `characters/player.png` | Done | White, abstract observing entity. |
+| `characters/human.png` | Pending | Autonomous individual. |
+| `items/bread.png` | Pending | Newly proposed food product. |
+
+The number of growth stages in `src/simulation/world/resources.py` must match the number of frames in the resource's spritesheet. Sprites taller than a tile, such as trees, grow upwards from the bottom of the tile.
+
+### Visual suggestions
+
+- Rendering without interpolation (nearest neighbor).
+- Water shifting horizontally by one pixel per frame, with the animation in sync across tiles; suggested initial interval of 200 ms.
+- Raindrops with independent animations, varied positions and start times.
+- Spear rendered separately from the human when equipped.
+- Borders shown as colored outlines and/or semi-transparent fills generated by the graphics engine.
+
+## 9. Technical structure
+
+Python with pygame-ce, like the other projects. Simulation logic is kept apart from rendering and interface: nothing in `src/simulation/` imports pygame, so the world can be tested without a graphical environment (`python -m unittest`).
+
+```text
+project/
+├── assets/
+│   └── sprites/
+│       ├── terrain/
+│       ├── resources/
+│       ├── characters/
+│       ├── items/
+│       └── effects/
+├── src/
+│   ├── settings.py
+│   ├── game.py
+│   ├── simulation/
+│   │   ├── world/
+│   │   ├── agents/
+│   │   ├── territory/
+│   │   ├── economy/
+│   │   └── institutions/
+│   ├── rendering/
+│   └── interface/
+├── design/
+├── tests/
+└── main.py
+```
+
+The world is generated from a seed: the same seed always produces the same world. Water and dirt form irregular patches; trees, stones and wheat appear in clusters, with wheat near water. Every kind of resource appears at least once, because each one is the base of a future territory.
+
+The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
+
+| Control | Action |
+| --- | --- |
+| WASD or arrows | Move the observer (Shift speeds up). |
+| Mouse wheel, `+` and `-` | Zoom. |
+| Space | Pause the simulation; the observer keeps moving. |
+| R | Toggle rain (visual only). |
+| N | Generate a new world. |
+| Esc | Quit. |
+
+## 10. First prototype scope
+
+- [x] Render the map and the existing sprites.
+- [x] Implement the camera and/or the observer's movement.
+- [x] Distribute resources on the map.
+- [ ] Create autonomous humans with movement, hunger and thirst.
+- [ ] Implement gathering, inventories and resource growth (growth already exists).
+- [ ] Implement spear making and bread production.
+- [ ] Implement territory claims and transfers.
+- [ ] Implement barter and prices initially set by force.
+- [ ] Implement labor in exchange for protection.
+- [ ] Implement the economic institution once there are four rulers.
+- [ ] Allow actions that break social rules, and changes of ownership.
+
+## 11. Open decisions
+
+- Scarcity formula and institutional pricing, including for processed products.
+- Distribution of resources and whether they replenish; finite stone, water renewed by the weather and weapon durability are suggestions not yet confirmed.
+- Influence of rain on the economy and on farming.
+- Rules for conflict, recognition of territories and negotiation.
+- Human behavior, worker compensation and the conditions for joining a ruler.
+- The game's name and final interface details.
+- Political systems and other institutions, reserved for later stages.
+
+## Core principle
+
+Civilization is not the starting point of the simulation. It is the result of the relations between individuals, resources, needs, power and social rules that develop within the world.
+
+## Decision log
+
+| Date | Decision |
+| --- | --- |
+| 2026-12-20 | Python with pygame-ce, like the other projects. |
+| 2026-12-20 | 80 × 60 tile world generated from a seed, with resources in clusters. |
+| 2026-12-20 | Trees with 6 growth stages and wheat with 3, matching the sprites. |
+| 2026-12-20 | Rain is visual only until its influence on the economy is decided. |

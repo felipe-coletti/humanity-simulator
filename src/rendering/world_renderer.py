@@ -1,0 +1,63 @@
+import pygame
+
+from rendering.sprites import tile_anchor
+from settings import TILE_SIZE, WATER_FRAME_MS
+from simulation.world import Terrain
+
+
+class WorldRenderer:
+    def __init__(self, sprites):
+        self.sprites = sprites
+        self._canvas = None
+        self._scaled = None
+
+    def _canvas_for(self, size):
+        if self._canvas is None or self._canvas.get_size() != size:
+            self._canvas = pygame.Surface(size)
+
+        return self._canvas
+
+    def draw(self, screen, world, camera, time_ms, overlays=()):
+        '''
+        Draws the visible part of the world at native size, then scales
+        it to the screen with nearest neighbor.
+
+        overlays: callables receiving (canvas, camera), drawn on top of
+        the world in native pixels.
+        '''
+        canvas = self._canvas_for(camera.view_size)
+        canvas.fill((0, 0, 0))
+
+        left, top, right, bottom = camera.visible_tiles()
+        water = self.sprites.water[(time_ms // WATER_FRAME_MS) % len(self.sprites.water)]
+
+        for y in range(max(0, top), min(world.height, bottom)):
+            for x in range(max(0, left), min(world.width, right)):
+                terrain = world.terrain_at(x, y)
+                sprite = water if terrain is Terrain.WATER else self.sprites.terrain[terrain]
+                canvas.blit(sprite, (x * TILE_SIZE - camera.x, y * TILE_SIZE - camera.y))
+
+        # Row by row, so a tall sprite covers what stands behind it.
+        for y in range(max(0, top), min(world.height, bottom)):
+            for x in range(max(0, left), min(world.width, right)):
+                node = world.resource_at(x, y)
+
+                if node is None:
+                    continue
+
+                sprite = self.sprites.resource(node)
+                px, py = tile_anchor(sprite, x, y)
+                canvas.blit(sprite, (px - camera.x, py - camera.y))
+
+        for overlay in overlays:
+            overlay(canvas, camera)
+
+        size = (canvas.get_width() * camera.zoom, canvas.get_height() * camera.zoom)
+
+        if self._scaled is None or self._scaled.get_size() != size:
+            self._scaled = pygame.Surface(size)
+
+        # The canvas is rounded up to whole pixels, so the scaled image
+        # can pass the screen by a few pixels: blit clips it.
+        pygame.transform.scale(canvas, size, self._scaled)
+        screen.blit(self._scaled, (0, 0))

@@ -1,10 +1,13 @@
+import random
+
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
 
 
 class World:
     '''
-    The tile grid: one terrain per tile and at most one resource on top.
+    The tile grid (one terrain per tile and at most one resource on
+    top) and the humans living on it.
     '''
 
     def __init__(self, width, height, seed=None):
@@ -12,11 +15,16 @@ class World:
         self.height = height
         self.seed = seed
 
+        # Every random choice made while the world runs comes from here,
+        # so a seed replays the same story.
+        self.rng = random.Random(seed)
+
         # Seconds of simulated time.
         self.time = 0.0
 
         self.terrain = [[Terrain.GRASS] * width for _ in range(height)]
         self.resources = {}
+        self.humans = []
 
     def in_bounds(self, x, y):
         return 0 <= x < self.width and 0 <= y < self.height
@@ -61,3 +69,9 @@ class World:
 
         for node in self.resources.values():
             node.update(dt)
+
+        for human in self.humans:
+            human.update(dt, self)
+
+    def humans_at(self, x, y):
+        return [human for human in self.humans if human.tile == (x, y)]

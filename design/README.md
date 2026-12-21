@@ -149,8 +149,8 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `resources/tree.png` | Done, with stages | Renewable source of wood; 6 stages of 16 × 32. |
 | `resources/wheat.png` | Done, with stages | Source of wheat; 3 stages of 16 × 16. |
 | `items/spear.png` | Done | Spear. |
-| `characters/player.png` | Done | White, abstract observing entity. |
-| `characters/human.png` | Done, with directions | Autonomous individual; 4 frames of 16 × 16 (down, left, right, up). |
+| `characters/player.png` | Done, with directions | White, abstract observing entity; 4 frames of 16 × 16 (down, left, right, up). |
+| `characters/human.png` | Pending | Autonomous individual. Drawn as a rectangle for now. |
 | `items/bread.png` | Pending | Newly proposed food product. |
 
 The number of growth stages in `src/simulation/world/resources.py` must match the number of frames in the resource's spritesheet. Sprites taller than a tile, such as trees, grow upwards from the bottom of the tile.
@@ -194,6 +194,12 @@ project/
 
 The world is generated from a seed: the same seed always produces the same world. Water and dirt form irregular patches; trees, stones and wheat appear in clusters, with wheat near water. Every kind of resource appears at least once, because each one is the base of a future territory.
 
+### Humans
+
+For now humans only survive. Hunger and thirst grow from 0 to 100; reaching 100 kills. At 45 the human goes after the most urgent need: it walks (shortest path, around water) to a tile next to water and drinks, or to a mature wheat plant and eats it straight from the plant, which goes back to its first stage. Otherwise it wanders and rests. Every random choice comes from the world's seed, so the same seed replays the same story.
+
+There is no gathering, inventory or scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/human.py`.
+
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
 | Control | Action |
@@ -210,7 +216,7 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 - [x] Render the map and the existing sprites.
 - [x] Implement the camera and/or the observer's movement.
 - [x] Distribute resources on the map.
-- [ ] Create autonomous humans with movement, hunger and thirst.
+- [x] Create autonomous humans with movement, hunger and thirst.
 - [ ] Implement gathering, inventories and resource growth (growth already exists).
 - [ ] Implement spear making and bread production.
 - [ ] Implement territory claims and transfers.
@@ -241,3 +247,5 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-20 | 80 × 60 tile world generated from a seed, with resources in clusters. |
 | 2026-12-20 | Trees with 6 growth stages and wheat with 3, matching the sprites. |
 | 2026-12-20 | Rain is visual only until its influence on the economy is decided. |
+| 2026-12-21 | Humans drawn as rectangles until `human.png` exists. |
+| 2026-12-21 | Hunger or thirst at 100 kills. Humans drink next to water and eat mature wheat straight from the plant, until gathering and inventories exist. |

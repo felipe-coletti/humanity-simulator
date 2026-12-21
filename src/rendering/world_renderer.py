@@ -1,5 +1,6 @@
 import pygame
 
+from rendering.humans import draw_human
 from rendering.sprites import tile_anchor
 from settings import TILE_SIZE, WATER_FRAME_MS
 from simulation.world import Terrain
@@ -37,17 +38,30 @@ class WorldRenderer:
                 sprite = water if terrain is Terrain.WATER else self.sprites.terrain[terrain]
                 canvas.blit(sprite, (x * TILE_SIZE - camera.x, y * TILE_SIZE - camera.y))
 
-        # Row by row, so a tall sprite covers what stands behind it.
+        # Sorted by their base, so whatever stands lower on the screen
+        # covers what stands behind it (tall trees, humans).
+        drawables = []
+
         for y in range(max(0, top), min(world.height, bottom)):
             for x in range(max(0, left), min(world.width, right)):
                 node = world.resource_at(x, y)
 
-                if node is None:
-                    continue
+                if node is not None:
+                    drawables.append((y, 0, node))
 
-                sprite = self.sprites.resource(node)
-                px, py = tile_anchor(sprite, x, y)
+        for human in world.humans:
+            if left - 1 <= human.x <= right and top - 1 <= human.y <= bottom:
+                drawables.append((human.y, 1, human))
+
+        drawables.sort(key=lambda item: (item[0], item[1]))
+
+        for _, layer, thing in drawables:
+            if layer == 0:
+                sprite = self.sprites.resource(thing)
+                px, py = tile_anchor(sprite, thing.x, thing.y)
                 canvas.blit(sprite, (px - camera.x, py - camera.y))
+            else:
+                draw_human(canvas, thing, camera)
 
         for overlay in overlays:
             overlay(canvas, camera)

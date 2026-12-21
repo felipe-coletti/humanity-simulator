@@ -9,6 +9,7 @@ from rendering.world_renderer import WorldRenderer
 from settings import (
     BACKGROUND_COLOR,
     FPS,
+    HUMAN_COUNT,
     MAX_DT,
     SCREEN_SIZE,
     SCREEN_TITLE,
@@ -42,7 +43,7 @@ class Game:
         self.new_world(WORLD_SEED)
 
     def new_world(self, seed=None):
-        self.world = generate_world(WORLD_WIDTH, WORLD_HEIGHT, seed)
+        self.world = generate_world(WORLD_WIDTH, WORLD_HEIGHT, seed, HUMAN_COUNT)
         self.observer = Observer(
             self.world.width * TILE_SIZE / 2,
             self.world.height * TILE_SIZE / 2

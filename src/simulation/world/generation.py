@@ -8,7 +8,7 @@ from simulation.world.world import World
 NEIGHBORS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
-def generate_world(width, height, seed=None):
+def generate_world(width, height, seed=None, humans=0):
     '''
     Builds a world with lakes, dirt patches and clustered resources.
 
@@ -32,6 +32,12 @@ def generate_world(width, height, seed=None):
     _scatter(world, rng, ResourceKind.TREE, clusters=max(3, area // 900), radius=(4, 7), density=0.45)
     _scatter(world, rng, ResourceKind.STONE, clusters=max(2, area // 1600), radius=(2, 3), density=0.6)
     _scatter(world, rng, ResourceKind.WHEAT, clusters=max(2, area // 1600), radius=(2, 4), density=0.7, near_water=True)
+
+    # Imported here: agents depend on the world package, so a top-level
+    # import would be circular.
+    from simulation.agents import spawn_humans
+
+    spawn_humans(world, humans)
 
     return world
 

@@ -19,6 +19,9 @@ TILE_SIZE = 16
 WORLD_WIDTH = 80
 WORLD_HEIGHT = 60
 
+# Humans placed when a world is generated.
+HUMAN_COUNT = 12
+
 # None picks a random seed on every start.
 WORLD_SEED = None
 

@@ -149,8 +149,8 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `resources/tree.png` | Criado, com estágios | Fonte renovável de madeira; 6 estágios de 16 × 32. |
 | `resources/wheat.png` | Criado, com estágios | Fonte de trigo; 3 estágios de 16 × 16. |
 | `items/spear.png` | Criado | Lança. |
-| `characters/player.png` | Criado | Entidade observadora branca e abstrata. |
-| `characters/human.png` | Criado, com direções | Indivíduo autônomo; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
+| `characters/player.png` | Criado, com direções | Entidade observadora branca e abstrata; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
+| `characters/human.png` | Pendente | Indivíduo autônomo. Desenhado como retângulo por enquanto. |
 | `items/bread.png` | Pendente | Produto alimentar recém-proposto. |
 
 O número de estágios de crescimento em `src/simulation/world/resources.py` deve ser igual ao número de frames do spritesheet do recurso. Sprites mais altos que um tile, como as árvores, crescem para cima a partir da base do tile.
@@ -194,6 +194,12 @@ project/
 
 O mundo é gerado a partir de uma semente: a mesma semente sempre produz o mesmo mundo. Água e terra formam manchas irregulares; árvores, pedras e trigo aparecem em aglomerados, com o trigo perto da água. Todo tipo de recurso aparece pelo menos uma vez, porque cada um é a base de um futuro território.
 
+### Humanos
+
+Por enquanto, os humanos apenas sobrevivem. Fome e sede crescem de 0 a 100; chegar a 100 mata. A partir de 45, o humano vai atrás da necessidade mais urgente: caminha (pelo caminho mais curto, contornando a água) até um tile ao lado da água e bebe, ou até um pé de trigo maduro e o come direto da planta, que volta ao primeiro estágio. Caso contrário, vagueia e descansa. Toda escolha aleatória vem da semente do mundo, então a mesma semente repete a mesma história.
+
+Ainda não há coleta, inventário nem escassez: com 12 humanos, comida e água sobram e ninguém morre. A pressão virá dos territórios reivindicados. Os números estão em `src/simulation/agents/human.py`.
+
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 | Controle | Ação |
@@ -210,7 +216,7 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 - [x] Renderizar o mapa e os sprites existentes.
 - [x] Implementar a câmera e/ou movimentação do player observador.
 - [x] Distribuir os recursos no mapa.
-- [ ] Criar humanos autônomos com movimentação, fome e sede.
+- [x] Criar humanos autônomos com movimentação, fome e sede.
 - [ ] Implementar coleta, inventários e crescimento dos recursos (o crescimento já existe).
 - [ ] Implementar fabricação de lanças e produção de pão.
 - [ ] Implementar reivindicação e transferência de territórios.
@@ -241,3 +247,5 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-20 | Mundo de 80 × 60 tiles gerado por semente, com recursos em aglomerados. |
 | 2026-12-20 | Árvores com 6 estágios de crescimento e trigo com 3, de acordo com os sprites. |
 | 2026-12-20 | Chuva apenas visual até que sua influência sobre a economia seja decidida. |
+| 2026-12-21 | Humanos desenhados como retângulos até que `human.png` exista. |
+| 2026-12-21 | Fome ou sede em 100 mata. Os humanos bebem ao lado da água e comem o trigo maduro direto da planta, até que existam coleta e inventários. |

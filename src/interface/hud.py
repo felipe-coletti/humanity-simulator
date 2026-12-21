@@ -17,8 +17,9 @@ class HUD:
     def draw(self, screen, world, camera, paused, rain, mouse_pos):
         lines = [
             f'seed {world.seed}   time {world.time:.0f}s{"   PAUSED" if paused else ""}'
-            f'{"   rain" if rain else ""}   zoom {camera.zoom}x',
-            self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
+            f'{"   rain" if rain else ""}   zoom {camera.zoom}x'
+            f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}',
+            *self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
         ]
 
         for i, line in enumerate(lines):
@@ -29,7 +30,7 @@ class HUD:
     @staticmethod
     def _describe_tile(world, x, y):
         if not world.in_bounds(x, y):
-            return ''
+            return []
 
         text = f'({x}, {y}) {world.terrain_at(x, y).value}'
         node = world.resource_at(x, y)
@@ -40,7 +41,18 @@ class HUD:
             if node.growth:
                 text += f' stage {node.stage + 1}/{node.growth.stages}'
 
-        return text
+        lines = [text]
+
+        for human in world.humans_at(x, y):
+            if human.alive:
+                lines.append(
+                    f'human {human.id} · hunger {human.hunger:.0f} · '
+                    f'thirst {human.thirst:.0f} · {human.goal.value}'
+                )
+            else:
+                lines.append(f'human {human.id} · dead')
+
+        return lines
 
     def _text(self, screen, text, position):
         if not text:

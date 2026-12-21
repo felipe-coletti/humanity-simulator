@@ -156,6 +156,7 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `characters/player.png` | Done, with directions | White, abstract observing entity; 4 frames of 16 × 16 (down, left, right, up). |
 | `characters/human.png` | Pending | Autonomous individual. Drawn as a rectangle for now. |
 | `items/bread.png` | Pending | Newly proposed food product. |
+| `objects/flag.png` | Done | Flag on each territory's store; the white cloth takes the territory's color. 16 × 16. |
 | `objects/grave.png` | Done | Grave left where a human died; 16 × 16. One per tile: if the tile is not empty, on the nearest empty one (dry land, no resource, no grave). Wheat planted on a grave grows twice as fast and, once ripe, has used the grave up: it disappears. |
 
 The number of growth stages in `src/simulation/world/resources.py` must match the number of frames in the resource's spritesheet. Sprites taller than a tile, such as trees, grow upwards from the bottom of the tile.

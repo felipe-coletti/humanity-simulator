@@ -1,5 +1,6 @@
 import pygame
 
+from rendering.sprites import load_image, tile_anchor
 from settings import TILE_SIZE
 
 
@@ -17,6 +18,10 @@ COLORS = (
 )
 
 FILL_ALPHA = 56
+
+# The flag's cloth is drawn white in the sprite and takes the color of
+# the territory.
+CLOTH = (255, 255, 255)
 
 EDGES = (
     ((0, -1), lambda px, py: ((px, py), (px + TILE_SIZE - 1, py))),
@@ -37,6 +42,18 @@ class TerritoryRenderer:
 
     def __init__(self):
         self._fills = {}
+        self._flag = load_image('objects', 'flag.png')
+        self._flags = {}
+
+    def _flag_in(self, color):
+        if color not in self._flags:
+            flag = self._flag.copy()
+            pixels = pygame.PixelArray(flag)
+            pixels.replace(CLOTH, color)
+            del pixels
+            self._flags[color] = flag
+
+        return self._flags[color]
 
     def _fill(self, color):
         if color not in self._fills:
@@ -70,11 +87,6 @@ class TerritoryRenderer:
         A flag on each territory's center, where its store stands.
         '''
         for territory in world.territories:
-            x, y = territory.center
-            pole_x = x * TILE_SIZE + TILE_SIZE - 4 - camera.x
-            base_y = (y + 1) * TILE_SIZE - 3 - camera.y
-            top_y = base_y - 12
-
-            pygame.draw.line(canvas, (40, 40, 40), (pole_x, base_y), (pole_x, top_y))
-            pygame.draw.rect(canvas, territory_color(territory), (pole_x + 1, top_y, 5, 4))
-            pygame.draw.rect(canvas, (40, 40, 40), (pole_x + 1, top_y, 5, 4), 1)
+            flag = self._flag_in(territory_color(territory))
+            x, y = tile_anchor(flag, *territory.center)
+            canvas.blit(flag, (x - camera.x, y - camera.y))

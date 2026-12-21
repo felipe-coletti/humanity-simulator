@@ -110,6 +110,38 @@ class GraveTest(unittest.TestCase):
         self.assertNotIn((4, 5), graves)
         self.assertEqual(graves, {(5, 5), (6, 5), (5, 6)})
 
+    def test_wheat_on_a_grave_grows_faster_and_uses_it_up(self):
+        from simulation.world.farming import GRAVE_GROWTH, plant
+
+        self.world.update(0.1)
+        grave = self.dead[0].grave
+        node = plant(self.world, *grave)
+        normal = GROWTH[ResourceKind.WHEAT]
+        ripe = (normal.stages - 1) * normal.seconds_per_stage / GRAVE_GROWTH
+
+        for _ in range(round(ripe * 10) - 5):
+            self.world.update(0.1)
+
+        self.assertFalse(node.mature)
+        self.assertIn(grave, self.world.graves)
+
+        for _ in range(10):
+            self.world.update(0.1)
+
+        self.assertTrue(node.mature)
+        self.assertNotIn(grave, self.world.graves)
+        self.assertIsNone(self.dead[0].grave)
+        self.assertEqual(node.growth_rate, 1)
+
+        # Used up, not buried again.
+        self.world.update(0.1)
+        self.assertIsNone(self.dead[0].grave)
+
+    def test_wheat_elsewhere_grows_at_the_normal_pace(self):
+        from simulation.world.farming import plant
+
+        self.assertEqual(plant(self.world, 0, 0).growth_rate, 1)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -46,6 +46,9 @@ class ResourceNode:
     # out.
     remaining: int | None = None
 
+    # How many times faster than normal it grows.
+    growth_rate: float = 1.0
+
     def __post_init__(self):
         if self.remaining is None:
             self.remaining = DEPOSITS.get(self.kind)
@@ -66,7 +69,7 @@ class ResourceNode:
         if self.growth is None or self.mature:
             return
 
-        self.growth_time += dt
+        self.growth_time += dt * self.growth_rate
 
         while self.growth_time >= self.growth.seconds_per_stage and not self.mature:
             self.growth_time -= self.growth.seconds_per_stage

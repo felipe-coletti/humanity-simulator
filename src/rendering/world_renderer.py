@@ -57,8 +57,11 @@ class WorldRenderer:
             # The dead are drawn as their grave, wherever it is.
             hx, hy = human.grave if not human.alive and human.grave else (human.x, human.y)
 
+            # A grave lies on the ground: wheat grown on it covers it.
+            layer = 1 if human.alive else -1
+
             if left - 1 <= hx <= right and top - 1 <= hy <= bottom:
-                drawables.append((hy, 1, human))
+                drawables.append((hy, layer, human))
 
         drawables.sort(key=lambda item: (item[0], item[1]))
 

@@ -9,6 +9,10 @@ from simulation.world.terrain import Terrain
 
 PLANTABLE = (Terrain.GRASS, Terrain.DIRT)
 
+# Wheat planted on a grave grows this many times faster, and uses the
+# grave up once it is ripe.
+GRAVE_GROWTH = 2.0
+
 
 def can_plant(world, x, y):
     return (
@@ -26,4 +30,22 @@ def plant(world, x, y):
     if not can_plant(world, x, y):
         return None
 
-    return world.add_resource(ResourceKind.WHEAT, x, y, stage=0)
+    node = world.add_resource(ResourceKind.WHEAT, x, y, stage=0)
+
+    if (x, y) in world.graves:
+        node.growth_rate = GRAVE_GROWTH
+
+    return node
+
+
+def use_up_graves(world):
+    '''
+    Wheat grown over a grave has used it up: the grave is gone, and the
+    wheat grows at the normal pace from then on.
+    '''
+    for tile in list(world.graves):
+        node = world.resource_at(*tile)
+
+        if node is not None and node.growth_rate > 1 and node.mature:
+            world.human(world.graves.pop(tile)).grave = None
+            node.growth_rate = 1.0

@@ -1,5 +1,6 @@
 import random
 
+from simulation.world.farming import use_up_graves
 from simulation.world.pathfinding import NEIGHBORS
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
@@ -93,8 +94,10 @@ class World:
         for human in self.humans:
             human.update(dt, self)
 
-            if not human.alive and human.grave is None:
+            if not human.alive and not human.buried:
                 self.bury(human)
+
+        use_up_graves(self)
 
         # A territory exists only while its ruler lives, and so does
         # the bond with their workers.
@@ -124,6 +127,8 @@ class World:
             ((x, y) for y in range(self.height) for x in range(self.width) if self.empty_for_grave(x, y)),
             key=lambda tile: ((tile[0] - hx) ** 2 + (tile[1] - hy) ** 2, tile[1], tile[0])
         )
+
+        human.buried = True
 
         if tiles:
             human.grave = tiles[0]

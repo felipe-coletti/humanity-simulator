@@ -69,7 +69,7 @@ class HUD:
                     f'hydration {human.hydration:.0f} · {human.activity}'
                     f'{HUD._rank(world, human)}'
                 )
-                lines.append(f'    carrying {carrying or "nothing"} · ambition {human.ambition:.2f}')
+                lines.append(f'    carrying {carrying or "nothing"} · ambition {human.ambition:.2f} · hardship {human.hardship:.2f}')
             else:
                 lines.append(f'human {human.id} · dead')
 

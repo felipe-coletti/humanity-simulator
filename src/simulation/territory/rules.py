@@ -50,6 +50,25 @@ def claimable_source(world, x, y, item, owner):
     if not world.territories.free_for(owner, (x, y)):
         return False
 
+    return is_source(world, x, y, item)
+
+
+def attached_source(world, x, y, item, territory):
+    '''
+    A free source of the item near the territory, from which it can
+    grow without a gap: some rectangle around the source touches the
+    territory and takes no one else's land.
+    '''
+    if not world.in_bounds(x, y) or world.territories.at(x, y) is not None:
+        return False
+
+    if not is_source(world, x, y, item):
+        return False
+
+    return world.territories.attached_extension(territory, (x, y)) is not None
+
+
+def is_source(world, x, y, item):
     if item is Item.WATER:
         return world.next_to_water(x, y)
 

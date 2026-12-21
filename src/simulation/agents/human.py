@@ -5,7 +5,7 @@ from enum import Enum
 from simulation.economy import Inventory, Item
 from simulation.economy.barter import choose_payment, trade
 from simulation.economy.prices import value
-from simulation.territory.rules import claimable_source, may_buy, may_claim, may_extend, may_gather
+from simulation.territory.rules import attached_source, claimable_source, is_source, may_buy, may_claim, may_extend, may_gather
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.farming import can_plant, plant
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
@@ -68,6 +68,15 @@ ASPIRE_CHANCE = 0.03
 # Chance, at each calm decision, that a ruler with ambition 1 decides
 # to grow their territory around another source of their resource.
 EXPAND_CHANCE = 0.03
+
+# Hardship: the share of recent time an unarmed human spends paying for
+# food and water (gathering to pay, walking to buy), averaged over about
+# HARDSHIP_WINDOW seconds. From HARDSHIP_LIMIT on, it accepts a ruler's
+# offer of keep in exchange for work. A purchase that fails adds
+# FAILED_PAYMENT.
+HARDSHIP_WINDOW = 120
+HARDSHIP_LIMIT = 0.5
+FAILED_PAYMENT = 0.25
 
 # Resources claimed in order of preference, when several have the same
 # number of rulers: weapon materials first, then food, then water.
@@ -159,6 +168,11 @@ class Human:
     # Id of the ruler the human works for, in exchange for protection.
     employer: int | None = None
 
+    # Whether what the human is doing now is paying for food or water.
+    paying: bool = False
+
+    hardship: float = 0.0
+
     # A ruler going home to take from their store what pays for a good
     # they want to buy: (price, goods not to pay with).
     fetch_payment: tuple | None = None
@@ -223,6 +237,7 @@ class Human:
 
         self.satiety = max(0.0, self.satiety - SATIETY_DECAY * dt)
         self.hydration = max(0.0, self.hydration - HYDRATION_DECAY * dt)
+        self.hardship += (float(self.paying) - self.hardship) * min(1.0, dt / HARDSHIP_WINDOW)
 
         if self.satiety <= 0 or self.hydration <= 0:
             self.die()
@@ -372,6 +387,11 @@ class Human:
         return sorted(missing, key=lambda attribute: getattr(self, attribute))
 
     def _decide(self, world):
+        self.paying = False
+
+        if self._accept_offer(world):
+            return
+
         for attribute in self._missing_needs():
             if self._provide(attribute, world, urgent=True):
                 return
@@ -430,14 +450,29 @@ class Human:
         Walks to the nearest store that has what the human needs, to
         offer work in exchange for protection. Only the unarmed do.
         '''
+        goods = FOODS[attribute]
+
+        return self._go_to_ruler(world, lambda store: any(store.has(good) for good in goods))
+
+    def _accept_offer(self, world):
+        '''
+        Rulers want workers, who add to their wealth, and offer keep:
+        food and water from their store. An unarmed human who spends
+        most of their time paying to survive accepts the nearest offer.
+        '''
+        if self.hardship < HARDSHIP_LIMIT or self._own_territory(world) is not None:
+            return False
+
+        return self._go_to_ruler(world, offers_keep)
+
+    def _go_to_ruler(self, world, accepts):
         if self.armed or self.employer is not None:
             return False
 
-        goods = FOODS[attribute]
         rulers = {
             territory.center: territory
             for territory in world.territories
-            if territory.owner != self.id and any(territory.store.has(good) for good in goods)
+            if territory.owner != self.id and accepts(territory.store)
         }
 
         if not rulers:
@@ -567,9 +602,11 @@ class Human:
 
         if not self._can_pay(world, price, attribute):
             goods = FOODS[attribute]
+            self.paying = self._go_fetch_payment(world, price, goods) or self._go_earn(world, exclude=goods)
 
-            return self._go_fetch_payment(world, price, goods) or self._go_earn(world, exclude=goods)
+            return self.paying
 
+        self.paying = True
         self.goal = Goal.TRADE
         self.target_item = good
         self.trade_with = territory.id
@@ -628,6 +665,7 @@ class Human:
             return
 
         attribute = next(a for a, goods in FOODS.items() if self.target_item in goods)
+        before = self._supply(attribute)
 
         # Buys up to the reserve, while it can pay and the store has some.
         while self._supply(attribute) < RESERVE[attribute]:
@@ -639,6 +677,9 @@ class Human:
 
             if not trade(world, self.inventory, territory.store, good, FOODS[attribute]):
                 break
+
+        if self._supply(attribute) == before:
+            self.hardship = min(1.0, self.hardship + FAILED_PAYMENT)
 
     def _pursue_ambition(self, world):
         '''
@@ -678,8 +719,15 @@ class Human:
 
             self.expanding = True
 
-        item = world.territories.of(self.id).item
-        path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item, self.id))
+        territory = world.territories.of(self.id)
+        item = territory.item
+
+        # Land next to their own comes first; only without it does the
+        # territory grow a separate piece, a whole square.
+        path = find_path(world, self.tile, lambda x, y: attached_source(world, x, y, item, territory))
+
+        if path is None:
+            path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item, self.id))
 
         # No free source of it is left anywhere: nothing to grow over.
         if path is None:
@@ -832,17 +880,35 @@ class Human:
         if self.goal is Goal.HOME and self.fetch_payment is not None:
             self._fetch_payment(world)
 
-        if self.goal is Goal.CLAIM and claimable_source(world, x, y, self.target_item, self.id):
-            if self.expanding and may_extend(world, self):
-                world.territories.extend(world.territories.of(self.id), (x, y))
-                self.expanding = False
-            elif not self.expanding and may_claim(world, self):
+        if self.goal is Goal.CLAIM and self.expanding and may_extend(world, self):
+            self._grow(world, x, y)
+        elif self.goal is Goal.CLAIM and not self.expanding and claimable_source(world, x, y, self.target_item, self.id):
+            if may_claim(world, self):
                 world.territories.claim(self.id, self.target_item, (x, y))
                 self.aspiring = False
 
         # The target was gone (someone else harvested it first): a short
         # rest, then the human decides again.
         self._rest(world)
+
+    def _grow(self, world, x, y):
+        '''
+        Attached to their land, the ruler takes the largest rectangle
+        that fits; apart from it, only a whole square.
+        '''
+        territory = world.territories.of(self.id)
+
+        if not is_source(world, x, y, self.target_item):
+            return
+
+        attached = world.territories.attached_extension(territory, (x, y))
+
+        if attached:
+            world.territories.annex(territory, attached)
+            self.expanding = False
+        elif claimable_source(world, x, y, self.target_item, self.id):
+            world.territories.extend(territory, (x, y))
+            self.expanding = False
 
     def _finish_gathering(self, world):
         item = self.target_item
@@ -904,6 +970,7 @@ class Human:
 
         # The ruler accepts anyone: workers add to their wealth.
         self.employer = territory.owner
+        self.hardship = 0.0
         self._take_from(territory.store)
         self._consume()
 
@@ -965,3 +1032,10 @@ def stock_target(world, item):
         return STOCK_TARGET
 
     return min(STOCK_CAP, STOCK_TARGET * value(world, item))
+
+
+def offers_keep(store):
+    '''
+    A store that can keep a worker: it has food and water.
+    '''
+    return all(any(store.has(good) for good in goods) for goods in FOODS.values())

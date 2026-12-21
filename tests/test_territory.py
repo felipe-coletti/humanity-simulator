@@ -61,6 +61,37 @@ class TerritoriesTest(unittest.TestCase):
         self.assertIs(territories.at(21, 10), mine)
         self.assertEqual(mine.center, (10, 10))
 
+    def test_attached_extension_fits_between_territories(self):
+        territories = Territories(60, 40)
+        mine = territories.claim(0, Item.STONE, (10, 10))
+        territories.claim(1, Item.WOOD, (24, 10))
+
+        # A 4-tile strip (x 15 to 18) between the two: no whole square
+        # fits, but a rectangle attached to mine does.
+        tiles = territories.attached_extension(mine, (16, 10))
+
+        self.assertEqual({x for x, _ in tiles}, {15, 16, 17, 18})
+        self.assertEqual(len(tiles), 40)
+        self.assertTrue(territories.annex(mine, tiles))
+        self.assertIs(territories.at(18, 10), mine)
+        self.assertIs(territories.at(19, 10).owner, 1)
+
+    def test_attached_extension_needs_to_touch(self):
+        territories = Territories(60, 40)
+        mine = territories.claim(0, Item.STONE, (10, 10))
+
+        self.assertIsNone(territories.attached_extension(mine, (30, 10)))
+        self.assertIsNone(territories.attached_extension(mine, (10, 10)))
+        self.assertEqual(len(territories.attached_extension(mine, (16, 10))), 60)
+
+    def test_annex_refuses_taken_tiles(self):
+        territories = Territories(40, 40)
+        mine = territories.claim(0, Item.STONE, (10, 10))
+        territories.claim(1, Item.WOOD, (30, 30))
+
+        self.assertFalse(territories.annex(mine, {(30, 30), (20, 20)}))
+        self.assertIsNone(territories.at(20, 20))
+
     def test_release_frees_the_tiles(self):
         territories = Territories(40, 40)
         territory = territories.claim(0, Item.STONE, (20, 20))

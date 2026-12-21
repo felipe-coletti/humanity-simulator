@@ -244,7 +244,7 @@ Cada humano nasce com uma ambição de 0 a 1, sorteada pela semente e elevada ao
 - Entre armados, o reconhecimento é automático por enquanto: as regras de conflito ainda estão abertas.
 - **Lei da sociedade:** ninguém coleta no território de outro. Atravessar é permitido. Os humanos obedecem; a desobediência vem depois.
 - Um território acaba quando seu governante morre, e seus tiles ficam livres. A transferência de um território para outro dono está pronta para a desobediência.
-- **Crescimento:** quando está tranquilo, um governante pode decidir crescer, com a mesma chance proporcional à ambição. Ele vai pessoalmente, armado, até a fonte livre mais próxima do seu recurso e anexa mais um quadrado de 10 × 10 ao redor dela, se o quadrado não tomar terra de ninguém (pode se sobrepor à sua própria). Um território pode acabar em partes separadas; seu estoque continua no primeiro centro. Ele para de crescer quando não resta nenhuma fonte assim. Faixas entre territórios onde não cabe um quadrado inteiro ficam livres para sempre, como faixas de fronteira que ninguém toma porque tomá-las significaria guerra.
+- **Crescimento:** quando está tranquilo, um governante pode decidir crescer, com a mesma chance proporcional à ambição. Ele vai pessoalmente, armado, até uma fonte livre do seu recurso. A terra colada à sua vem primeiro: ele escolhe a fonte mais próxima a partir da qual consegue crescer sem deixar buraco, e anexa o maior retângulo, até 10 × 10 ao redor da fonte, que encoste no seu território e não tome terra de ninguém. Assim ele também consegue fechar faixas estreitas entre territórios. Só sem uma fonte assim ele anexa uma parte separada, e então apenas um quadrado de 10 × 10 inteiro livre. Um território pode acabar em partes separadas; seu estoque continua no primeiro centro. Ele para de crescer quando não resta nenhuma fonte que possa tomar.
 
 Cada território tem uma cor, mostrada como preenchimento semitransparente e contorno; o contorno do governante assume essa cor. O código está em `src/simulation/territory/`.
 
@@ -262,7 +262,11 @@ Os mundos que entravam em colapso sem escambo agora sobrevivem. As trocas são r
 
 ### Trabalho e proteção
 
-Ninguém escolhe trabalhar para outro por preferência. Um humano desarmado só se oferece para trabalhar quando uma necessidade é urgente e nada mais funciona: não consegue coletar, não consegue comprar e não tem nada livre para coletar e pagar. Ele vai ao estoque mais próximo que tenha o que precisa, e o governante o aceita ali. Manter uma reserva nunca é motivo suficiente.
+Ninguém escolhe trabalhar para outro por preferência. Os governantes querem trabalhadores, que aumentam sua riqueza, e oferecem o sustento: comida e água do seu estoque. Um governante oferece sempre que o estoque tem os dois.
+
+- **Dificuldade:** cada humano acompanha a parte do seu tempo recente (cerca de 2 minutos) que passa pagando para sobreviver: coletando para pagar ou indo comprar comida ou água. Uma compra que falha soma 0,25. O HUD a mostra ao lado da ambição.
+- **Aceitar:** um humano desarmado e sem território cuja dificuldade chega a 0,5 vai até o governante mais próximo que oferece o sustento e vira trabalhador.
+- **Último recurso:** um humano com uma necessidade urgente e para quem nada mais funciona (não consegue coletar, não consegue comprar e não tem nada livre para coletar e pagar) ainda vai ao estoque mais próximo que tenha o que precisa, e o governante o aceita ali. Manter uma reserva nunca é motivo suficiente.
 
 - **Proteção:** ainda não há violência, então por enquanto proteção significa poder trabalhar dentro do território e ter acesso ao estoque para sobreviver.
 - **Trabalho:** quando está tranquilo, o trabalhador coleta o recurso do governante dentro do território, e tudo vai para o estoque do governante. Um governante com trabalhadores para de trabalhar.
@@ -273,7 +277,9 @@ Ninguém escolhe trabalhar para outro por preferência. Um humano desarmado só 
 
 Os trabalhadores são desenhados com a cor do território do governante.
 
-O trabalho só aparece depois que os territórios crescem sobre todas as fontes livres do que os desarmados precisam. Sem crescimento, ele nunca aparecia, nem depois de 60 minutos: restavam fontes livres no resto do mapa. Com crescimento, em 10 sementes ao longo de 60 minutos, surgiram trabalhadores em 5, entre 41 e 54 minutos, quase sempre para o governante do trigo. A água é a última a ser tomada: os lagos têm centenas de tiles de margem, e a velocidade depende da ambição de quem governa a água. Em 4 sementes houve mortes, quase todas de sede ou fome a caminho de fontes livres ou estoques distantes; no pior caso, só 4 dos 12 sobreviveram.
+Sem recrutamento, o trabalho só aparecia depois que os territórios cresciam sobre todas as fontes livres do que os desarmados precisam. A água é a última a ser tomada: os lagos têm centenas de tiles de margem. Em 30 sementes ao longo de 60 minutos, surgiram trabalhadores em só 3, depois de 32 minutos. Crescer colado à própria terra, sozinho, não mudou isso, e a sobrevivência caiu de 305 para 282 dos 360: com a água cercada mais rápido, humanos morreram de sede ou fome em viagens longas em vez de se juntarem a um governante.
+
+Com recrutamento, nas mesmas 30 sementes, surgiram trabalhadores em 28, 76 humanos no total, o primeiro entre 6 e 57 minutos (mediana de 14). Nenhum deixou seu governante. Sobreviveram 336 dos 360 humanos. A instituição, fundada em 29 sementes entre 191 e 1223 segundos, ainda costuma vir antes do trabalho.
 
 ### Instituição econômica
 
@@ -364,3 +370,5 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Sob a instituição, trabalhadores não podem comprar pedra nem madeira. |
 | 2026-12-21 | Sob a instituição, um governante estoca 20 vezes o preço do seu recurso, até 200. |
 | 2026-12-21 | Uma reivindicação ou crescimento só acontece se o quadrado de 10 × 10 inteiro não tiver terra de ninguém, porque isso significaria conflito armado. |
+| 2026-12-21 | Um governante cresce primeiro colado à própria terra, pelo maior retângulo que couber; uma parte separada exige um quadrado inteiro livre. |
+| 2026-12-21 | Governantes oferecem o sustento (comida e água do estoque) em troca de trabalho; um humano desarmado aceita quando metade do seu tempo recente vai para pagar para sobreviver. |

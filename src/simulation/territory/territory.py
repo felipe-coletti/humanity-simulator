@@ -82,6 +82,113 @@ class Territories:
             for tile in self._square(center, size)
         )
 
+    def attached_extension(self, territory, source, size=CLAIM_SIZE):
+        '''
+        The largest rectangle, within the square around the source, that
+        holds the source, no one else's land, and touches or overlaps
+        the territory. Where there is no room for a whole square, a
+        ruler can still grow from their own border by what fits. Returns
+        its new tiles, or None if there is no such rectangle.
+        '''
+        sx, sy = source
+        low = size // 2
+        x0, y0 = max(0, sx - low), max(0, sy - low)
+        x1, y1 = min(self.width, sx - low + size), min(self.height, sy - low + size)
+        owner = territory.owner
+
+        def foreign(x, y):
+            other = self._by_tile.get((x, y))
+            return other is not None and other.owner != owner
+
+        def own(x, y):
+            other = self._by_tile.get((x, y))
+            return other is not None and other.owner == owner
+
+        if foreign(sx, sy) or own(sx, sy):
+            return None
+
+        # Prefix sums over the square plus a one-tile ring, so a
+        # rectangle's foreign, own and neighboring own tiles are counted
+        # in constant time.
+        ox, oy = x0 - 1, y0 - 1
+        w, h = x1 - x0 + 2, y1 - y0 + 2
+        sums = {}
+
+        for name, test in (('foreign', foreign), ('own', own)):
+            table = [[0] * (w + 1) for _ in range(h + 1)]
+
+            for j in range(h):
+                for i in range(w):
+                    x, y = ox + i, oy + j
+                    inside = 0 <= x < self.width and 0 <= y < self.height
+                    table[j + 1][i + 1] = (
+                        (1 if inside and test(x, y) else 0)
+                        + table[j][i + 1] + table[j + 1][i] - table[j][i]
+                    )
+
+            sums[name] = table
+
+        def count(name, left, top, right, bottom):
+            # Tiles in [left, right) x [top, bottom), in world coordinates.
+            table = sums[name]
+            l, r = left - ox, right - ox
+            tp, b = top - oy, bottom - oy
+
+            return table[b][r] - table[tp][r] - table[b][l] + table[tp][l]
+
+        # Nothing of the territory near: no rectangle can touch it.
+        if not count('own', ox, oy, ox + w, oy + h):
+            return None
+
+        best, best_area = None, 0
+
+        for left in range(x0, sx + 1):
+            for right in range(sx + 1, x1 + 1):
+                for top in range(y0, sy + 1):
+                    for bottom in range(sy + 1, y1 + 1):
+                        if count('foreign', left, top, right, bottom):
+                            continue
+
+                        touches = (
+                            count('own', left, top, right, bottom)
+                            or count('own', left, top - 1, right, top)
+                            or count('own', left, bottom, right, bottom + 1)
+                            or count('own', left - 1, top, left, bottom)
+                            or count('own', right, top, right + 1, bottom)
+                        )
+
+                        if not touches:
+                            continue
+
+                        area = (right - left) * (bottom - top) - count('own', left, top, right, bottom)
+
+                        if area > best_area:
+                            best, best_area = (left, top, right, bottom), area
+
+        if best is None:
+            return None
+
+        left, top, right, bottom = best
+
+        return {
+            (x, y)
+            for x in range(left, right)
+            for y in range(top, bottom)
+            if (x, y) not in self._by_tile
+        }
+
+    def annex(self, territory, tiles):
+        '''
+        Adds free tiles to a territory. Returns False, adding nothing,
+        if any of them belongs to someone.
+        '''
+        if any(tile in self._by_tile for tile in tiles):
+            return False
+
+        self._take(territory, set(tiles))
+
+        return True
+
     def _free_square(self, center, size):
         return {tile for tile in self._square(center, size) if tile not in self._by_tile}
 

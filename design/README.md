@@ -244,7 +244,7 @@ Each human is born with an ambition from 0 to 1, drawn from the seed and squared
 - Between the armed, recognition is automatic for now: conflict rules are still open.
 - **Law of society:** nobody gathers in someone else's territory. Walking through is allowed. Humans obey; disobedience comes later.
 - A territory ends when its ruler dies, and its tiles are free again. Transferring a territory to someone else is ready for disobedience.
-- **Growth:** when calm, a ruler may decide to grow, with the same chance proportional to ambition. It goes in person, armed, to the nearest free source of its own resource and adds another 10 × 10 square around it, if the square takes no one else's land (it may overlap its own). A territory may end up in separate pieces; its store stays at the first center. It stops growing once no such source is left. Strips between territories where no whole square fits stay free for good, like border strips nobody takes because taking them would mean war.
+- **Growth:** when calm, a ruler may decide to grow, with the same chance proportional to ambition. It goes in person, armed, to a free source of its own resource. Land next to its own comes first: it takes the nearest source from which it can grow without a gap, and adds the largest rectangle, up to 10 × 10 around the source, that touches its territory and takes no one else's land. That way it can also close narrow strips between territories. Only without such a source does it add a separate piece, and then only a whole free 10 × 10 square. A territory may end up in separate pieces; its store stays at the first center. It stops growing once no source is left that it can take.
 
 Each territory has a color, shown as a semi-transparent fill and a border; a ruler's outline takes that color. The code is in `src/simulation/territory/`.
 
@@ -262,7 +262,11 @@ The worlds that collapsed without barter now survive. Trades stay rare while fre
 
 ### Labor and protection
 
-Nobody chooses to work for someone else out of preference. An unarmed human offers to work only when a need is urgent and nothing else works: it cannot gather, cannot buy and has nothing free to gather to pay with. It goes to the nearest store that has what it needs, and the ruler accepts it there. Keeping a reserve is never reason enough.
+Nobody chooses to work for someone else out of preference. Rulers want workers, since workers add to their wealth, and offer keep: food and water from their store. A ruler offers whenever their store has both.
+
+- **Hardship:** each human tracks the share of its recent time (about 2 minutes) spent paying to survive: gathering to pay, or walking to buy food or water. A purchase that fails adds 0.25. The HUD shows it beside ambition.
+- **Accepting:** an unarmed human without a territory whose hardship reaches 0.5 goes to the nearest ruler offering keep and becomes a worker.
+- **Last resort:** a human whose need is urgent and for whom nothing else works (it cannot gather, cannot buy and has nothing free to gather to pay with) still goes to the nearest store that has what it needs, and the ruler accepts it there. Keeping a reserve is never reason enough.
 
 - **Protection:** there is no violence yet, so for now protection means being allowed to work inside the territory and having access to the store to survive.
 - **Work:** when calm, the worker gathers the ruler's resource inside the territory, and all of it goes to the ruler's store. A ruler with workers stops working.
@@ -273,7 +277,9 @@ Nobody chooses to work for someone else out of preference. An unarmed human offe
 
 Workers are drawn with the color of their ruler's territory.
 
-Labor appears only once territories have grown over every free source of what the unarmed need. Without growth it never did, even after 60 minutes: free sources remained elsewhere on the map. With growth, in 10 seeds over 60 minutes, workers appeared in 5, between 41 and 54 minutes, mostly for the wheat ruler. Water is the last to be taken: lakes have hundreds of shore tiles, and how fast they fall depends on the ambition of whoever rules water. In 4 seeds some humans died, mostly of thirst or hunger on the way to distant free sources or stores; in the worst, only 4 of 12 survived.
+Without recruitment, labor appeared only once territories had grown over every free source of what the unarmed need. Water is the last to be taken: lakes have hundreds of shore tiles. In 30 seeds over 60 minutes, workers appeared in only 3, after 32 minutes. Growing next to their own land alone did not change that, and survival fell from 305 to 282 of 360: as water was fenced in faster, humans died of thirst or hunger on long trips instead of joining a ruler.
+
+With recruitment, in the same 30 seeds, workers appeared in 28, 76 humans in all, the first between 6 and 57 minutes (median 14). None left their ruler. 336 of 360 humans survived. The institution, founded in 29 seeds between 191 and 1223 seconds, still usually comes before labor.
 
 ### Economic institution
 
@@ -364,3 +370,5 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Under the institution, workers cannot buy stone or wood. |
 | 2026-12-21 | Under the institution, a ruler stocks 20 times the price of their resource, up to 200. |
 | 2026-12-21 | A claim or growth takes place only if its whole 10 × 10 square holds no one else's land, since that would mean armed conflict. |
+| 2026-12-21 | A ruler grows next to their own land first, by the largest rectangle that fits; a separate piece takes a whole free square. |
+| 2026-12-21 | Rulers offer keep (food and water from their store) for work; an unarmed human accepts once half of their recent time goes to paying to survive. |

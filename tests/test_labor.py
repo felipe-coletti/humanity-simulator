@@ -1,8 +1,8 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.human import SEEK_THRESHOLD
-from simulation.economy import Item
+from simulation.agents.human import HARDSHIP_LIMIT, HARDSHIP_WINDOW, SEEK_THRESHOLD, offers_keep
+from simulation.economy import Inventory, Item
 from simulation.territory import may_gather
 from simulation.world import GROWTH, ResourceKind, Terrain, World
 
@@ -43,6 +43,46 @@ class LaborTest(unittest.TestCase):
 
         self.assertEqual(worker.employer, self.ruler.id)
         self.assertGreater(worker.satiety, SEEK_THRESHOLD - 1)
+
+    def test_hardship_is_the_share_of_time_spent_paying(self):
+        # Armed, so it never joins and its hardship is never reset.
+        human = add_human(self.world, 0, 9)
+        human.inventory.add(Item.SPEAR, 1)
+
+        # Paying all the time for a whole window.
+        for _ in range(round(HARDSHIP_WINDOW * 10)):
+            human.satiety = human.hydration = 100
+            human.paying = True
+            human.update(0.1, self.world)
+
+        self.assertGreater(human.hardship, HARDSHIP_LIMIT)
+
+    def test_after_hardship_they_accept_an_offer(self):
+        self.world.territories.claim(99, Item.STONE, (0, 0), size=1)
+        human = add_human(self.world, 0, 9, hardship=HARDSHIP_LIMIT)
+        human.inventory.add(Item.WOOD, 5)
+
+        run(self.world, 15)
+
+        self.assertEqual(human.employer, self.ruler.id)
+        self.assertEqual(human.hardship, 0)
+
+    def test_without_hardship_they_keep_buying(self):
+        self.world.territories.claim(99, Item.STONE, (0, 0), size=1)
+        human = add_human(self.world, 0, 9, hardship=HARDSHIP_LIMIT - 0.1)
+
+        human.update(0.1, self.world)
+
+        self.assertIsNone(human.employer)
+        self.assertFalse(human._accept_offer(self.world))
+
+    def test_an_offer_needs_food_and_water(self):
+        store = Inventory()
+        store.add(Item.WHEAT, 3)
+        self.assertFalse(offers_keep(store))
+
+        store.add(Item.WATER, 1)
+        self.assertTrue(offers_keep(store))
 
     def test_with_something_to_pay_they_buy_instead(self):
         self.world.territories.claim(99, Item.STONE, (0, 0), size=1)

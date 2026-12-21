@@ -378,6 +378,8 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 
 A civilização não é o ponto de partida da simulação. É o resultado das relações entre indivíduos, recursos, necessidades, poder e regras sociais que se desenvolvem dentro do mundo.
 
+Confiança e lealdade não são sentimentos na simulação: são cálculos de poder e interesse. Uma dívida é honrada onde o credor consegue cobrá-la; um trabalhador obedece enquanto obedecer compensa mais que se rebelar.
+
 ## Registro de decisões
 
 | Data | Decisão |
@@ -422,3 +424,4 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Trabalhadores podem se tornar desobedientes (3% vezes ambição mais dificuldade por decisão): escondem pedra e madeira, coletam para si, trocam em segredo e se armam. Um governante que vê a até 5 tiles confisca sua pedra e madeira e os expulsa. |
 | 2026-12-21 | Um trabalhador armado se volta contra o seu governante; um armado sem terra livre desafia o governante mais próximo do que mais precisa. |
 | 2026-12-21 | Lutas são vencidas com chance igual à parte de cada um na força (lança mais apoiadores armados); quem perde morre, e um desafiante que vence fica com o território inteiro. |
+| 2026-12-21 | Confiança e lealdade são modeladas só como poder e interesse, nunca como sentimentos, memória ou reputação. |

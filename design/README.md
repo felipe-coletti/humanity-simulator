@@ -378,6 +378,8 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 
 Civilization is not the starting point of the simulation. It is the result of the relations between individuals, resources, needs, power and social rules that develop within the world.
 
+Trust and loyalty are not feelings in the simulation: they are calculations of power and interest. A debt is honored where the creditor can enforce it; a worker obeys while obeying pays more than rebelling.
+
 ## Decision log
 
 | Date | Decision |
@@ -422,3 +424,4 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Workers may become defiant (3% times ambition plus hardship per decision): they hide stone and wood, gather for themselves, trade in secret and arm themselves. A ruler who sees it within 5 tiles confiscates their stone and wood and sends them away. |
 | 2026-12-21 | An armed worker turns on its ruler; an armed human with no free land challenges the nearest ruler of what it needs most. |
 | 2026-12-21 | Fights are won with a chance equal to one's share of the strength (spear plus armed supporters); the loser dies, and a winning challenger takes the whole territory. |
+| 2026-12-21 | Trust and loyalty are modeled only as power and interest, never as feelings, memory or reputation. |

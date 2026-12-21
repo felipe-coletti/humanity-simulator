@@ -47,6 +47,9 @@ class World:
         self.conflicts = 0
         self.owners_changed = 0
 
+        # Spears rulers gave to their guards.
+        self.guards_armed = 0
+
         # Time the bread monopoly began: once a ruler of something else
         # plants wheat, wheat leaves trade and only bread is sold.
         self.bread_monopoly = None

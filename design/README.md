@@ -332,13 +332,21 @@ Over 30 seeds and 60 minutes, 44 of 97 workers became defiant, 113 rules were br
 
 ### Conflict and change of ownership
 
-- **Who fights:** a worker who arms itself turns on its own ruler at once. Any armed human without a territory and with no free land left to claim challenges the nearest ruler of what it needs most (wheat when hunger is lower, water when thirst is).
-- **How:** the challenger walks to the ruler and fights on reaching them. Each side's strength is its spear plus every armed worker who serves it; each wins with its share of the total.
-- **Outcome:** the loser dies and is buried. A winning challenger takes the whole territory, store and workers included. Recognition is automatic.
+- **Who fights:** a worker who arms itself turns on its own ruler at once, and so does a guard who becomes defiant. Any armed human without a territory and with no free land left to claim challenges the nearest ruler of what it needs most (wheat when hunger is lower, water when thirst is).
+- **Strength:** individual. Each human is born with a strength between 0.5 and 1.5; a spear doubles it, and hunger or thirst lower it, down to half at zero.
+- **How:** the challenger walks to the ruler and fights on reaching them. Hand-to-hand, fighters face each other one on one, allies first and leaders last; each duel is won with one's share of the two strengths, and its loser dies. The fight ends when one side has no one left.
+- **Allies:** anyone within 5 tiles of the ruler may take a side: the one that gives them the most they can expect to gain, the chance of winning and living times what the winner gives them, against the chance of dying. A place to work is worth 1, and dying costs 1. Workers keep their place whoever wins and stay out; a ruler's guard keeps theirs only by defending.
+- **Outcome:** the loser dies and is buried. A winning challenger takes the whole territory, store and workers included. Guards who stood aside are sent away; surviving allies serve the winner, as guards if it would still beat them all. Recognition is automatic.
 
-The HUD counts conflicts and owners changed on the society line.
+### Guards
 
-Over 30 seeds and 60 minutes there were 20 conflicts, and 13 gave a territory a new owner. All of them were started by workers who had armed themselves; no armed human ever lacked free land to claim. 315 of 360 humans survived (325 before), the difference being mostly those killed in fights.
+- **Who:** a ruler arms the weakest of its workers whom it would still beat together with all its other guards, so it stays the strongest. The spear is made from stone and wood of its store, or gathered.
+- **What they do:** they escort the ruler, within 2 tiles, instead of working; they keep watch, seeing broken rules within 5 tiles like the ruler; and they may fight for the ruler, if it is in their interest.
+- **Defiance:** a guard may become defiant with the same chance as a worker. Already armed, it turns on its ruler at once.
+
+The HUD counts conflicts, owners changed and guards on the society line, shows each human's fighting strength and marks guards.
+
+Over 30 seeds and 60 minutes, rulers armed 30 guards in 16 worlds, never more than 2 at a time. There were 21 conflicts and 10 gave a territory a new owner. 9 were started by guards turning on their ruler, 9 by armed workers and 3 by armed humans without land. Allies took a side 4 times, all free humans defending a ruler; no guard was ever near another guard's fight. 314 of 360 humans survived. Drawing each human's strength changes every world, so these numbers do not compare one to one with earlier ones.
 
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
@@ -430,3 +438,5 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-21 | Fights are won with a chance equal to one's share of the strength (spear plus armed supporters); the loser dies, and a winning challenger takes the whole territory. |
 | 2026-12-21 | Trust and loyalty are modeled only as power and interest, never as feelings, memory or reputation. |
 | 2026-12-21 | The player does not intervene: it is the only consciousness on the map, and noticing what the simulated society lacks is up to it. |
+| 2026-12-21 | Strength is individual (inborn, doubled by a spear, lowered by hunger and thirst); fights are duels in sequence, and anyone near takes the side that gives them the most expected gain. |
+| 2026-12-21 | Rulers arm guards only while they would beat all of them together; guards escort, keep watch, fight by interest and may turn on their ruler. |

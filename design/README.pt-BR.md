@@ -332,13 +332,21 @@ Em 30 sementes ao longo de 60 minutos, 44 dos 97 trabalhadores se tornaram desob
 
 ### Conflito e troca de dono
 
-- **Quem luta:** um trabalhador que se arma se volta na hora contra o seu governante. Qualquer humano armado sem território e sem terra livre para reivindicar desafia o governante mais próximo do que mais precisa (trigo quando a fome está mais baixa, água quando a sede está).
-- **Como:** o desafiante vai até o governante e luta ao alcançá-lo. A força de cada lado é a sua lança mais cada trabalhador armado que o serve; cada um vence com a sua parte do total.
-- **Resultado:** quem perde morre e é enterrado. Um desafiante que vence fica com o território inteiro, com estoque e trabalhadores. O reconhecimento é automático.
+- **Quem luta:** um trabalhador que se arma se volta na hora contra o seu governante, e o mesmo faz um guarda que se torna desobediente. Qualquer humano armado sem território e sem terra livre para reivindicar desafia o governante mais próximo do que mais precisa (trigo quando a fome está mais baixa, água quando a sede está).
+- **Força:** individual. Cada humano nasce com uma força entre 0,5 e 1,5; a lança a dobra, e a fome ou a sede a reduzem, até a metade quando chegam a zero.
+- **Como:** o desafiante vai até o governante e luta ao alcançá-lo. Corpo a corpo, os lutadores se enfrentam um contra um, aliados primeiro e líderes por último; cada duelo é vencido com a parte de cada um na soma das duas forças, e quem perde morre. A luta acaba quando um lado não tem mais ninguém.
+- **Aliados:** qualquer um a até 5 tiles do governante pode tomar um lado: o que lhe dá mais ganho esperado, a chance de vencer e viver vezes o que o vencedor lhe dá, contra a chance de morrer. Um lugar de trabalho vale 1, e morrer custa 1. Trabalhadores mantêm o lugar seja quem for o vencedor e ficam de fora; o guarda de um governante só mantém o seu defendendo.
+- **Resultado:** quem perde morre e é enterrado. Um desafiante que vence fica com o território inteiro, com estoque e trabalhadores. Guardas que ficaram de fora são expulsos; aliados sobreviventes servem ao vencedor, como guardas se ele ainda vencer todos eles. O reconhecimento é automático.
 
-O HUD conta os conflitos e as trocas de dono na linha da sociedade.
+### Guardas
 
-Em 30 sementes ao longo de 60 minutos houve 20 conflitos, e 13 deram um novo dono a um território. Todos foram começados por trabalhadores que se armaram; nenhum armado ficou sem terra livre para reivindicar. Sobreviveram 315 dos 360 humanos (325 antes), a diferença sendo sobretudo os mortos em lutas.
+- **Quem:** um governante arma o mais fraco dos seus trabalhadores que ele ainda venceria junto com todos os outros guardas, e assim continua o mais forte. A lança é feita com pedra e madeira do estoque, ou coletadas.
+- **O que fazem:** escoltam o governante, a até 2 tiles, em vez de trabalhar; vigiam, vendo regras quebradas a até 5 tiles como o governante; e podem lutar por ele, se for do seu interesse.
+- **Desobediência:** um guarda pode se tornar desobediente com a mesma chance de um trabalhador. Já armado, ele se volta na hora contra o governante.
+
+O HUD conta os conflitos, as trocas de dono e os guardas na linha da sociedade, mostra a força de luta de cada humano e marca os guardas.
+
+Em 30 sementes ao longo de 60 minutos, os governantes armaram 30 guardas em 16 mundos, nunca mais de 2 ao mesmo tempo. Houve 21 conflitos, e 10 deram um novo dono a um território. 9 foram começados por guardas contra o próprio governante, 9 por trabalhadores armados e 3 por armados sem terra. Aliados tomaram um lado 4 vezes, todos humanos livres defendendo um governante; nenhum guarda esteve perto da luta de outro guarda. Sobreviveram 314 dos 360 humanos. Sortear a força de cada humano muda todos os mundos, então esses números não se comparam um a um com os anteriores.
 
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
@@ -430,3 +438,5 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-21 | Lutas são vencidas com chance igual à parte de cada um na força (lança mais apoiadores armados); quem perde morre, e um desafiante que vence fica com o território inteiro. |
 | 2026-12-21 | Confiança e lealdade são modeladas só como poder e interesse, nunca como sentimentos, memória ou reputação. |
 | 2026-12-21 | O jogador não interfere: é a única consciência no mapa, e cabe a ele notar o que a sociedade simulada não tem. |
+| 2026-12-21 | A força é individual (inata, dobrada pela lança, reduzida pela fome e pela sede); lutas são duelos em sequência, e quem está perto toma o lado que lhe dá mais ganho esperado. |
+| 2026-12-21 | Governantes só armam guardas enquanto venceriam todos eles juntos; guardas escoltam, vigiam, lutam por interesse e podem se voltar contra o governante. |

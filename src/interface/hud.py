@@ -70,7 +70,7 @@ class HUD:
                     f'hydration {human.hydration:.0f} · {human.activity}'
                     f'{HUD._rank(world, human)}'
                 )
-                lines.append(f'    carrying {carrying or "nothing"} · ambition {human.ambition:.2f} · hardship {human.hardship:.2f}')
+                lines.append(f'    carrying {carrying or "nothing"} · ambition {human.ambition:.2f} · hardship {human.hardship:.2f} · strength {human.fighting_strength():.2f}')
             else:
                 lines.append(f'human {human.id} · dead')
 
@@ -94,6 +94,7 @@ class HUD:
         return (
             f'{monopoly} · rules broken {world.broken_rules} · workers caught {world.caught}'
             f' · conflicts {world.conflicts} · owners changed {world.owners_changed}'
+            f' · guards {sum(1 for human in world.humans if human.alive and human.guard)}'
         )
 
     @staticmethod
@@ -102,6 +103,9 @@ class HUD:
 
         if territory is not None:
             return f' · rules {territory.item.value}'
+
+        if human.guard:
+            return f' · guards human {human.employer}'
 
         if human.employer is not None:
             defiant = ', defiant' if human.defiant else ''

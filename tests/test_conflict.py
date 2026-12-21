@@ -2,8 +2,9 @@ import random
 import unittest
 
 from simulation.agents import Human
+from simulation.agents.human import Goal, SPEAR_BONUS
 from simulation.economy import Item
-from simulation.territory.conflict import fight, strength
+from simulation.territory.conflict import fight, keeps, odds
 from simulation.world import World
 
 
@@ -22,7 +23,6 @@ def add_human(world, x, y, armed=False, **attributes):
     return human
 
 
-
 class FixedRandom(random.Random):
     '''
     Decides fights: random() always returns the given value.
@@ -36,6 +36,33 @@ class FixedRandom(random.Random):
         return self.value
 
 
+class StrengthTest(unittest.TestCase):
+    def test_a_spear_multiplies_and_hunger_weakens(self):
+        human = Human(0, 0, 0, strength=1.2)
+        self.assertAlmostEqual(human.fighting_strength(), 1.2)
+        self.assertAlmostEqual(human.fighting_strength(armed=True), 1.2 * SPEAR_BONUS)
+
+        human.satiety = 0
+        self.assertAlmostEqual(human.fighting_strength(), 0.6)
+
+    def test_duels_in_sequence(self):
+        self.assertAlmostEqual(odds([1], [1])[0], 0.5)
+        self.assertAlmostEqual(odds([1], [1, 1])[0], 0.25)
+
+        # The second of two equals fights only if the first falls.
+        alive, dies = odds([1, 1], [1], member=1)
+        self.assertAlmostEqual(alive, 0.75)
+        self.assertAlmostEqual(dies, 0.25)
+
+    def test_a_ruler_keeps_only_guards_it_would_beat_together(self):
+        ruler = Human(0, 0, 0, strength=1.5)
+        ruler.inventory.add(Item.SPEAR, 1)
+        weak = [Human(i, 0, 0, strength=0.5) for i in range(1, 4)]
+
+        self.assertTrue(keeps(ruler, weak[:2]))
+        self.assertFalse(keeps(ruler, weak))
+
+
 class FightTest(unittest.TestCase):
     def setUp(self):
         self.world = World(30, 30, seed=1)
@@ -44,13 +71,6 @@ class FightTest(unittest.TestCase):
         self.territory.store.add(Item.WATER, 7)
         self.worker = add_human(self.world, 12, 12, employer=self.ruler.id)
         self.challenger = add_human(self.world, 11, 10, armed=True)
-
-    def test_strength_is_the_spear_plus_armed_supporters(self):
-        self.assertEqual(strength(self.world, self.ruler), 1)
-
-        add_human(self.world, 5, 5, armed=True, employer=self.ruler.id)
-        self.assertEqual(strength(self.world, self.ruler), 2)
-        self.assertEqual(strength(self.world, self.worker), 0)
 
     def test_a_winning_challenger_takes_everything(self):
         self.world.rng = FixedRandom(0.0)
@@ -74,6 +94,99 @@ class FightTest(unittest.TestCase):
         self.assertIs(self.world.territories.of(self.ruler.id), self.territory)
         self.assertEqual(self.world.conflicts, 1)
         self.assertEqual(self.world.owners_changed, 0)
+
+    def test_workers_stand_aside(self):
+        self.world.rng = FixedRandom(0.99)
+        fight(self.world, self.challenger, self.ruler)
+
+        self.assertTrue(self.worker.alive)
+
+    def test_a_guard_likely_to_win_fights_first_for_its_ruler(self):
+        guard = add_human(self.world, 10, 11, armed=True, employer=self.ruler.id, strength=1.5)
+        self.world.rng = FixedRandom(0.0)
+
+        fight(self.world, self.challenger, self.ruler)
+
+        self.assertFalse(guard.alive)
+        self.assertFalse(self.ruler.alive)
+
+    def test_a_guard_who_stands_aside_is_sent_away(self):
+        guard = add_human(self.world, 10, 11, armed=True, employer=self.ruler.id)
+        self.challenger.strength = 10
+        self.world.rng = FixedRandom(0.99)
+
+        self.assertIs(fight(self.world, self.challenger, self.ruler), self.ruler)
+        self.assertTrue(guard.alive)
+        self.assertIsNone(guard.employer)
+        self.assertTrue(guard.aspiring)
+
+    def test_a_weak_human_stays_out(self):
+        bystander = add_human(self.world, 9, 10, strength=0.5)
+        self.world.rng = FixedRandom(0.0)
+
+        fight(self.world, self.challenger, self.ruler)
+
+        self.assertTrue(bystander.alive)
+        self.assertIsNone(bystander.employer)
+
+    def test_a_free_human_joins_the_side_that_would_keep_it_and_serves_it(self):
+        self.ruler.strength = 3
+        ally = add_human(self.world, 9, 10, armed=True, strength=1.2)
+        self.world.rng = FixedRandom(0.99)
+
+        fight(self.world, self.challenger, self.ruler)
+
+        self.assertTrue(ally.alive)
+        self.assertEqual(ally.employer, self.ruler.id)
+
+
+class GuardTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(30, 30, seed=1)
+        self.ruler = add_human(self.world, 10, 10, armed=True, strength=1.5)
+        self.territory = self.world.territories.claim(self.ruler.id, Item.STONE, (10, 10))
+        self.worker = add_human(self.world, 12, 12, employer=self.ruler.id, strength=0.5)
+
+    def test_a_ruler_arms_a_weaker_worker(self):
+        self.ruler.inventory.add(Item.SPEAR, 1)
+
+        self.ruler._arm_guard(self.world)
+
+        self.assertTrue(self.worker.guard)
+        self.assertEqual(self.ruler.inventory.count(Item.SPEAR), 1)
+
+    def test_a_ruler_does_not_arm_a_stronger_worker(self):
+        self.worker.strength = 1.5
+        self.ruler.inventory.add(Item.SPEAR, 1)
+
+        self.assertFalse(self.ruler._arm_guard(self.world))
+        self.assertFalse(self.worker.armed)
+
+    def test_the_spear_comes_from_the_store(self):
+        self.territory.store.add(Item.STONE, 1)
+        self.territory.store.add(Item.WOOD, 1)
+
+        self.assertTrue(self.ruler._arm_guard(self.world))
+        run(self.world, 10)
+
+        self.assertTrue(self.worker.guard)
+        self.assertFalse(self.territory.store.has(Item.STONE))
+
+    def test_a_guard_escorts_its_ruler(self):
+        self.worker.inventory.add(Item.SPEAR, 1)
+        self.ruler.x, self.ruler.y = 20, 20
+
+        self.assertTrue(self.worker._escort(self.world))
+        self.assertIs(self.worker.goal, Goal.ESCORT)
+
+    def test_a_guard_keeps_watch(self):
+        guard = add_human(self.world, 20, 20, armed=True, employer=self.ruler.id)
+        defiant = add_human(self.world, 21, 20, employer=self.ruler.id, defiant=True)
+        defiant.inventory.add(Item.WOOD, 1)
+
+        self.assertTrue(defiant._risk(self.world))
+        self.assertIsNone(defiant.employer)
+        self.assertTrue(guard.guard)
 
 
 class ChallengeTest(unittest.TestCase):

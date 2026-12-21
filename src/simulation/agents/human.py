@@ -5,7 +5,7 @@ from enum import Enum
 from simulation.economy import Inventory, Item
 from simulation.economy.barter import choose_payment, tradable, trade
 from simulation.economy.prices import value
-from simulation.territory.conflict import fight
+from simulation.territory.conflict import fight, guards_of, keeps
 from simulation.territory.rules import attached_source, claimable_source, is_source, may_buy, may_claim, may_extend, may_gather
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.farming import can_plant, plant
@@ -73,6 +73,14 @@ RULER_SIGHT = 5
 
 # What a defiant worker needs for a spear, and hides or trades for.
 ARMS = (Item.STONE, Item.WOOD)
+
+# Strength in a fight: an inborn trait, times SPEAR_BONUS when armed,
+# times a condition that falls to half as hunger or thirst reach zero.
+STRENGTH_RANGE = (0.5, 1.5)
+SPEAR_BONUS = 2
+
+# Tiles from their ruler within which guards stay.
+ESCORT_DISTANCE = 2
 RULER_CARRY = 2
 
 # Resources gathered from free sources to pay with, when a human has
@@ -121,6 +129,7 @@ class Goal(Enum):
     PLANT = 'plant'
     SEEDS = 'seeds'
     SECRET = 'secret'
+    ESCORT = 'escort'
     CHALLENGE = 'challenge'
 
 
@@ -158,6 +167,7 @@ class Human:
     # From 0 to 1: how likely the human is to seek power. A trait, not
     # a social class.
     ambition: float = 0.0
+    strength: float = 1.0
 
     # Decided to arm itself and claim a territory, and working on it.
     aspiring: bool = False
@@ -259,6 +269,9 @@ class Human:
         if self.goal is Goal.SECRET:
             return f'going to trade in secret with human {self.trade_with}'
 
+        if self.goal is Goal.ESCORT:
+            return f'escorting human {self.employer}'
+
         if self.goal is Goal.CHALLENGE:
             return f'going to challenge human {self.rival}'
 
@@ -285,6 +298,19 @@ class Human:
     @property
     def armed(self):
         return self.inventory.has(Item.SPEAR)
+
+    @property
+    def guard(self):
+        '''
+        An armed human who serves a ruler.
+        '''
+        return self.employer is not None and self.armed
+
+    def fighting_strength(self, armed=None):
+        armed = self.armed if armed is None else armed
+        condition = 0.5 + 0.5 * min(self.satiety, self.hydration) / FULL
+
+        return self.strength * (SPEAR_BONUS if armed else 1) * condition
 
     def update(self, dt, world):
         if not self.alive:
@@ -477,6 +503,12 @@ class Human:
                     return
 
         if self._defy(world):
+            return
+
+        if self._escort(world):
+            return
+
+        if self._arm_guard(world):
             return
 
         if self._bake_for_store(world):
@@ -684,6 +716,78 @@ class Human:
 
         return fight(world, self, rival) is self
 
+    def _escort(self, world):
+        '''
+        A guard stays near its ruler instead of working.
+        '''
+        if not self.guard:
+            return False
+
+        ruler = world.human(self.employer)
+        rx, ry = ruler.tile
+
+        def near(x, y, reach):
+            return abs(x - rx) <= reach and abs(y - ry) <= reach
+
+        if near(*self.tile, ESCORT_DISTANCE):
+            self._rest(world)
+            return True
+
+        path = find_path(world, self.tile, lambda x, y: near(x, y, 1))
+
+        if path is None:
+            return False
+
+        self.goal = Goal.ESCORT
+        self.target_item = None
+        self.path = path
+
+        if not path:
+            self._rest(world)
+
+        return True
+
+    def _arm_guard(self, world):
+        '''
+        A ruler arms the weakest of its workers whom it would still
+        beat together with its other guards, with a spear made from
+        stone and wood of its store, or gathered.
+        '''
+        territory = self._own_territory(world)
+
+        if territory is None or not self.armed:
+            return False
+
+        guards = guards_of(world, self)
+        candidates = [
+            human for human in world.humans
+            if human.alive and human.employer == self.id and not human.armed and not human.defiant
+            and keeps(self, guards + [human])
+        ]
+
+        if not candidates:
+            return False
+
+        if self.inventory.count(Item.SPEAR) > 1:
+            guard = min(candidates, key=lambda human: human.strength)
+
+            if guard.inventory.space > 0:
+                self.inventory.remove(Item.SPEAR)
+                guard.inventory.add(Item.SPEAR, 1)
+                world.guards_armed += 1
+
+            return False
+
+        for item in ARMS:
+            if not self.inventory.has(item) and self.inventory.space > 0 and territory.store.remove(item):
+                self.inventory.add(item, 1)
+
+        for item in ARMS:
+            if not self.inventory.has(item):
+                return self._go_gather(item, world)
+
+        return self.start_crafting(Item.SPEAR)
+
     def _defies_at(self, world, x, y):
         '''
         A defiant worker gathers for itself in its ruler's territory.
@@ -701,7 +805,21 @@ class Human:
         hardship. Defiant, it hides stone and wood while working, trades
         in secret for what it lacks and makes a spear.
         '''
-        if self.employer is None or self.armed:
+        if self.employer is None:
+            return False
+
+        # A guard is already armed: defiant, it turns on its ruler.
+        if self.guard:
+            if world.rng.random() >= DEFY_CHANCE * (self.ambition + self.hardship):
+                return False
+
+            self.rival = self.employer
+            self.employer = None
+            self.aspiring = True
+
+            return self._go_challenge(world, only_rival=True)
+
+        if self.armed:
             return False
 
         if not self.defiant:
@@ -748,7 +866,10 @@ class Human:
         if ruler is None or not ruler.alive:
             return False
 
-        if abs(ruler.x - self.x) > RULER_SIGHT or abs(ruler.y - self.y) > RULER_SIGHT:
+        # The ruler and its guards keep watch.
+        watchers = [ruler] + [h for h in world.humans if h.alive and h.guard and h.employer == ruler.id]
+
+        if not any(abs(h.x - self.x) <= RULER_SIGHT and abs(h.y - self.y) <= RULER_SIGHT for h in watchers):
             return False
 
         territory = world.territories.of(ruler.id)
@@ -1632,6 +1753,7 @@ def spawn_humans(world, count):
 
         # Squared: most humans have little ambition, a few have a lot.
         human.ambition = rng.random() ** 2
+        human.strength = rng.uniform(*STRENGTH_RANGE)
 
         humans.append(human)
 

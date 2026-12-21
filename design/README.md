@@ -150,7 +150,7 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `resources/wheat.png` | Done, with stages | Source of wheat; 3 stages of 16 × 16. |
 | `items/spear.png` | Done | Spear. |
 | `characters/player.png` | Done | White, abstract observing entity. |
-| `characters/human.png` | Pending | Autonomous individual. |
+| `characters/human.png` | Done, with directions | Autonomous individual; 4 frames of 16 × 16 (down, left, right, up). |
 | `items/bread.png` | Pending | Newly proposed food product. |
 
 The number of growth stages in `src/simulation/world/resources.py` must match the number of frames in the resource's spritesheet. Sprites taller than a tile, such as trees, grow upwards from the bottom of the tile.

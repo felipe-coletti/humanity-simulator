@@ -150,7 +150,7 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `resources/wheat.png` | Criado, com estágios | Fonte de trigo; 3 estágios de 16 × 16. |
 | `items/spear.png` | Criado | Lança. |
 | `characters/player.png` | Criado | Entidade observadora branca e abstrata. |
-| `characters/human.png` | Pendente | Indivíduo autônomo. |
+| `characters/human.png` | Criado, com direções | Indivíduo autônomo; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
 | `items/bread.png` | Pendente | Produto alimentar recém-proposto. |
 
 O número de estágios de crescimento em `src/simulation/world/resources.py` deve ser igual ao número de frames do spritesheet do recurso. Sprites mais altos que um tile, como as árvores, crescem para cima a partir da base do tile.

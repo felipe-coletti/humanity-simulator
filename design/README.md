@@ -106,7 +106,7 @@ The institution does not make society equal. Rulers still control their territor
 
 Impartial pricing and unequal property rules coexist.
 
-The exact scarcity pricing formula is not defined yet.
+The pricing formula is described in section 9, under Economic institution.
 
 ## 6. Processing and monopolies
 
@@ -274,6 +274,20 @@ Nobody chooses to work for someone else out of preference. An unarmed human offe
 Workers are drawn with the color of their ruler's territory.
 
 Labor appears only once territories have grown over every free source of what the unarmed need. Without growth it never did, even after 60 minutes: free sources remained elsewhere on the map. With growth, in 10 seeds over 60 minutes, workers appeared in 5, between 41 and 54 minutes, mostly for the wheat ruler. Water is the last to be taken: lakes have hundreds of shore tiles, and how fast they fall depends on the ambition of whoever rules water. In 4 seeds some humans died, mostly of thirst or hunger on the way to distant free sources or stores; in the worst, only 4 of 12 survived.
+
+### Economic institution
+
+The institution is founded the moment each of the four raw resources (stone, wood, wheat and water) has a ruler. Its founders are the rulers of that moment, and it outlives them.
+
+- **Scarcity:** the price of a raw resource comes from how many units of it exist in the world, counting every store and every living human's inventory. The most abundant resource costs 1; each other costs the most abundant count divided by its own count. A resource with no units counts as 1.
+- **Products:** bread and the spear cost the sum of their inputs (wheat + water; stone + wood).
+- **Impartial:** the price no longer depends on who owns the resource; the force multiplier ends.
+- **Unequal:** workers may no longer buy stone or wood, so they cannot make a spear and claim land. They still gather them as payment for other goods.
+
+The HUD shows whether prices are set by force or by scarcity, with the founding time.
+
+Over 60 minutes in 10 seeds, the institution was founded in 9, between 191 and 487 seconds. Workers pile wheat into their ruler's store (hundreds of units, over 2000 in one seed), so wheat becomes the cheapest resource, while water, which only its ruler stocks and only up to 20, reaches prices of 42 to 82. In 8 seeds 10 or 12 of the 12 humans survived; in seed 0 only 3 did, most of them workers of the wheat ruler who died of thirst: their employer's store had only wheat, and the stone they gathered to pay could not cover the price of water.
+
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
 | Control | Action |
@@ -296,12 +310,11 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 - [x] Implement territory claims and transfers.
 - [x] Implement barter and prices initially set by force.
 - [x] Implement labor in exchange for protection.
-- [ ] Implement the economic institution once there are four rulers.
+- [x] Implement the economic institution once there are four rulers.
 - [ ] Allow actions that break social rules, and changes of ownership.
 
 ## 11. Open decisions
 
-- Scarcity formula and institutional pricing, including for processed products.
 - Distribution of resources and whether they replenish; finite stone, water renewed by the weather and weapon durability are suggestions not yet confirmed.
 - Influence of rain on the economy and on farming.
 - Rules for conflict, recognition of territories and negotiation.
@@ -339,3 +352,7 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | The bread monopoly begins only after a human from another territory uses wheat to plant; from then on, everyone trades bread in place of their own wheat. |
 | 2026-12-21 | Stone is finite (8 units per stone); water never runs out; trees and wheat regrow after harvest. |
 | 2026-12-21 | A human carries up to 10 units and keeps a reserve of 2 water and 2 wheat. |
+| 2026-12-21 | The economic institution is founded when all four raw resources have rulers, and it outlives its founders. |
+| 2026-12-21 | Scarcity price: units existing in stores and inventories; the most abundant costs 1, the others the most abundant count divided by their own. |
+| 2026-12-21 | Under the institution, bread and the spear cost the sum of their inputs. |
+| 2026-12-21 | Under the institution, workers cannot buy stone or wood. |

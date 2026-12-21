@@ -32,6 +32,10 @@ class World:
         # Trades made since the world began.
         self.trades = 0
 
+        # The first economic institution, once founded.
+        self.institution = None
+        self.price_cache = {}
+
     def in_bounds(self, x, y):
         return 0 <= x < self.width and 0 <= y < self.height
 
@@ -94,6 +98,14 @@ class World:
                 for human in self.humans:
                     if human.employer == territory.owner:
                         human.employer = None
+
+        # Imported here: institutions depend on the economy, which the
+        # world package must not import at load time.
+        from simulation.institutions import Institution, should_found
+
+        if should_found(self):
+            founders = tuple(sorted(t.owner for t in self.territories))
+            self.institution = Institution(self.time, founders)
 
     def human(self, id):
         return next(human for human in self.humans if human.id == id)

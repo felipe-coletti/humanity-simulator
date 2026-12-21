@@ -5,7 +5,7 @@ from enum import Enum
 from simulation.economy import Inventory, Item
 from simulation.economy.barter import choose_payment, trade
 from simulation.economy.prices import value
-from simulation.territory.rules import claimable_source, may_claim, may_extend, may_gather
+from simulation.territory.rules import claimable_source, may_buy, may_claim, may_extend, may_gather
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.farming import can_plant, plant
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
@@ -55,8 +55,8 @@ RESERVE = {
 STOCK_TARGET = 20
 RULER_CARRY = 2
 
-# Free resources gathered to pay with, when a human has nothing to
-# offer, in order of preference.
+# Resources gathered from free sources to pay with, when a human has
+# nothing to offer, in order of preference.
 EARN_ORDER = (Item.WATER, Item.WOOD, Item.STONE, Item.WHEAT)
 
 # Chance, at each calm decision, that a human with ambition 1 decides
@@ -610,8 +610,10 @@ class Human:
         if self.inventory.space <= 0:
             return False
 
+        # Only free sources can be gathered, so whatever is gathered here
+        # was free.
         for item in EARN_ORDER:
-            if item not in exclude and value(world, item) == 1 and self._go_gather(item, world):
+            if item not in exclude and self._go_gather(item, world):
                 return True
 
         return False
@@ -630,7 +632,10 @@ class Human:
             good = next((g for g in FOODS[attribute] if territory.store.has(g)), None)
 
             # Paying for food with food, or water with water, gains nothing.
-            if good is None or not trade(world, self.inventory, territory.store, good, FOODS[attribute]):
+            if good is None or not may_buy(world, self, good):
+                break
+
+            if not trade(world, self.inventory, territory.store, good, FOODS[attribute]):
                 break
 
     def _pursue_ambition(self, world):

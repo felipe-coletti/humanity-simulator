@@ -106,7 +106,7 @@ A instituição não torna a sociedade igualitária. Os governantes continuam co
 
 A imparcialidade da precificação e a desigualdade das regras de propriedade coexistem.
 
-A fórmula exata de precificação por escassez ainda não foi definida.
+A fórmula de precificação está descrita na seção 9, em Instituição econômica.
 
 ## 6. Processamento e monopólios
 
@@ -274,6 +274,20 @@ Ninguém escolhe trabalhar para outro por preferência. Um humano desarmado só 
 Os trabalhadores são desenhados com a cor do território do governante.
 
 O trabalho só aparece depois que os territórios crescem sobre todas as fontes livres do que os desarmados precisam. Sem crescimento, ele nunca aparecia, nem depois de 60 minutos: restavam fontes livres no resto do mapa. Com crescimento, em 10 sementes ao longo de 60 minutos, surgiram trabalhadores em 5, entre 41 e 54 minutos, quase sempre para o governante do trigo. A água é a última a ser tomada: os lagos têm centenas de tiles de margem, e a velocidade depende da ambição de quem governa a água. Em 4 sementes houve mortes, quase todas de sede ou fome a caminho de fontes livres ou estoques distantes; no pior caso, só 4 dos 12 sobreviveram.
+
+### Instituição econômica
+
+A instituição é fundada no momento em que cada um dos quatro recursos brutos (pedra, madeira, trigo e água) tem um governante. Seus fundadores são os governantes daquele momento, e ela sobrevive a eles.
+
+- **Escassez:** o preço de um recurso bruto vem de quantas unidades dele existem no mundo, somando todos os estoques e os inventários de todos os humanos vivos. O recurso mais abundante custa 1; cada outro custa a quantidade do mais abundante dividida pela sua. Um recurso sem unidades conta como 1.
+- **Produtos:** o pão e a lança custam a soma dos insumos (trigo + água; pedra + madeira).
+- **Imparcial:** o preço deixa de depender de quem é o dono do recurso; o multiplicador da força acaba.
+- **Desigual:** trabalhadores não podem mais comprar pedra nem madeira, para não fazerem uma lança e reivindicarem terra. Ainda podem coletá-las para pagar por outros bens.
+
+O HUD mostra se os preços são definidos pela força ou pela escassez, com o momento da fundação.
+
+Em 10 sementes ao longo de 60 minutos, a instituição foi fundada em 9, entre 191 e 487 segundos. Os trabalhadores acumulam trigo no estoque do governante (centenas de unidades, mais de 2000 em uma semente), então o trigo vira o recurso mais barato, enquanto a água, que só o seu governante estoca e só até 20, chega a preços de 42 a 82. Em 8 sementes sobreviveram 10 ou 12 dos 12 humanos; na semente 0, só 3, a maioria trabalhadores do governante do trigo que morreram de sede: o estoque do empregador só tinha trigo, e a pedra que coletavam para pagar não cobria o preço da água.
+
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 | Controle | Ação |
@@ -296,12 +310,11 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 - [x] Implementar reivindicação e transferência de territórios.
 - [x] Implementar escambo e preços inicialmente determinados pela força.
 - [x] Implementar trabalho em troca de proteção.
-- [ ] Implementar a instituição econômica quando houver quatro governantes.
+- [x] Implementar a instituição econômica quando houver quatro governantes.
 - [ ] Permitir ações que contrariem as regras sociais e mudanças de propriedade.
 
 ## 11. Decisões ainda abertas
 
-- Fórmula de escassez e precificação institucional, inclusive para produtos processados.
 - Distribuição e possibilidade de reposição dos recursos; a pedra finita, a renovação da água pelo clima e a durabilidade das armas são sugestões ainda não confirmadas.
 - Influência da chuva sobre a economia e a agricultura.
 - Regras de conflito, reconhecimento de territórios e negociação.
@@ -339,3 +352,7 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | O monopólio do pão só começa depois que um humano de outro território usa trigo para plantar; a partir daí, todos passam a negociar pão no lugar do próprio trigo. |
 | 2026-12-21 | A pedra é finita (8 unidades por pedra); a água nunca acaba; árvores e trigo voltam a crescer depois da colheita. |
 | 2026-12-21 | Um humano carrega até 10 unidades e mantém uma reserva de 2 águas e 2 trigos. |
+| 2026-12-21 | A instituição econômica é fundada quando os quatro recursos brutos têm governantes, e sobrevive aos fundadores. |
+| 2026-12-21 | Preço por escassez: unidades existentes em estoques e inventários; o mais abundante custa 1, os outros a quantidade do mais abundante dividida pela sua. |
+| 2026-12-21 | Sob a instituição, o pão e a lança custam a soma dos insumos. |
+| 2026-12-21 | Sob a instituição, trabalhadores não podem comprar pedra nem madeira. |

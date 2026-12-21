@@ -1,7 +1,13 @@
 '''
-Prices imposed by force: a resource with a ruler is worth
-FORCE_MULTIPLIER units of a resource without one. Between rulers, their
-resources are worth the same. These are barter ratios, not a currency.
+Prices, as barter ratios, not a currency.
+
+At first they are imposed by force: a resource with a ruler is worth
+FORCE_MULTIPLIER units of a resource without one, and between rulers
+their resources are worth the same.
+
+Once the economic institution exists, they come from scarcity: the
+most abundant resource is worth 1, and each other one is worth as many
+units of it as it is rarer. Only quantities count, never owners.
 '''
 
 from simulation.economy.items import Item
@@ -22,7 +28,42 @@ def value(world, item):
     if item in PRODUCTS:
         return sum(value(world, input) for input in PRODUCTS[item])
 
+    if world.institution is not None:
+        return scarcity_prices(world)[item]
+
     return FORCE_MULTIPLIER if world.territories.ruled(item) else 1
+
+
+def existing_units(world):
+    '''
+    Units of each resource in society: every store and every living
+    human's inventory.
+    '''
+    units = dict.fromkeys(RAW, 0)
+    inventories = [t.store for t in world.territories]
+    inventories += [h.inventory for h in world.humans if h.alive]
+
+    for inventory in inventories:
+        for item in RAW:
+            units[item] += inventory.count(item)
+
+    return units
+
+
+def scarcity_prices(world):
+    '''
+    Computed once per update of the world.
+    '''
+    cache = world.price_cache
+
+    if cache.get('time') != world.time:
+        # A resource nobody has counts as one unit, the rarest possible.
+        units = {item: max(1, count) for item, count in existing_units(world).items()}
+        most = max(units.values())
+        cache['time'] = world.time
+        cache['prices'] = {item: most / count for item, count in units.items()}
+
+    return cache['prices']
 
 
 def price_list(world):

@@ -53,3 +53,14 @@ def claimable_source(world, x, y, item):
     node = world.resource_at(x, y)
 
     return node is not None and node.kind is SOURCES[item]
+
+
+def may_buy(world, human, item):
+    '''
+    Once the institution exists, rulers keep stone and wood from their
+    workers, so they cannot make spears and claim property. Prices are
+    impartial; the rules of property are not.
+    '''
+    restricted = world.institution is not None and human.employer is not None
+
+    return not (restricted and item in (Item.STONE, Item.WOOD))

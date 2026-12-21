@@ -24,7 +24,7 @@ class HUD:
             f'   territories {len(world.territories)}'
             f'   workers {sum(h.alive and h.employer is not None for h in world.humans)}'
             f'   trades {world.trades}',
-            'prices ' + ' · '.join(f'{item.value} {price}' for item, price in price_list(world).items()),
+            self._prices(world),
             *self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
         ]
 
@@ -74,6 +74,17 @@ class HUD:
                 lines.append(f'human {human.id} · dead')
 
         return lines
+
+    @staticmethod
+    def _prices(world):
+        if world.institution is None:
+            source = 'prices by force'
+        else:
+            source = f'prices by scarcity (institution since {world.institution.founded_at:.0f}s)'
+
+        prices = ' · '.join(f'{item.value} {price:.2f}'.rstrip('0').rstrip('.') for item, price in price_list(world).items())
+
+        return f'{source}: {prices}'
 
     @staticmethod
     def _rank(world, human):

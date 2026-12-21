@@ -26,9 +26,11 @@ def draw_human(canvas, human, camera, sprites, outline=None):
     base_y = round((human.y + 1) * TILE_SIZE - 2 - camera.y)
 
     if not human.alive:
-        # A grave on the tile where they died.
-        x, y = tile_anchor(sprites.grave, *human.tile)
-        canvas.blit(sprites.grave, (x - camera.x, y - camera.y))
+        # The grave, where they died or on the nearest empty tile.
+        if human.grave is not None:
+            x, y = tile_anchor(sprites.grave, *human.grave)
+            canvas.blit(sprites.grave, (x - camera.x, y - camera.y))
+
         return
 
     rect = pygame.Rect(0, 0, WIDTH, HEIGHT)

@@ -73,5 +73,43 @@ class GrowthTest(unittest.TestCase):
         self.assertTrue(stone.mature)
 
 
+
+class GraveTest(unittest.TestCase):
+    def setUp(self):
+        from simulation.agents import Human
+
+        self.world = World(10, 10)
+        self.dead = []
+
+        for i in range(3):
+            human = Human(i, 5, 5, hydration=0.01)
+            self.world.humans.append(human)
+            self.dead.append(human)
+
+    def test_one_grave_per_tile(self):
+        self.world.update(0.1)
+
+        graves = [human.grave for human in self.dead]
+
+        self.assertTrue(all(not human.alive for human in self.dead))
+        self.assertEqual(len(set(graves)), 3)
+        self.assertEqual(graves[0], (5, 5))
+
+        # The others go to the nearest empty tiles.
+        for x, y in graves[1:]:
+            self.assertEqual(abs(x - 5) + abs(y - 5), 1)
+
+    def test_not_on_water_or_resources(self):
+        self.world.set_terrain(5, 4, Terrain.WATER)
+        self.world.add_resource(ResourceKind.WHEAT, 4, 5, 0)
+        self.world.update(0.1)
+
+        graves = {human.grave for human in self.dead}
+
+        self.assertNotIn((5, 4), graves)
+        self.assertNotIn((4, 5), graves)
+        self.assertEqual(graves, {(5, 5), (6, 5), (5, 6)})
+
+
 if __name__ == '__main__':
     unittest.main()

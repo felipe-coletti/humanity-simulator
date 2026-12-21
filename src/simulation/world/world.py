@@ -36,6 +36,10 @@ class World:
         self.institution = None
         self.price_cache = {}
 
+        # Tile of each grave: the id of the human buried there. One
+        # grave per tile.
+        self.graves = {}
+
     def in_bounds(self, x, y):
         return 0 <= x < self.width and 0 <= y < self.height
 
@@ -89,6 +93,9 @@ class World:
         for human in self.humans:
             human.update(dt, self)
 
+            if not human.alive and human.grave is None:
+                self.bury(human)
+
         # A territory exists only while its ruler lives, and so does
         # the bond with their workers.
         for territory in list(self.territories):
@@ -106,6 +113,31 @@ class World:
         if should_found(self):
             founders = tuple(sorted(t.owner for t in self.territories))
             self.institution = Institution(self.time, founders)
+
+    def bury(self, human):
+        '''
+        A grave where the human died or, if that tile is not empty, on
+        the nearest empty one.
+        '''
+        hx, hy = human.tile
+        tiles = sorted(
+            ((x, y) for y in range(self.height) for x in range(self.width) if self.empty_for_grave(x, y)),
+            key=lambda tile: ((tile[0] - hx) ** 2 + (tile[1] - hy) ** 2, tile[1], tile[0])
+        )
+
+        if tiles:
+            human.grave = tiles[0]
+            self.graves[tiles[0]] = human.id
+
+    def empty_for_grave(self, x, y):
+        '''
+        Dry land with no resource and no grave.
+        '''
+        return (
+            self.terrain_at(x, y) is not Terrain.WATER
+            and self.resource_at(x, y) is None
+            and (x, y) not in self.graves
+        )
 
     def human(self, id):
         return next(human for human in self.humans if human.id == id)

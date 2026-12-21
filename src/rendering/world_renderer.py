@@ -54,8 +54,11 @@ class WorldRenderer:
                     drawables.append((y, 0, node))
 
         for human in world.humans:
-            if left - 1 <= human.x <= right and top - 1 <= human.y <= bottom:
-                drawables.append((human.y, 1, human))
+            # The dead are drawn as their grave, wherever it is.
+            hx, hy = human.grave if not human.alive and human.grave else (human.x, human.y)
+
+            if left - 1 <= hx <= right and top - 1 <= hy <= bottom:
+                drawables.append((hy, 1, human))
 
         drawables.sort(key=lambda item: (item[0], item[1]))
 

@@ -168,6 +168,9 @@ class Human:
     # Id of the ruler the human works for, in exchange for protection.
     employer: int | None = None
 
+    # Tile of the human's grave, once dead.
+    grave: tuple | None = None
+
     # Whether what the human is doing now is paying for food or water.
     paying: bool = False
 

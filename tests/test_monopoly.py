@@ -175,6 +175,13 @@ class SeedsTest(unittest.TestCase):
         self.ruler.inventory.add(Item.BREAD, 1)
         self.assertEqual(self.ruler._seed_payment(self.world, seller), {Item.BREAD: 1})
 
+    def test_richer_foods(self):
+        from simulation.agents.human import richer_than
+
+        self.assertEqual(richer_than(Item.WHEAT), [Item.BREAD])
+        self.assertEqual(richer_than(Item.BREAD), [])
+        self.assertEqual(richer_than(Item.WATER), [])
+
     def test_with_free_wheat_around_they_do_not_buy(self):
         self.world.add_resource(ResourceKind.WHEAT, 15, 15, 2)
 

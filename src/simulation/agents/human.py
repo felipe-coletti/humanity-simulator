@@ -679,9 +679,9 @@ class Human:
         its store first.
         '''
         price = value(world, Item.WHEAT)
-        has_bread = self.inventory.has(Item.BREAD)
+        has_richer = any(self.inventory.has(item) for item in richer_than(Item.WHEAT))
 
-        if not has_bread and choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None:
+        if not has_richer and choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None:
             return self._go_fetch_payment(world, price, (Item.WHEAT,))
 
         sellers = {}
@@ -747,15 +747,17 @@ class Human:
         '''
         What the seller accepts for one wheat: any fair payment for
         wheat beyond their food reserve, and, for wheat from the
-        reserve, only bread, which feeds more.
+        reserve, only a food that feeds more than wheat.
         '''
         if seller.spare_wheat() > 0:
             return choose_payment(world, self.inventory, value(world, Item.WHEAT), exclude=(Item.WHEAT,))
 
-        if seller.inventory.has(Item.WHEAT) and self.inventory.has(Item.BREAD):
-            return {Item.BREAD: 1}
+        if not seller.inventory.has(Item.WHEAT):
+            return None
 
-        return None
+        food = next((item for item in richer_than(Item.WHEAT) if self.inventory.has(item)), None)
+
+        return {food: 1} if food is not None else None
 
     def spare_wheat(self):
         '''
@@ -1344,3 +1346,16 @@ def offers_keep(store):
     A store that can keep a worker: it has food and water.
     '''
     return all(any(store.has(good) for good in goods) for goods in FOODS.values())
+
+
+def richer_than(food):
+    '''
+    Foods that restore the same need as the given one, and more of it,
+    the most nourishing first.
+    '''
+    attribute, amount = NOURISHMENT[food]
+
+    return sorted(
+        (item for item, (restores, more) in NOURISHMENT.items() if restores == attribute and more > amount),
+        key=lambda item: -NOURISHMENT[item][1]
+    )

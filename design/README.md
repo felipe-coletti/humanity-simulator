@@ -380,6 +380,10 @@ Civilization is not the starting point of the simulation. It is the result of th
 
 Trust and loyalty are not feelings in the simulation: they are calculations of power and interest. A debt is honored where the creditor can enforce it; a worker obeys while obeying pays more than rebelling.
 
+The humans in the simulation have needs, ambition, strength and nothing else. With that they arrive at trades, rules, obedience and institutions: a society that works. What it lacks is left for the player to notice.
+
+That is why the player does not intervene. It is the only consciousness on the map, and its role is to observe.
+
 ## Decision log
 
 | Date | Decision |
@@ -425,3 +429,4 @@ Trust and loyalty are not feelings in the simulation: they are calculations of p
 | 2026-12-21 | An armed worker turns on its ruler; an armed human with no free land challenges the nearest ruler of what it needs most. |
 | 2026-12-21 | Fights are won with a chance equal to one's share of the strength (spear plus armed supporters); the loser dies, and a winning challenger takes the whole territory. |
 | 2026-12-21 | Trust and loyalty are modeled only as power and interest, never as feelings, memory or reputation. |
+| 2026-12-21 | The player does not intervene: it is the only consciousness on the map, and noticing what the simulated society lacks is up to it. |

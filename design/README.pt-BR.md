@@ -380,6 +380,10 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 
 Confiança e lealdade não são sentimentos na simulação: são cálculos de poder e interesse. Uma dívida é honrada onde o credor consegue cobrá-la; um trabalhador obedece enquanto obedecer compensa mais que se rebelar.
 
+Os humanos da simulação têm necessidades, ambição, força e nada além disso. Com isso chegam a trocas, regras, obediência e instituições: uma sociedade que funciona. O que ela não tem, cabe ao jogador notar.
+
+Por isso o jogador não interfere. É a única consciência no mapa, e seu papel é observar.
+
 ## Registro de decisões
 
 | Data | Decisão |
@@ -425,3 +429,4 @@ Confiança e lealdade não são sentimentos na simulação: são cálculos de po
 | 2026-12-21 | Um trabalhador armado se volta contra o seu governante; um armado sem terra livre desafia o governante mais próximo do que mais precisa. |
 | 2026-12-21 | Lutas são vencidas com chance igual à parte de cada um na força (lança mais apoiadores armados); quem perde morre, e um desafiante que vence fica com o território inteiro. |
 | 2026-12-21 | Confiança e lealdade são modeladas só como poder e interesse, nunca como sentimentos, memória ou reputação. |
+| 2026-12-21 | O jogador não interfere: é a única consciência no mapa, e cabe a ele notar o que a sociedade simulada não tem. |

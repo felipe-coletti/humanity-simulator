@@ -258,8 +258,6 @@ Um recurso com governante vale 5; um sem governante vale 1. Os preços são os m
 - **Pagar sem moeda:** um humano sem nada para oferecer coleta recursos livres (água, madeira, pedra, trigo, nessa ordem) para pagar. Quando os quatro recursos têm governante, os desarmados não têm mais o que oferecer: é aí que entra o trabalho em troca de proteção (seção 4).
 
 Os mundos que entravam em colapso sem escambo agora sobrevivem. As trocas são raras enquanto restam recursos livres: só compra quem não consegue coletar.
-
-A chance de decidir buscar poder é baixa (0,5% por decisão tranquila com ambição 1), então a maioria dos mundos termina com 3 ou 4 governantes após 20 minutos, como na história da seção 3. Com 3%, de 7 a 9 dos 12 humanos se tornavam governantes.
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 | Controle | Ação |
@@ -318,7 +316,6 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Recursos com governante valem 5 e os livres valem 1, para todos; produtos valem seus insumos. |
 | 2026-12-21 | Cada território tem um estoque ilimitado no centro: o governante o abastece e os compradores pagam nele. |
 | 2026-12-21 | Compradores pagam com o menor excedente e não recebem troco; comida nunca é paga com comida, nem água com água. |
-| 2026-12-21 | Chance de buscar poder reduzida para 0,5% por decisão tranquila, para que poucos se tornem governantes. |
 | 2026-12-21 | O monopólio do pão só começa depois que um humano de outro território usa trigo para plantar; a partir daí, todos passam a negociar pão no lugar do próprio trigo. |
 | 2026-12-21 | A pedra é finita (8 unidades por pedra); a água nunca acaba; árvores e trigo voltam a crescer depois da colheita. |
 | 2026-12-21 | Um humano carrega até 10 unidades e mantém uma reserva de 2 águas e 2 trigos. |

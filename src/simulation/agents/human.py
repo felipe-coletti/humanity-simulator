@@ -61,7 +61,7 @@ EARN_ORDER = (Item.WATER, Item.WOOD, Item.STONE, Item.WHEAT)
 
 # Chance, at each calm decision, that a human with ambition 1 decides
 # to arm itself and claim a territory. It scales with ambition.
-ASPIRE_CHANCE = 0.005
+ASPIRE_CHANCE = 0.03
 
 # Resources claimed in order of preference, when several have the same
 # number of rulers: weapon materials first, then food, then water.

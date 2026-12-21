@@ -236,6 +236,18 @@ Plantar consome um trigo e cria um pé de trigo no primeiro estágio, em grama o
 
 Os humanos comem pão antes do trigo cru e transformam trigo em pão sempre que sobra pelo menos uma água depois, então a maior parte do trigo vira pão. Ninguém fabrica lanças nem planta ainda: esses são os movimentos de quem quer reivindicar território. Um humano com uma lança é desenhado com ela ao lado.
 
+### Territórios
+
+Cada humano nasce com uma ambição de 0 a 1, sorteada pela semente e elevada ao quadrado, de modo que a maioria tem pouca e alguns têm muita. É um traço, não uma classe social. Quando está tranquilo, um humano pode decidir buscar poder, com chance proporcional à sua ambição. Então coleta pedra e madeira fora de territórios alheios, fabrica uma lança e reivindica um quadrado de 10 × 10 ao redor de uma fonte livre: uma pedra, uma árvore, trigo ou uma margem. Reivindica o recurso com menos governantes, na ordem pedra, madeira, trigo, água em caso de empate, de modo que o primeiro governante tende a ficar com a pedra, o segundo com a madeira, e assim por diante, como na seção 3.
+
+- Só os armados reivindicam, um território cada. Uma reivindicação nunca toma tiles que já pertencem a alguém.
+- Entre armados, o reconhecimento é automático por enquanto: as regras de conflito ainda estão abertas.
+- **Lei da sociedade:** ninguém coleta no território de outro. Atravessar é permitido. Os humanos obedecem; a desobediência vem depois.
+- Um território acaba quando seu governante morre, e seus tiles ficam livres. A transferência de um território para outro dono está pronta para a desobediência.
+
+Cada território tem uma cor, mostrada como preenchimento semitransparente e contorno; o contorno do governante assume essa cor. O código está em `src/simulation/territory/`.
+
+Mesmo sem escambo, as reivindicações já decidem quem vive. Em alguns mundos, todos os campos de trigo acabam dentro de territórios de trigo, e todos os outros morrem de fome em poucos minutos, inclusive os governantes da pedra, da madeira e da água: o poder não elimina as necessidades materiais dos governantes (seção 3.4).
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 | Controle | Ação |
@@ -255,7 +267,7 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 - [x] Criar humanos autônomos com movimentação, fome e sede.
 - [x] Implementar coleta, inventários e crescimento dos recursos.
 - [x] Implementar fabricação de lanças e produção de pão.
-- [ ] Implementar reivindicação e transferência de territórios.
+- [x] Implementar reivindicação e transferência de territórios.
 - [ ] Implementar escambo e preços inicialmente determinados pela força.
 - [ ] Implementar trabalho em troca de proteção.
 - [ ] Implementar a instituição econômica quando houver quatro governantes.
@@ -287,7 +299,10 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Saciedade e hidratação vão de 100 (saciado) a 0 (morte). |
 | 2026-12-21 | O trigo cru continua comestível, como na vida real. |
 | 2026-12-21 | O pão restaura 50 de saciedade e o trigo cru, 30, porque o grão cru é pouco digerível. O pão consome 1 trigo e 1 água. |
-| 2026-12-21 | A lança consome 1 pedra e 1 madeira. Ninguém fabrica uma até que a reivindicação de território exista. |
+| 2026-12-21 | A lança consome 1 pedra e 1 madeira. |
+| 2026-12-21 | A ambição, um traço de 0 a 1, decide quem busca poder; qualquer um pode. |
+| 2026-12-21 | Reivindicações são quadrados de 10 × 10 ao redor de uma fonte livre, para o recurso com menos governantes (pedra, madeira, trigo, água em caso de empate). |
+| 2026-12-21 | Governantes armados reconhecem os territórios uns dos outros automaticamente, até que existam regras de conflito. Um território acaba com seu governante. |
 | 2026-12-21 | O monopólio do pão só começa depois que um humano de outro território usa trigo para plantar; a partir daí, todos passam a negociar pão no lugar do próprio trigo. |
 | 2026-12-21 | A pedra é finita (8 unidades por pedra); a água nunca acaba; árvores e trigo voltam a crescer depois da colheita. |
 | 2026-12-21 | Um humano carrega até 10 unidades e mantém uma reserva de 2 águas e 2 trigos. |

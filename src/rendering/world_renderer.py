@@ -2,6 +2,7 @@ import pygame
 
 from rendering.humans import draw_human
 from rendering.sprites import tile_anchor
+from rendering.territories import TerritoryRenderer, territory_color
 from settings import TILE_SIZE, WATER_FRAME_MS
 from simulation.world import Terrain
 
@@ -11,6 +12,7 @@ class WorldRenderer:
         self.sprites = sprites
         self._canvas = None
         self._scaled = None
+        self.territories = TerritoryRenderer()
 
     def _canvas_for(self, size):
         if self._canvas is None or self._canvas.get_size() != size:
@@ -38,6 +40,8 @@ class WorldRenderer:
                 sprite = water if terrain is Terrain.WATER else self.sprites.terrain[terrain]
                 canvas.blit(sprite, (x * TILE_SIZE - camera.x, y * TILE_SIZE - camera.y))
 
+        self.territories.draw(canvas, world, camera, (left, top, right, bottom))
+
         # Sorted by their base, so whatever stands lower on the screen
         # covers what stands behind it (tall trees, humans).
         drawables = []
@@ -61,7 +65,9 @@ class WorldRenderer:
                 px, py = tile_anchor(sprite, thing.x, thing.y)
                 canvas.blit(sprite, (px - camera.x, py - camera.y))
             else:
-                draw_human(canvas, thing, camera, self.sprites.spear)
+                territory = world.territories.of(thing.id)
+                outline = territory_color(territory) if territory else None
+                draw_human(canvas, thing, camera, self.sprites.spear, outline)
 
         for overlay in overlays:
             overlay(canvas, camera)

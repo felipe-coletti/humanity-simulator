@@ -18,7 +18,8 @@ class HUD:
         lines = [
             f'seed {world.seed}   time {world.time:.0f}s{"   PAUSED" if paused else ""}'
             f'{"   rain" if rain else ""}   zoom {camera.zoom}x'
-            f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}',
+            f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}'
+            f'   territories {len(world.territories)}',
             *self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
         ]
 
@@ -44,6 +45,11 @@ class HUD:
             if node.remaining is not None:
                 text += f' · {node.remaining} left'
 
+        territory = world.territories.at(x, y)
+
+        if territory is not None:
+            text += f' · territory of human {territory.owner} ({territory.item.value})'
+
         lines = [text]
 
         for human in world.humans_at(x, y):
@@ -52,12 +58,25 @@ class HUD:
                 lines.append(
                     f'human {human.id} · satiety {human.satiety:.0f} · '
                     f'hydration {human.hydration:.0f} · {human.activity}'
-                    f' · carrying {carrying or "nothing"}'
+                    f'{HUD._rank(world, human)}'
                 )
+                lines.append(f'    carrying {carrying or "nothing"} · ambition {human.ambition:.2f}')
             else:
                 lines.append(f'human {human.id} · dead')
 
         return lines
+
+    @staticmethod
+    def _rank(world, human):
+        territory = world.territories.of(human.id)
+
+        if territory is not None:
+            return f' · rules {territory.item.value}'
+
+        if human.aspiring:
+            return ' · aspiring'
+
+        return ''
 
     def _text(self, screen, text, position):
         if not text:

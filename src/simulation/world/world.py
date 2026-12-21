@@ -3,6 +3,7 @@ import random
 from simulation.world.pathfinding import NEIGHBORS
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
+from simulation.territory.territory import Territories
 
 
 class World:
@@ -26,6 +27,7 @@ class World:
         self.terrain = [[Terrain.GRASS] * width for _ in range(height)]
         self.resources = {}
         self.humans = []
+        self.territories = Territories(width, height)
 
     def in_bounds(self, x, y):
         return 0 <= x < self.width and 0 <= y < self.height
@@ -79,6 +81,14 @@ class World:
 
         for human in self.humans:
             human.update(dt, self)
+
+        # A territory exists only while its ruler lives.
+        for territory in list(self.territories):
+            if not self.human(territory.owner).alive:
+                self.territories.release(territory)
+
+    def human(self, id):
+        return next(human for human in self.humans if human.id == id)
 
     def humans_at(self, x, y):
         return [human for human in self.humans if human.tile == (x, y)]

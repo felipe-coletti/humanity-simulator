@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from simulation.economy import Inventory, Item
+from simulation.territory.rules import claimable_source, may_claim, may_gather
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.farming import can_plant, plant
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
@@ -41,6 +42,14 @@ RESERVE = {
     'hydration': 2
 }
 
+# Chance, at each calm decision, that a human with ambition 1 decides
+# to arm itself and claim a territory. It scales with ambition.
+ASPIRE_CHANCE = 0.03
+
+# Resources claimed in order of preference, when several have the same
+# number of rulers: weapon materials first, then food, then water.
+CLAIM_ORDER = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER)
+
 # Tiles per second.
 WALK_SPEED = 2.5
 
@@ -55,6 +64,7 @@ class Goal(Enum):
     WANDER = 'wander'
     GATHER = 'gather'
     CRAFT = 'craft'
+    CLAIM = 'claim'
 
 
 class Facing(Enum):
@@ -72,8 +82,9 @@ class Human:
     drinks from its inventory, and wanders. Everything social comes
     later.
 
-    Humans can make spears and plant wheat (see craft_spear and
-    plant_wheat), but nobody decides to yet: that belongs to claiming
+    An ambitious human may decide, when calm, to gather stone and wood,
+    make a spear and claim a territory around a free source. Humans
+    obey the laws of society: they never gather in someone else's
     territory.
     '''
 
@@ -86,6 +97,13 @@ class Human:
     satiety: float = FULL
     hydration: float = FULL
     alive: bool = True
+
+    # From 0 to 1: how likely the human is to seek power. A trait, not
+    # a social class.
+    ambition: float = 0.0
+
+    # Decided to arm itself and claim a territory, and working on it.
+    aspiring: bool = False
 
     inventory: Inventory = field(default_factory=Inventory)
 
@@ -122,6 +140,9 @@ class Human:
 
         if self.goal is Goal.CRAFT:
             return f'making {self.target_item.value}'
+
+        if self.goal is Goal.CLAIM:
+            return f'going to claim {self.target_item.value}'
 
         return self.goal.value
 
@@ -236,7 +257,52 @@ class Human:
             self.start_crafting(Item.BREAD)
             return
 
+        if self._pursue_ambition(world):
+            return
+
         self._wander(world)
+
+    def _pursue_ambition(self, world):
+        '''
+        Arms itself and claims a territory, one step at a time. Returns
+        False when there is nothing to do this time.
+        '''
+        if world.territories.of(self.id) is not None:
+            return False
+
+        if not self.aspiring:
+            if world.rng.random() >= self.ambition * ASPIRE_CHANCE:
+                return False
+
+            self.aspiring = True
+
+        if not self.armed:
+            for item in (Item.STONE, Item.WOOD):
+                if not self.inventory.has(item):
+                    return self._go_gather(item, world)
+
+            return self.start_crafting(Item.SPEAR)
+
+        return self._go_claim(world)
+
+    def _go_claim(self, world):
+        territories = world.territories
+        items = sorted(CLAIM_ORDER, key=lambda item: (territories.ruled(item), CLAIM_ORDER.index(item)))
+
+        for item in items:
+            path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item))
+
+            if path is not None:
+                self.goal = Goal.CLAIM
+                self.target_item = item
+                self.path = path
+
+                if not path:
+                    self._arrive(world)
+
+                return True
+
+        return False
 
     def start_crafting(self, item):
         '''
@@ -268,8 +334,11 @@ class Human:
 
         return plant(world, x, y)
 
+    def _may_gather_at(self, world, x, y, item):
+        return can_gather(world, x, y, item) and may_gather(world, self, x, y)
+
     def _go_gather(self, item, world):
-        path = find_path(world, self.tile, lambda x, y: can_gather(world, x, y, item))
+        path = find_path(world, self.tile, lambda x, y: self._may_gather_at(world, x, y, item))
 
         if path is None:
             return False
@@ -327,13 +396,17 @@ class Human:
     def _arrive(self, world):
         x, y = self.tile
 
-        if self.goal is Goal.GATHER and can_gather(world, x, y, self.target_item):
+        if self.goal is Goal.GATHER and self._may_gather_at(world, x, y, self.target_item):
             self.work_time = GATHER_SECONDS[self.target_item]
 
             if self.target_item is Item.WATER:
                 self._face_water(world, x, y)
 
             return
+
+        if self.goal is Goal.CLAIM and may_claim(world, self) and claimable_source(world, x, y, self.target_item):
+            world.territories.claim(self.id, self.target_item, (x, y))
+            self.aspiring = False
 
         # The target was gone (someone else harvested it first): a short
         # rest, then the human decides again.
@@ -342,7 +415,9 @@ class Human:
     def _finish_gathering(self, world):
         item = self.target_item
         x, y = self.tile
-        gained = gather(world, x, y, item)
+
+        # The tile may have been claimed by someone else meanwhile.
+        gained = gather(world, x, y, item) if may_gather(world, self, x, y) else 0
         added = self.inventory.add(item, gained)
 
         # With a full inventory, food and water are consumed on the spot.
@@ -354,7 +429,7 @@ class Human:
         # Water does not run out: keep filling up while there is room.
         wants_more = item is Item.WATER and self.inventory.count(item) < RESERVE['hydration']
 
-        if added and wants_more and self.inventory.space > 0 and can_gather(world, x, y, item):
+        if added and wants_more and self.inventory.space > 0 and self._may_gather_at(world, x, y, item):
             self.work_time = GATHER_SECONDS[item]
             return
 
@@ -398,6 +473,10 @@ def spawn_humans(world, count):
         human.satiety = rng.uniform(SEEK_THRESHOLD, FULL)
         human.hydration = rng.uniform(SEEK_THRESHOLD, FULL)
         human.rest_time = rng.uniform(*REST_SECONDS)
+
+        # Squared: most humans have little ambition, a few have a lot.
+        human.ambition = rng.random() ** 2
+
         humans.append(human)
 
     world.humans.extend(humans)

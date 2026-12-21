@@ -1,5 +1,15 @@
 '''
-Claims, borders and the recognition of territories.
-
-Not implemented yet: see the prototype scope in design/README.md.
+Claims, borders and the rules of society about territory.
 '''
+
+from simulation.territory.rules import claimable_source, may_claim, may_gather
+from simulation.territory.territory import CLAIM_SIZE, Territories, Territory
+
+__all__ = [
+    'CLAIM_SIZE',
+    'Territories',
+    'Territory',
+    'claimable_source',
+    'may_claim',
+    'may_gather'
+]

@@ -15,7 +15,12 @@ WIDTH = 6
 HEIGHT = 10
 
 
-def draw_human(canvas, human, camera, spear):
+def draw_human(canvas, human, camera, spear, outline=None):
+    '''
+    outline: color for a ruler, that of their territory.
+    '''
+    outline = outline or OUTLINE_COLOR
+
     # Feet at the bottom of the tile, like the resource sprites.
     center_x = round(human.x * TILE_SIZE + TILE_SIZE / 2 - camera.x)
     base_y = round((human.y + 1) * TILE_SIZE - 2 - camera.y)
@@ -43,7 +48,7 @@ def draw_human(canvas, human, camera, spear):
     if front is not None:
         pygame.draw.rect(canvas, FRONT_COLOR, front)
 
-    pygame.draw.rect(canvas, OUTLINE_COLOR, rect, 1)
+    pygame.draw.rect(canvas, outline, rect, 1)
 
     # Drawn apart from the body, held on the side away from the viewer
     # when facing up.

@@ -236,6 +236,18 @@ Planting takes one wheat and places a wheat plant at its first stage on free gra
 
 Humans eat bread before raw wheat, and turn wheat into bread whenever at least one water is left afterwards, so most wheat ends up as bread. Nobody makes spears or plants yet: those are the moves of whoever wants to claim territory. A human holding a spear is drawn with it at their side.
 
+### Territories
+
+Each human is born with an ambition from 0 to 1, drawn from the seed and squared, so most have little and a few have a lot. It is a trait, not a social class. When calm, a human may decide to seek power, with a chance proportional to its ambition. It then gathers stone and wood outside other territories, makes a spear and claims a 10 × 10 square around a free source: a stone, a tree, wheat or a shore. It claims the resource with the fewest rulers, in the order stone, wood, wheat, water on a tie, so the first ruler tends to take stone, the second wood, and so on, as in section 3.
+
+- Only the armed claim, one territory each. A claim never takes tiles that already belong to someone.
+- Between the armed, recognition is automatic for now: conflict rules are still open.
+- **Law of society:** nobody gathers in someone else's territory. Walking through is allowed. Humans obey; disobedience comes later.
+- A territory ends when its ruler dies, and its tiles are free again. Transferring a territory to someone else is ready for disobedience.
+
+Each territory has a color, shown as a semi-transparent fill and a border; a ruler's outline takes that color. The code is in `src/simulation/territory/`.
+
+Without barter, claims already decide who lives. In some worlds every wheat field ends up inside a wheat territory, and everyone else starves within minutes, the stone, wood and water rulers included: power does not remove the rulers' material needs (section 3.4).
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
 | Control | Action |
@@ -255,7 +267,7 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 - [x] Create autonomous humans with movement, hunger and thirst.
 - [x] Implement gathering, inventories and resource growth.
 - [x] Implement spear making and bread production.
-- [ ] Implement territory claims and transfers.
+- [x] Implement territory claims and transfers.
 - [ ] Implement barter and prices initially set by force.
 - [ ] Implement labor in exchange for protection.
 - [ ] Implement the economic institution once there are four rulers.
@@ -287,7 +299,10 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Satiety and hydration go from 100 (full) to 0 (death). |
 | 2026-12-21 | Raw wheat stays edible, as in real life. |
 | 2026-12-21 | Bread restores 50 satiety and raw wheat 30, since the raw grain is poorly digestible. Bread takes 1 wheat and 1 water. |
-| 2026-12-21 | A spear takes 1 stone and 1 wood. Nobody makes one until claiming territory exists. |
+| 2026-12-21 | A spear takes 1 stone and 1 wood. |
+| 2026-12-21 | Ambition, a trait from 0 to 1, decides who seeks power; anyone can. |
+| 2026-12-21 | Claims are 10 × 10 squares around a free source, for the resource with the fewest rulers (stone, wood, wheat, water on a tie). |
+| 2026-12-21 | Armed rulers recognize each other's territories automatically, until conflict rules exist. A territory ends with its ruler. |
 | 2026-12-21 | The bread monopoly begins only after a human from another territory uses wheat to plant; from then on, everyone trades bread in place of their own wheat. |
 | 2026-12-21 | Stone is finite (8 units per stone); water never runs out; trees and wheat regrow after harvest. |
 | 2026-12-21 | A human carries up to 10 units and keeps a reserve of 2 water and 2 wheat. |

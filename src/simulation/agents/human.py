@@ -84,6 +84,7 @@ class Goal(Enum):
     CLAIM = 'claim'
     TRADE = 'trade'
     HOME = 'home'
+    JOIN = 'join'
 
 
 class Facing(Enum):
@@ -142,12 +143,20 @@ class Human:
     # Territory whose store the human is walking to, to buy.
     trade_with: int | None = None
 
-    # A ruler gathering their own resource for the store.
-    restocking: bool = False
+    # Territory whose store receives what the human is gathering: a
+    # ruler restocking their own, or a worker working for their ruler.
+    deposit_to: int | None = None
+
+    # Id of the ruler the human works for, in exchange for protection.
+    employer: int | None = None
 
     @property
     def tile(self):
         return round(self.x), round(self.y)
+
+    @property
+    def restocking(self):
+        return self.deposit_to is not None
 
     @property
     def working(self):
@@ -157,6 +166,11 @@ class Human:
     def activity(self):
         if not self.alive:
             return 'dead'
+
+        if self.goal is Goal.GATHER and self.restocking and self.employer is not None:
+            verb = 'working' if self.working else 'going to work'
+
+            return f'{verb} ({self.target_item.value})'
 
         if self.goal is Goal.GATHER:
             verb = 'gathering' if self.working else 'going to gather'
@@ -173,7 +187,11 @@ class Human:
             return f'going to buy {self.target_item.value}'
 
         if self.goal is Goal.HOME:
-            return 'going home'
+            return 'going home' if self.employer is None else 'going to the ruler\'s store'
+
+        if self.goal is Goal.JOIN:
+            return 'going to offer work'
+
 
         return self.goal.value
 
@@ -269,20 +287,38 @@ class Human:
 
         return territory is not None and self.tile in territory.tiles
 
-    def _tend_store(self, world):
-        '''
-        A ruler inside their territory takes from the store what it
-        needs, and leaves there what it has to sell.
-        '''
-        if not self._at_home(world):
-            return
+    def _employer_territory(self, world):
+        if self.employer is None:
+            return None
 
-        store = self._own_territory(world).store
+        return world.territories.of(self.employer)
 
+    def _take_from(self, store):
+        '''
+        Takes from a store the food and water missing for the reserve.
+        '''
         for attribute, goods in FOODS.items():
             for good in goods:
                 while self._supply(attribute) < RESERVE[attribute] and self.inventory.space > 0 and store.remove(good):
                     self.inventory.add(good, 1)
+
+    def _tend_store(self, world):
+        '''
+        A ruler inside their territory takes from the store what it
+        needs, and leaves there what it has to sell. A worker inside
+        their ruler's territory takes their keep: food and water up to
+        the reserve, nothing more.
+        '''
+        employer_territory = self._employer_territory(world)
+
+        if employer_territory is not None and self.tile in employer_territory.tiles:
+            self._take_from(employer_territory.store)
+
+        if not self._at_home(world):
+            return
+
+        store = self._own_territory(world).store
+        self._take_from(store)
 
         item = self._own_territory(world).item
 
@@ -319,13 +355,16 @@ class Human:
 
     def _decide(self, world):
         for attribute in self._missing_needs():
-            if self._provide(attribute, world):
+            if self._provide(attribute, world, urgent=True):
                 return
 
         if self.inventory.space > 0:
             for attribute, amount in RESERVE.items():
                 if self._supply(attribute) < amount and self._provide(attribute, world):
                     return
+
+        if self._work(world):
+            return
 
         if self._restock(world):
             return
@@ -341,22 +380,79 @@ class Human:
 
         self._wander(world)
 
-    def _provide(self, attribute, world):
+    def _provide(self, attribute, world, urgent=False):
         '''
-        Gets food or water: from its own store, by gathering where it may,
-        or by buying.
+        Gets food or water: from its own store or its ruler's, by
+        gathering where it may, by buying, and, only when the need is
+        urgent and nothing else works, by offering to work for a ruler.
         '''
-        if self._go_home_for(attribute, world):
+        if self._go_home_for(attribute, world, self._own_territory(world)):
+            return True
+
+        if self._go_home_for(attribute, world, self._employer_territory(world)):
             return True
 
         if self._go_gather(SOURCES[attribute], world):
             return True
 
-        return self._go_buy(attribute, world)
+        if self._go_buy(attribute, world):
+            return True
 
-    def _go_home_for(self, attribute, world):
-        territory = self._own_territory(world)
+        if not urgent:
+            return False
 
+        # The ruler's store cannot keep them: the worker leaves.
+        if self.employer is not None:
+            self.employer = None
+
+        return self._go_join(attribute, world)
+
+    def _go_join(self, attribute, world):
+        '''
+        Walks to the nearest store that has what the human needs, to
+        offer work in exchange for protection. Only the unarmed do.
+        '''
+        if self.armed or self.employer is not None:
+            return False
+
+        goods = FOODS[attribute]
+        rulers = {
+            territory.center: territory
+            for territory in world.territories
+            if territory.owner != self.id and any(territory.store.has(good) for good in goods)
+        }
+
+        if not rulers:
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in rulers)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.JOIN
+        self.target_item = None
+        self.trade_with = rulers[path[-1] if path else self.tile].id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _work(self, world):
+        '''
+        A worker gathers their ruler's resource inside the territory;
+        all of it goes to the ruler's store.
+        '''
+        territory = self._employer_territory(world)
+
+        if territory is None:
+            return False
+
+        return self._go_gather_into(territory, world)
+
+    def _go_home_for(self, attribute, world, territory):
         if territory is None or not any(territory.store.has(good) for good in FOODS[attribute]):
             return False
 
@@ -376,21 +472,25 @@ class Human:
 
     def _restock(self, world):
         '''
-        A ruler keeps their store stocked with their own resource.
+        A ruler without workers keeps their store stocked with their own
+        resource.
         '''
         territory = self._own_territory(world)
 
         if territory is None or territory.store.count(territory.item) >= STOCK_TARGET:
             return False
 
-        if self.inventory.space <= 0:
+        if any(human.alive and human.employer == self.id for human in world.humans):
             return False
 
+        return self._go_gather_into(territory, world)
+
+    def _go_gather_into(self, territory, world):
         item = territory.item
         path = find_path(
             world,
             self.tile,
-            lambda x, y: (x, y) in territory.tiles and self._may_gather_at(world, x, y, item)
+            lambda x, y: (x, y) in territory.tiles and self._may_gather_at(world, x, y, item, for_ruler=True)
         )
 
         if path is None:
@@ -398,7 +498,7 @@ class Human:
 
         self.goal = Goal.GATHER
         self.target_item = item
-        self.restocking = True
+        self.deposit_to = territory.id
         self.path = path
 
         if not path:
@@ -477,6 +577,11 @@ class Human:
         if world.territories.of(self.id) is not None:
             return False
 
+        # A worker does not seek power while employed; breaking away is
+        # disobedience, which comes later.
+        if self.employer is not None:
+            return False
+
         if not self.aspiring:
             if world.rng.random() >= self.ambition * ASPIRE_CHANCE:
                 return False
@@ -541,8 +646,11 @@ class Human:
 
         return plant(world, x, y)
 
-    def _may_gather_at(self, world, x, y, item):
-        return can_gather(world, x, y, item) and may_gather(world, self, x, y)
+    def _may_gather_at(self, world, x, y, item, for_ruler=None):
+        if for_ruler is None:
+            for_ruler = self.restocking
+
+        return can_gather(world, x, y, item) and may_gather(world, self, x, y, for_ruler)
 
     def _go_gather(self, item, world):
         path = find_path(world, self.tile, lambda x, y: self._may_gather_at(world, x, y, item))
@@ -576,7 +684,7 @@ class Human:
             self._rest(world)
 
     def _rest(self, world):
-        self.restocking = False
+        self.deposit_to = None
         self.goal = Goal.REST
         self.target_item = None
         self.rest_time = world.rng.uniform(*REST_SECONDS)
@@ -616,6 +724,9 @@ class Human:
             self._buy(world)
             self._consume()
 
+        if self.goal is Goal.JOIN:
+            self._join(world)
+
         if self.goal is Goal.CLAIM and may_claim(world, self) and claimable_source(world, x, y, self.target_item):
             world.territories.claim(self.id, self.target_item, (x, y))
             self.aspiring = False
@@ -629,11 +740,15 @@ class Human:
         x, y = self.tile
 
         # The tile may have been claimed by someone else meanwhile.
-        gained = gather(world, x, y, item) if may_gather(world, self, x, y) else 0
+        gained = gather(world, x, y, item) if may_gather(world, self, x, y, self.restocking) else 0
 
         if self.restocking:
-            self.restocking = False
-            self._own_territory(world).store.add(item, gained)
+            territory = world.territories.get(self.deposit_to)
+
+            # Lost if the territory ended meanwhile.
+            if territory is not None:
+                territory.store.add(item, gained)
+
             self._rest(world)
             return
 
@@ -653,6 +768,18 @@ class Human:
             return
 
         self._rest(world)
+
+    def _join(self, world):
+        territory = world.territories.get(self.trade_with)
+        self.trade_with = None
+
+        if territory is None or self.tile != territory.center or self.armed:
+            return
+
+        # The ruler accepts anyone: workers add to their wealth.
+        self.employer = territory.owner
+        self._take_from(territory.store)
+        self._consume()
 
     def _finish_crafting(self, world):
         # Fails if an input was eaten or drunk while working.

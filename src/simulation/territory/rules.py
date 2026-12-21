@@ -9,14 +9,18 @@ from simulation.economy.items import Item
 from simulation.world.gathering import SOURCES
 
 
-def may_gather(world, human, x, y):
+def may_gather(world, human, x, y, for_ruler=False):
     '''
     Nobody gathers in someone else's territory. Walking through it is
-    allowed.
+    allowed. A worker gathers in their ruler's territory, but only for
+    the ruler's store (for_ruler), never for themselves.
     '''
     territory = world.territories.at(x, y)
 
-    return territory is None or territory.owner == human.id
+    if territory is None or territory.owner == human.id:
+        return True
+
+    return for_ruler and human.employer == territory.owner
 
 
 def may_claim(world, human):

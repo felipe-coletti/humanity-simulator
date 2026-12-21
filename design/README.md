@@ -258,6 +258,19 @@ A resource with a ruler is worth 5; one without is worth 1. Prices are the same 
 - **Paying without money:** a human with nothing to offer gathers free resources (water, wood, stone, wheat, in that order) to pay with. Once all four resources have rulers, the unarmed have nothing left to offer: that is where labor for protection comes in (section 4).
 
 The worlds that collapsed without barter now survive. Trades stay rare while free resources remain: only those who cannot gather buy.
+
+### Labor and protection
+
+Nobody chooses to work for someone else out of preference. An unarmed human offers to work only when a need is urgent and nothing else works: it cannot gather, cannot buy and has nothing free to gather to pay with. It goes to the nearest store that has what it needs, and the ruler accepts it there. Keeping a reserve is never reason enough.
+
+- **Protection:** there is no violence yet, so for now protection means being allowed to work inside the territory and having access to the store to survive.
+- **Work:** when calm, the worker gathers the ruler's resource inside the territory, and all of it goes to the ruler's store. A ruler with workers stops working.
+- **Keep:** inside the territory, the worker takes from the store food and water up to its reserve, nothing more.
+- **Law of society:** in the ruler's territory, the worker gathers only for the store, never for itself.
+- **End:** if the ruler's store cannot feed the worker and nothing else works, the worker leaves and looks for another ruler. When the ruler dies, the workers are free.
+- Workers do not seek power while employed; breaking away is disobedience (section 7).
+
+Workers are drawn with the color of their ruler's territory. The mechanism is covered by tests, but in generated worlds it does not trigger yet, even after 60 minutes: a claim takes only a 10 × 10 square, free sources remain elsewhere on the map, and the unarmed get by gathering and buying.
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
 | Control | Action |
@@ -279,7 +292,7 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 - [x] Implement spear making and bread production.
 - [x] Implement territory claims and transfers.
 - [x] Implement barter and prices initially set by force.
-- [ ] Implement labor in exchange for protection.
+- [x] Implement labor in exchange for protection (does not trigger yet in generated worlds).
 - [ ] Implement the economic institution once there are four rulers.
 - [ ] Allow actions that break social rules, and changes of ownership.
 
@@ -316,6 +329,8 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Ruled resources are worth 5 and free ones 1, for everyone; products are worth their inputs. |
 | 2026-12-21 | Each territory has an unlimited store at its center: the ruler stocks it and buyers pay into it. |
 | 2026-12-21 | Buyers pay with the least overpayment and get no change; food is never paid with food, nor water with water. |
+| 2026-12-21 | Only an urgent need with no other way out leads the unarmed to work for a ruler. Protection, for now, is access to the territory and the store. |
+| 2026-12-21 | Workers gather for the ruler's store and take from it only their reserve. They do not seek power while employed. |
 | 2026-12-21 | The bread monopoly begins only after a human from another territory uses wheat to plant; from then on, everyone trades bread in place of their own wheat. |
 | 2026-12-21 | Stone is finite (8 units per stone); water never runs out; trees and wheat regrow after harvest. |
 | 2026-12-21 | A human carries up to 10 units and keeps a reserve of 2 water and 2 wheat. |

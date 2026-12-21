@@ -21,7 +21,9 @@ class HUD:
             f'seed {world.seed}   time {world.time:.0f}s{"   PAUSED" if paused else ""}'
             f'{"   rain" if rain else ""}   zoom {camera.zoom}x'
             f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}'
-            f'   territories {len(world.territories)}   trades {world.trades}',
+            f'   territories {len(world.territories)}'
+            f'   workers {sum(h.alive and h.employer is not None for h in world.humans)}'
+            f'   trades {world.trades}',
             'prices ' + ' · '.join(f'{item.value} {price}' for item, price in price_list(world).items()),
             *self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
         ]
@@ -79,6 +81,9 @@ class HUD:
 
         if territory is not None:
             return f' · rules {territory.item.value}'
+
+        if human.employer is not None:
+            return f' · works for human {human.employer}'
 
         if human.aspiring:
             return ' · aspiring'

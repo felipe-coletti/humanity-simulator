@@ -85,10 +85,15 @@ class World:
         for human in self.humans:
             human.update(dt, self)
 
-        # A territory exists only while its ruler lives.
+        # A territory exists only while its ruler lives, and so does
+        # the bond with their workers.
         for territory in list(self.territories):
             if not self.human(territory.owner).alive:
                 self.territories.release(territory)
+
+                for human in self.humans:
+                    if human.employer == territory.owner:
+                        human.employer = None
 
     def human(self, id):
         return next(human for human in self.humans if human.id == id)

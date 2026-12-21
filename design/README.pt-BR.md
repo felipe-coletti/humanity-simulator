@@ -258,6 +258,19 @@ Um recurso com governante vale 5; um sem governante vale 1. Os preços são os m
 - **Pagar sem moeda:** um humano sem nada para oferecer coleta recursos livres (água, madeira, pedra, trigo, nessa ordem) para pagar. Quando os quatro recursos têm governante, os desarmados não têm mais o que oferecer: é aí que entra o trabalho em troca de proteção (seção 4).
 
 Os mundos que entravam em colapso sem escambo agora sobrevivem. As trocas são raras enquanto restam recursos livres: só compra quem não consegue coletar.
+
+### Trabalho e proteção
+
+Ninguém escolhe trabalhar para outro por preferência. Um humano desarmado só se oferece para trabalhar quando uma necessidade é urgente e nada mais funciona: não consegue coletar, não consegue comprar e não tem nada livre para coletar e pagar. Ele vai ao estoque mais próximo que tenha o que precisa, e o governante o aceita ali. Manter uma reserva nunca é motivo suficiente.
+
+- **Proteção:** ainda não há violência, então por enquanto proteção significa poder trabalhar dentro do território e ter acesso ao estoque para sobreviver.
+- **Trabalho:** quando está tranquilo, o trabalhador coleta o recurso do governante dentro do território, e tudo vai para o estoque do governante. Um governante com trabalhadores para de trabalhar.
+- **Sustento:** dentro do território, o trabalhador retira do estoque comida e água até a sua reserva, nada mais.
+- **Lei da sociedade:** no território do governante, o trabalhador coleta apenas para o estoque, nunca para si.
+- **Fim:** se o estoque do governante não consegue alimentar o trabalhador e nada mais funciona, o trabalhador vai embora e procura outro governante. Quando o governante morre, os trabalhadores ficam livres.
+- Trabalhadores não buscam poder enquanto estão empregados; romper é desobediência (seção 7).
+
+Os trabalhadores são desenhados com a cor do território do governante. O mecanismo é coberto por testes, mas nos mundos gerados ele ainda não é acionado, nem depois de 60 minutos: uma reivindicação toma só um quadrado de 10 × 10, restam fontes livres no resto do mapa, e os desarmados se viram coletando e comprando.
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 | Controle | Ação |
@@ -279,7 +292,7 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 - [x] Implementar fabricação de lanças e produção de pão.
 - [x] Implementar reivindicação e transferência de territórios.
 - [x] Implementar escambo e preços inicialmente determinados pela força.
-- [ ] Implementar trabalho em troca de proteção.
+- [x] Implementar trabalho em troca de proteção (ainda não é acionado nos mundos gerados).
 - [ ] Implementar a instituição econômica quando houver quatro governantes.
 - [ ] Permitir ações que contrariem as regras sociais e mudanças de propriedade.
 
@@ -316,6 +329,8 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Recursos com governante valem 5 e os livres valem 1, para todos; produtos valem seus insumos. |
 | 2026-12-21 | Cada território tem um estoque ilimitado no centro: o governante o abastece e os compradores pagam nele. |
 | 2026-12-21 | Compradores pagam com o menor excedente e não recebem troco; comida nunca é paga com comida, nem água com água. |
+| 2026-12-21 | Só uma necessidade urgente sem outra saída leva os desarmados a trabalhar para um governante. Proteção, por enquanto, é acesso ao território e ao estoque. |
+| 2026-12-21 | Trabalhadores coletam para o estoque do governante e retiram dele só a sua reserva. Não buscam poder enquanto empregados. |
 | 2026-12-21 | O monopólio do pão só começa depois que um humano de outro território usa trigo para plantar; a partir daí, todos passam a negociar pão no lugar do próprio trigo. |
 | 2026-12-21 | A pedra é finita (8 unidades por pedra); a água nunca acaba; árvores e trigo voltam a crescer depois da colheita. |
 | 2026-12-21 | Um humano carrega até 10 unidades e mantém uma reserva de 2 águas e 2 trigos. |

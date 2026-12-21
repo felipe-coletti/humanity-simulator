@@ -17,7 +17,7 @@ HEIGHT = 10
 
 def draw_human(canvas, human, camera, spear, outline=None):
     '''
-    outline: color for a ruler, that of their territory.
+    outline: color for a ruler or a worker, that of the territory.
     '''
     outline = outline or OUTLINE_COLOR
 

@@ -65,7 +65,12 @@ class WorldRenderer:
                 px, py = tile_anchor(sprite, thing.x, thing.y)
                 canvas.blit(sprite, (px - camera.x, py - camera.y))
             else:
+                # Rulers and their workers share the territory's color.
                 territory = world.territories.of(thing.id)
+
+                if territory is None and thing.employer is not None:
+                    territory = world.territories.of(thing.employer)
+
                 outline = territory_color(territory) if territory else None
                 draw_human(canvas, thing, camera, self.sprites.spear, outline)
 

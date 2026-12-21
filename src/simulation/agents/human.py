@@ -3,13 +3,14 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from simulation.economy import Inventory, Item
-from simulation.economy.barter import choose_payment, trade
+from simulation.economy.barter import choose_payment, tradable, trade
 from simulation.economy.prices import value
 from simulation.territory.rules import attached_source, claimable_source, is_source, may_buy, may_claim, may_extend, may_gather
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.farming import can_plant, plant
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
 from simulation.world.pathfinding import NEIGHBORS, find_path
+from simulation.world.resources import ResourceKind
 from simulation.world.terrain import Terrain
 
 
@@ -55,6 +56,10 @@ RESERVE = {
 STOCK_TARGET = 20
 # Under the institution the target grows with the price, up to this.
 STOCK_CAP = 200
+
+# Wheat plants a ruler of something else keeps in their territory, so as
+# not to depend on whoever rules wheat.
+FIELD_SIZE = 4
 RULER_CARRY = 2
 
 # Resources gathered from free sources to pay with, when a human has
@@ -100,6 +105,7 @@ class Goal(Enum):
     TRADE = 'trade'
     HOME = 'home'
     JOIN = 'join'
+    PLANT = 'plant'
 
 
 class Facing(Enum):
@@ -181,6 +187,10 @@ class Human:
     # they want to buy: (price, goods not to pay with).
     fetch_payment: tuple | None = None
 
+    # Territory whose store the human is baking bread for, from the
+    # store's wheat and water.
+    bake_for: int | None = None
+
     @property
     def tile(self):
         return round(self.x), round(self.y)
@@ -208,8 +218,14 @@ class Human:
 
             return f'{verb} {self.target_item.value}'
 
+        if self.goal is Goal.CRAFT and self.bake_for is not None:
+            return 'baking bread for the store'
+
         if self.goal is Goal.CRAFT:
             return f'making {self.target_item.value}'
+
+        if self.goal is Goal.PLANT:
+            return 'going to plant wheat'
 
         if self.goal is Goal.CLAIM:
             verb = 'going to extend over' if self.expanding else 'going to claim'
@@ -405,10 +421,16 @@ class Human:
                 if self._supply(attribute) < amount and self._provide(attribute, world):
                     return
 
+        if self._bake_for_store(world):
+            return
+
         if self._work(world):
             return
 
         if self._restock(world):
+            return
+
+        if self._plant(world):
             return
 
         # Bread feeds more than raw wheat, so wheat becomes bread as long
@@ -527,6 +549,123 @@ class Human:
 
         return True
 
+    def _bake_for_store(self, world):
+        '''
+        Under the bread monopoly, a ruler and their workers turn the
+        store's wheat into bread, the only food it sells, fetching water
+        for it when the store has none.
+        '''
+        if world.bread_monopoly is None:
+            return False
+
+        territory = self._own_territory(world) or self._employer_territory(world)
+
+        if territory is None:
+            return False
+
+        store = territory.store
+
+        if not store.has(Item.WHEAT) or store.count(Item.BREAD) >= stock_target(world, Item.BREAD):
+            return False
+
+        if not store.has(Item.WATER):
+            return self._go_gather_for(territory, Item.WATER, world)
+
+        if self.tile not in territory.tiles:
+            return self._go_into(territory, world)
+
+        self.path.clear()
+        self.goal = Goal.CRAFT
+        self.target_item = Item.BREAD
+        self.bake_for = territory.id
+        self.work_time = RECIPES[Item.BREAD].seconds
+
+        return True
+
+    def _plant(self, world):
+        '''
+        A ruler of something other than wheat, while someone rules
+        wheat, plants wheat in their own territory, on graves first
+        (wheat grows faster there), with wheat from the store.
+        '''
+        territory = self._own_territory(world)
+
+        if territory is None or territory.item is Item.WHEAT or not world.territories.ruled(Item.WHEAT):
+            return False
+
+        field = sum(
+            1 for (x, y), node in world.resources.items()
+            if node.kind is ResourceKind.WHEAT and (x, y) in territory.tiles
+        )
+
+        if field >= FIELD_SIZE:
+            return False
+
+        if not self.inventory.has(Item.WHEAT) or self._supply('satiety') <= RESERVE['satiety']:
+            if not territory.store.has(Item.WHEAT) or self.inventory.space <= 0:
+                return False
+
+            if not self._at_home(world):
+                return self._go_into(territory, world)
+
+            territory.store.remove(Item.WHEAT)
+            self.inventory.add(Item.WHEAT, 1)
+
+        def plantable(x, y):
+            return (x, y) in territory.tiles and can_plant(world, x, y)
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in world.graves and plantable(x, y))
+
+        if path is None:
+            path = find_path(world, self.tile, plantable)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.PLANT
+        self.target_item = Item.WHEAT
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _go_into(self, territory, world):
+        path = find_path(world, self.tile, lambda x, y: (x, y) in territory.tiles)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.HOME
+        self.target_item = None
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _go_gather_for(self, territory, item, world):
+        '''
+        Gathers the item for the territory's store, wherever the human
+        may gather it for their ruler.
+        '''
+        path = find_path(world, self.tile, lambda x, y: self._may_gather_at(world, x, y, item, for_ruler=True))
+
+        if path is None:
+            return False
+
+        self.goal = Goal.GATHER
+        self.target_item = item
+        self.deposit_to = territory.id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
     def _restock(self, world):
         '''
         A ruler without workers keeps their store stocked with their own
@@ -572,7 +711,7 @@ class Human:
         sellers = {
             territory.center: territory
             for territory in world.territories
-            if territory.owner != self.id and any(territory.store.has(good) for good in goods)
+            if territory.owner != self.id and any(territory.store.has(good) and tradable(world, good) for good in goods)
         }
 
         if not sellers:
@@ -584,7 +723,7 @@ class Human:
             return None
 
         territory = sellers[path[-1] if path else self.tile]
-        good = next(good for good in goods if territory.store.has(good))
+        good = next(good for good in goods if territory.store.has(good) and tradable(world, good))
 
         return path, territory, good, value(world, good)
 
@@ -673,7 +812,7 @@ class Human:
 
         # Buys up to the reserve, while it can pay and the store has some.
         while self._supply(attribute) < RESERVE[attribute]:
-            good = next((g for g in FOODS[attribute] if territory.store.has(g)), None)
+            good = next((g for g in FOODS[attribute] if territory.store.has(g) and tradable(world, g)), None)
 
             # Paying for food with food, or water with water, gains nothing.
             if good is None or not may_buy(world, self, good):
@@ -793,8 +932,17 @@ class Human:
             return None
 
         self.inventory.remove(Item.WHEAT)
+        node = plant(world, x, y)
 
-        return plant(world, x, y)
+        # A ruler of something else grows their own wheat: the wheat
+        # rulers react by trading only bread.
+        territory = self._own_territory(world)
+        rival = territory is not None and territory.item is not Item.WHEAT
+
+        if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None:
+            world.bread_monopoly = world.time
+
+        return node
 
     def _may_gather_at(self, world, x, y, item, for_ruler=None):
         if for_ruler is None:
@@ -880,6 +1028,9 @@ class Human:
 
         if self.goal is Goal.JOIN:
             self._join(world)
+
+        if self.goal is Goal.PLANT:
+            self.plant_wheat(world)
 
         if self.goal is Goal.HOME and self.fetch_payment is not None:
             self._fetch_payment(world)
@@ -979,8 +1130,18 @@ class Human:
         self._consume()
 
     def _finish_crafting(self, world):
-        # Fails if an input was eaten or drunk while working.
-        craft(self.inventory, self.target_item)
+        if self.bake_for is not None:
+            territory = world.territories.get(self.bake_for)
+            self.bake_for = None
+
+            # From the store's goods, into the store; lost if the
+            # territory ended meanwhile or the inputs were sold.
+            if territory is not None:
+                craft(territory.store, self.target_item)
+        else:
+            # Fails if an input was eaten or drunk while working.
+            craft(self.inventory, self.target_item)
+
         self._rest(world)
 
     def _face_water(self, world, x, y):

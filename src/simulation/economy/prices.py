@@ -37,7 +37,7 @@ def value(world, item):
 def existing_units(world):
     '''
     Units of each resource in society: every store and every living
-    human's inventory.
+    human's inventory, bread counted as the wheat and water in it.
     '''
     units = dict.fromkeys(RAW, 0)
     inventories = [t.store for t in world.territories]
@@ -46,6 +46,11 @@ def existing_units(world):
     for inventory in inventories:
         for item in RAW:
             units[item] += inventory.count(item)
+
+        # Baked wheat still exists: each bread counts as its wheat and
+        # water, so the monopoly does not make wheat look rare.
+        for item in PRODUCTS[Item.BREAD]:
+            units[item] += inventory.count(Item.BREAD)
 
     return units
 

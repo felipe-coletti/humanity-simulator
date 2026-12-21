@@ -6,16 +6,28 @@ from simulation.economy.items import Item
 from simulation.economy.prices import value
 
 
+def tradable(world, item):
+    '''
+    Spears are never traded. Once the bread monopoly begins, neither is
+    wheat: only bread, so nobody else can plant.
+    '''
+    if item is Item.SPEAR:
+        return False
+
+    return not (item is Item.WHEAT and world.bread_monopoly is not None)
+
+
 def choose_payment(world, inventory, price, exclude=()):
     '''
     The goods from the inventory that pay at least the price with the
-    least overpayment, then with the fewest units. Spears are never
-    offered. Returns {item: units}, or None if the inventory cannot pay.
+    least overpayment, then with the fewest units. Only tradable goods
+    are offered. Returns {item: units}, or None if the inventory cannot
+    pay.
     '''
     offer = [
         (item, count, value(world, item))
         for item, count in inventory.items()
-        if item is not Item.SPEAR and item not in exclude
+        if tradable(world, item) and item not in exclude
     ]
     best = None
 
@@ -57,7 +69,7 @@ def trade(world, buyer, store, item, exclude=()):
     anything in exclude. Returns False, and changes nothing, if the
     store has none or the buyer cannot pay.
     '''
-    if not store.has(item):
+    if not store.has(item) or not tradable(world, item):
         return False
 
     payment = choose_payment(world, buyer, value(world, item), exclude=(item, *exclude))

@@ -23,7 +23,8 @@ class HUD:
             f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}'
             f'   territories {len(world.territories)}'
             f'   workers {sum(h.alive and h.employer is not None for h in world.humans)}'
-            f'   trades {world.trades}',
+            f'   trades {world.trades}'
+            f'{f"   bread monopoly since {world.bread_monopoly:.0f}s" if world.bread_monopoly is not None else ""}',
             self._prices(world),
             *self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
         ]

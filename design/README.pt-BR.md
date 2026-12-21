@@ -236,7 +236,7 @@ Plantar consome um trigo e cria um pé de trigo no primeiro estágio, em grama o
 | Trigo cru | 30 de saciedade |
 | Água | 40 de hidratação |
 
-Os humanos comem pão antes do trigo cru e transformam trigo em pão sempre que sobra pelo menos uma água depois, então a maior parte do trigo vira pão. Ninguém fabrica lanças nem planta ainda: esses são os movimentos de quem quer reivindicar território. Um humano com uma lança é desenhado com ela ao lado.
+Os humanos comem pão antes do trigo cru e transformam trigo em pão sempre que sobra pelo menos uma água depois, então a maior parte do trigo vira pão. Lanças são feitas por quem quer reivindicar território, e o trigo é plantado por governantes (veja Monopólio do pão). Um humano com uma lança é desenhado com ela ao lado.
 
 ### Territórios
 
@@ -301,6 +301,18 @@ Por isso, o governante estoca conforme o preço: sob a instituição, a meta é 
 Um humano paga tudo de uma vez, com o que carrega, e não há troco. Quando um bem custa mais do que alguém consegue carregar do mais barato, ele não pode ser comprado: em uma semente, três governantes da pedra morreram de fome com 9 águas enquanto o trigo custava 9,77. A ideia para isso é o crédito no estoque, até que uma instituição financeira passe a controlar os preços e o crédito.
 
 Em 30 sementes ao longo de 60 minutos, com o estoque seguindo o preço e sem reivindicações sobre a terra de outros: sobreviveram 305 dos 360 humanos (287 antes das duas mudanças), nenhum mundo caiu para 6 sobreviventes ou menos (4 antes), e o maior preço de um recurso bruto foi 16,7 (82 antes). O trabalho ficou raro: trabalhadores aos 60 minutos em 3 mundos (22 antes). Cada mudança o reduz: com estoques mais cheios, comprar fica mais fácil, e sem reivindicações sobrepostas parte da margem fica livre para sempre, então os desarmados sempre podem beber e comprar comida com água.
+
+### Monopólio do pão
+
+- **Plantio:** enquanto alguém governa o trigo, um governante de outro recurso planta trigo dentro do próprio território, para deixar de depender do governante do trigo. Ele tira o trigo do estoque (pagamentos) ou usa o que carrega além da reserva, e mantém até 4 plantas no território. Planta primeiro sobre um túmulo, onde o trigo cresce duas vezes mais rápido, e senão no tile livre mais próximo do seu território.
+- **Gatilho:** na primeira vez que um governante de outro recurso planta, o monopólio começa, para sempre.
+- **Trocas:** o trigo sai das trocas. Nenhum estoque o vende e ninguém paga com ele; quem tem trigo ainda pode comê-lo ou plantá-lo. Só o pão é vendido.
+- **Padeiros:** cada governante e seus trabalhadores transformam o trigo do estoque em pão com a água do estoque (3 s por pão), até a meta de estoque do pão. Sem água no estoque, coletam água para ele.
+- **Escassez:** cada pão conta como o trigo e a água que tem. Sem isso, assar fazia o trigo parecer raro: em uma semente o pão chegou a 20,7, mais do que alguém conseguia carregar para pagar, e quatro governantes morreram de fome enquanto o estoque do trigo tinha 36 pães.
+
+O HUD mostra quando o monopólio começou, na linha de status.
+
+Em 30 sementes ao longo de 60 minutos, o monopólio começou em 29, entre 187 e 760 segundos, em geral perto da fundação da instituição. Quase nunca se plantou sobre túmulos: a maioria fica fora dos territórios. Sobreviveram 341 dos 360 humanos (336 antes do monopólio), surgiram trabalhadores em 25 mundos (28 antes), e aos 60 minutos o pão custava 3,6 na mediana, no máximo 6,8.
 
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
@@ -374,3 +386,6 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Uma reivindicação ou crescimento só acontece se o quadrado de 10 × 10 inteiro não tiver terra de ninguém, porque isso significaria conflito armado. |
 | 2026-12-21 | Um governante cresce primeiro colado à própria terra, pelo maior retângulo que couber; uma parte separada exige um quadrado inteiro livre. |
 | 2026-12-21 | Governantes oferecem o sustento (comida e água do estoque) em troca de trabalho; um humano desarmado aceita quando metade do seu tempo recente vai para pagar para sobreviver. |
+| 2026-12-21 | Governantes de outros recursos plantam trigo no próprio território (até 4 plantas, túmulos primeiro); o primeiro plantio assim começa o monopólio do pão. |
+| 2026-12-21 | Sob o monopólio, o trigo sai das trocas, e cada governante e seus trabalhadores assam o trigo do estoque em pão. |
+| 2026-12-21 | A escassez conta cada pão como o seu trigo e a sua água. |

@@ -236,7 +236,7 @@ Planting takes one wheat and places a wheat plant at its first stage on free gra
 | Raw wheat | 30 satiety |
 | Water | 40 hydration |
 
-Humans eat bread before raw wheat, and turn wheat into bread whenever at least one water is left afterwards, so most wheat ends up as bread. Nobody makes spears or plants yet: those are the moves of whoever wants to claim territory. A human holding a spear is drawn with it at their side.
+Humans eat bread before raw wheat, and turn wheat into bread whenever at least one water is left afterwards, so most wheat ends up as bread. Spears are made by whoever wants to claim territory, and wheat is planted by rulers (see Bread monopoly). A human holding a spear is drawn with it at their side.
 
 ### Territories
 
@@ -301,6 +301,18 @@ So a ruler stocks according to the price: under the institution, the target is 2
 A human pays all at once, with what it carries, and there is no change. When a good costs more than someone can carry of the cheapest one, it cannot be bought at all: in one seed three stone rulers starved holding 9 water while wheat cost 9.77. Credit at the store is the idea for this, until a financial institution takes over prices and credit.
 
 Over 30 seeds and 60 minutes, with the stock following the price and no claims over others' land: 305 of 360 humans survived (287 before both changes), no world fell to 6 survivors or fewer (4 before), and the highest raw price was 16.7 (82 before). Labor became rare: workers at 60 minutes in 3 worlds (22 before). Each change reduces it: with fuller stores buying is easier, and without overlapping claims some shore stays free for good, so the unarmed can always drink and buy food with water.
+
+### Bread monopoly
+
+- **Planting:** while someone rules wheat, a ruler of another resource plants wheat inside their own territory, to stop depending on the wheat ruler. It takes the wheat from its store (payments) or uses what it carries beyond its reserve, and keeps up to 4 plants in its territory. It plants on a grave first, where wheat grows twice as fast, and otherwise on the nearest free tile of its territory.
+- **Trigger:** the first time a ruler of another resource plants, the monopoly begins, for good.
+- **Trade:** wheat leaves trade. No store sells it and nobody pays with it; whoever has wheat can still eat or plant it. Only bread is sold.
+- **Bakers:** each ruler and their workers turn the store's wheat into bread with the store's water (3 s per bread), up to the stock target for bread. With no water in the store, they gather water for it.
+- **Scarcity:** each bread counts as the wheat and water in it. Without this, baking made wheat look rare: in one seed bread reached 20.7, more than anyone could carry to pay, and four rulers starved while the wheat store held 36 loaves.
+
+The HUD shows when the monopoly began, on the status line.
+
+Over 30 seeds and 60 minutes, the monopoly began in 29, between 187 and 760 seconds, usually around the time of the institution. Graves were almost never planted on: most lie outside territories. 341 of 360 humans survived (336 before the monopoly), workers appeared in 25 worlds (28 before), and at 60 minutes bread cost 3.6 at the median, at most 6.8.
 
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
@@ -374,3 +386,6 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | A claim or growth takes place only if its whole 10 × 10 square holds no one else's land, since that would mean armed conflict. |
 | 2026-12-21 | A ruler grows next to their own land first, by the largest rectangle that fits; a separate piece takes a whole free square. |
 | 2026-12-21 | Rulers offer keep (food and water from their store) for work; an unarmed human accepts once half of their recent time goes to paying to survive. |
+| 2026-12-21 | Rulers of other resources plant wheat in their own territory (up to 4 plants, graves first); the first such planting starts the bread monopoly. |
+| 2026-12-21 | Under the monopoly wheat leaves trade, and each ruler and their workers bake the store's wheat into bread. |
+| 2026-12-21 | Scarcity counts each bread as its wheat and water. |

@@ -1,0 +1,110 @@
+import unittest
+
+from simulation.agents import Human
+from simulation.economy import Inventory, Item
+from simulation.economy.barter import choose_payment, tradable, trade
+from simulation.economy.prices import existing_units
+from simulation.world import ResourceKind, Terrain, World
+
+
+def run(world, seconds, step=0.1):
+    for _ in range(round(seconds / step)):
+        world.update(step)
+
+
+def add_human(world, x, y, **attributes):
+    human = Human(len(world.humans), x, y, **attributes)
+    world.humans.append(human)
+
+    return human
+
+
+class TradeTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(10, 10)
+
+    def test_wheat_leaves_trade_with_the_monopoly(self):
+        self.assertTrue(tradable(self.world, Item.WHEAT))
+        self.assertFalse(tradable(self.world, Item.SPEAR))
+
+        self.world.bread_monopoly = 0.0
+
+        self.assertFalse(tradable(self.world, Item.WHEAT))
+        self.assertTrue(tradable(self.world, Item.BREAD))
+
+    def test_no_buying_or_paying_with_wheat(self):
+        self.world.bread_monopoly = 0.0
+        buyer, store = Inventory(), Inventory()
+        buyer.add(Item.WHEAT, 5)
+        store.add(Item.WHEAT, 5)
+        store.add(Item.WOOD, 5)
+
+        self.assertIsNone(choose_payment(self.world, buyer, 1))
+        self.assertFalse(trade(self.world, buyer, store, Item.WOOD))
+
+        buyer.add(Item.WOOD, 5)
+        self.assertFalse(trade(self.world, buyer, store, Item.WHEAT))
+
+    def test_bread_counts_as_its_wheat_and_water(self):
+        human = add_human(self.world, 0, 0)
+        human.inventory.add(Item.BREAD, 3)
+        units = existing_units(self.world)
+
+        self.assertEqual(units[Item.WHEAT], 3)
+        self.assertEqual(units[Item.WATER], 3)
+
+
+class PlantingTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(40, 20)
+        self.ruler = add_human(self.world, 5, 5)
+        self.ruler.inventory.add(Item.SPEAR, 1)
+        self.territory = self.world.territories.claim(self.ruler.id, Item.STONE, (5, 5))
+        self.territory.store.add(Item.WHEAT, 3)
+
+        self.wheat_ruler = add_human(self.world, 30, 5)
+        self.wheat_ruler.inventory.add(Item.SPEAR, 1)
+        self.world.territories.claim(self.wheat_ruler.id, Item.WHEAT, (30, 5))
+
+    def test_a_rival_ruler_plants_on_a_grave_and_starts_the_monopoly(self):
+        self.world.graves[(3, 8)] = 99
+
+        run(self.world, 10)
+
+        node = self.world.resource_at(3, 8)
+        self.assertIsNotNone(node)
+        self.assertIs(node.kind, ResourceKind.WHEAT)
+        self.assertIsNotNone(self.world.bread_monopoly)
+
+    def test_the_wheat_ruler_planting_starts_nothing(self):
+        self.wheat_ruler.inventory.add(Item.WHEAT, 1)
+
+        self.assertIsNotNone(self.wheat_ruler.plant_wheat(self.world))
+        self.assertIsNone(self.world.bread_monopoly)
+
+    def test_without_a_wheat_ruler_nobody_plants(self):
+        self.world.territories.release(self.world.territories.of(self.wheat_ruler.id))
+
+        run(self.world, 10)
+
+        self.assertFalse(self.world.resources)
+        self.assertIsNone(self.world.bread_monopoly)
+
+
+class BakingTest(unittest.TestCase):
+    def test_the_store_wheat_becomes_bread(self):
+        world = World(20, 20)
+        ruler = add_human(world, 5, 5)
+        ruler.inventory.add(Item.SPEAR, 1)
+        territory = world.territories.claim(ruler.id, Item.WHEAT, (5, 5))
+        territory.store.add(Item.WHEAT, 4)
+        territory.store.add(Item.WATER, 4)
+        world.bread_monopoly = 0.0
+
+        run(world, 10)
+
+        self.assertGreater(territory.store.count(Item.BREAD), 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

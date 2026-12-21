@@ -37,6 +37,10 @@ class World:
         self.institution = None
         self.price_cache = {}
 
+        # Time the bread monopoly began: once a ruler of something else
+        # plants wheat, wheat leaves trade and only bread is sold.
+        self.bread_monopoly = None
+
         # Tile of each grave: the id of the human buried there. One
         # grave per tile.
         self.graves = {}

@@ -107,13 +107,6 @@ class FarmingTest(unittest.TestCase):
         self.assertFalse(can_plant(world, 1, 0))
         self.assertFalse(can_plant(world, 2, 0))
 
-    def test_no_planting_on_a_grave(self):
-        world = World(3, 1)
-        world.graves[(0, 0)] = 0
-
-        self.assertFalse(can_plant(world, 0, 0))
-        self.assertTrue(can_plant(world, 1, 0))
-
 
 if __name__ == '__main__':
     unittest.main()

@@ -15,8 +15,6 @@ def can_plant(world, x, y):
         world.in_bounds(x, y)
         and world.terrain_at(x, y) in PLANTABLE
         and world.resource_at(x, y) is None
-        # Nothing is planted over a grave, for now.
-        and (x, y) not in world.graves
     )
 
 

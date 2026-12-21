@@ -28,6 +28,9 @@ class Observer:
         self.y = y
         self.time = 0.0
 
+        # Index into the player's frames: down, left, right, up.
+        self.facing = 0
+
     def update(self, dt, keys, world):
         dx = any(keys[k] for k in RIGHT_KEYS) - any(keys[k] for k in LEFT_KEYS)
         dy = any(keys[k] for k in DOWN_KEYS) - any(keys[k] for k in UP_KEYS)
@@ -38,6 +41,8 @@ class Observer:
             if keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]:
                 speed *= OBSERVER_FAST_MULTIPLIER
 
+            self.facing = self._facing(dx, dy)
+
             length = math.hypot(dx, dy)
             self.x += dx / length * speed * dt
             self.y += dy / length * speed * dt
@@ -46,7 +51,16 @@ class Observer:
         self.y = max(0, min(world.height * TILE_SIZE, self.y))
         self.time += dt
 
-    def draw(self, surface, sprite, camera):
+    @staticmethod
+    def _facing(dx, dy):
+        # Diagonals face sideways.
+        if dx:
+            return 1 if dx < 0 else 2
+
+        return 0 if dy > 0 else 3
+
+    def draw(self, surface, frames, camera):
+        sprite = frames[self.facing]
         bob = math.sin(self.time * BOB_SPEED) * BOB_PIXELS
         surface.blit(sprite, (
             round(self.x - camera.x - sprite.get_width() / 2),

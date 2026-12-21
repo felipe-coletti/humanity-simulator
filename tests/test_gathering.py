@@ -2,6 +2,8 @@ import unittest
 
 from simulation.economy import Inventory, Item
 from simulation.world import GROWTH, ResourceKind, Terrain, World
+from simulation.world.crafting import craft
+from simulation.world.farming import can_plant
 from simulation.world.gathering import YIELD, can_gather, gather
 from simulation.world.resources import DEPOSITS
 
@@ -65,6 +67,45 @@ class GatheringTest(unittest.TestCase):
             total += gather(world, 0, 0, Item.STONE)
 
         self.assertEqual(total, DEPOSITS[ResourceKind.STONE] * YIELD[Item.STONE])
+
+
+class CraftingTest(unittest.TestCase):
+    def test_spear_takes_stone_and_wood(self):
+        inventory = Inventory()
+        inventory.add(Item.STONE, 1)
+
+        self.assertFalse(craft(inventory, Item.SPEAR))
+        self.assertTrue(inventory.has(Item.STONE))
+
+        inventory.add(Item.WOOD, 1)
+        self.assertTrue(craft(inventory, Item.SPEAR))
+        self.assertEqual(inventory.items(), [(Item.SPEAR, 1)])
+
+    def test_bread_takes_wheat_and_water(self):
+        inventory = Inventory()
+        inventory.add(Item.WHEAT, 1)
+        inventory.add(Item.WATER, 1)
+
+        self.assertTrue(craft(inventory, Item.BREAD))
+        self.assertEqual(inventory.items(), [(Item.BREAD, 1)])
+
+    def test_product_fits_a_full_inventory(self):
+        inventory = Inventory(capacity=2)
+        inventory.add(Item.WHEAT, 1)
+        inventory.add(Item.WATER, 1)
+
+        self.assertTrue(craft(inventory, Item.BREAD))
+
+
+class FarmingTest(unittest.TestCase):
+    def test_plantable_tiles(self):
+        world = World(3, 1)
+        world.set_terrain(1, 0, Terrain.WATER)
+        world.add_resource(ResourceKind.STONE, 2, 0)
+
+        self.assertTrue(can_plant(world, 0, 0))
+        self.assertFalse(can_plant(world, 1, 0))
+        self.assertFalse(can_plant(world, 2, 0))
 
 
 if __name__ == '__main__':

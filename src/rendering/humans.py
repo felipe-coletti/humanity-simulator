@@ -15,7 +15,7 @@ WIDTH = 6
 HEIGHT = 10
 
 
-def draw_human(canvas, human, camera):
+def draw_human(canvas, human, camera, spear):
     # Feet at the bottom of the tile, like the resource sprites.
     center_x = round(human.x * TILE_SIZE + TILE_SIZE / 2 - camera.x)
     base_y = round((human.y + 1) * TILE_SIZE - 2 - camera.y)
@@ -44,3 +44,9 @@ def draw_human(canvas, human, camera):
         pygame.draw.rect(canvas, FRONT_COLOR, front)
 
     pygame.draw.rect(canvas, OUTLINE_COLOR, rect, 1)
+
+    # Drawn apart from the body, held on the side away from the viewer
+    # when facing up.
+    if human.armed:
+        spear_x = rect.right - 4 if human.facing is not Facing.LEFT else rect.left - spear.get_width() + 4
+        canvas.blit(spear, (spear_x, base_y - spear.get_height()))

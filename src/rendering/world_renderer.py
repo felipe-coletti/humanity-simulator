@@ -61,7 +61,7 @@ class WorldRenderer:
                 px, py = tile_anchor(sprite, thing.x, thing.y)
                 canvas.blit(sprite, (px - camera.x, py - camera.y))
             else:
-                draw_human(canvas, thing, camera)
+                draw_human(canvas, thing, camera, self.sprites.spear)
 
         for overlay in overlays:
             overlay(canvas, camera)

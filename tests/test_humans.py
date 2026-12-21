@@ -92,7 +92,67 @@ class HumanTest(unittest.TestCase):
 
         run(world, 10)
 
-        self.assertGreaterEqual(human.inventory.count(Item.WATER), RESERVE[Item.WATER])
+        self.assertGreaterEqual(human.inventory.count(Item.WATER), RESERVE['hydration'])
+
+    def test_bakes_bread_with_spare_water(self):
+        world = World(3, 1, seed=1)
+        human = add_human(world, 0, 0)
+        human.inventory.add(Item.WHEAT, 2)
+        human.inventory.add(Item.WATER, 3)
+
+        run(world, 8)
+
+        self.assertGreaterEqual(human.inventory.count(Item.BREAD), 1)
+        self.assertGreaterEqual(human.inventory.count(Item.WATER), 1)
+
+    def test_eats_bread_before_wheat(self):
+        world = World(3, 1, seed=1)
+        human = add_human(world, 0, 0, satiety=10)
+        human.inventory.add(Item.WHEAT, 1)
+        human.inventory.add(Item.BREAD, 1)
+
+        world.update(0.1)
+
+        _, amount = NOURISHMENT[Item.BREAD]
+        self.assertFalse(human.inventory.has(Item.BREAD))
+        self.assertTrue(human.inventory.has(Item.WHEAT))
+        self.assertGreater(human.satiety, 10 + amount - 1)
+
+    def test_bread_feeds_more_than_wheat(self):
+        self.assertGreater(NOURISHMENT[Item.BREAD][1], NOURISHMENT[Item.WHEAT][1])
+
+    def test_makes_a_spear(self):
+        world = World(3, 1, seed=1)
+        human = add_human(world, 0, 0)
+        human.inventory.add(Item.STONE, 1)
+        human.inventory.add(Item.WOOD, 1)
+
+        self.assertTrue(human.start_crafting(Item.SPEAR))
+        run(world, 6)
+
+        self.assertTrue(human.armed)
+        self.assertFalse(human.inventory.has(Item.STONE))
+
+    def test_cannot_make_a_spear_without_wood(self):
+        human = Human(0, 0, 0)
+        human.inventory.add(Item.STONE, 1)
+
+        self.assertFalse(human.start_crafting(Item.SPEAR))
+
+    def test_plants_wheat_from_the_inventory(self):
+        world = World(3, 1, seed=1)
+        human = add_human(world, 1, 0)
+        human.inventory.add(Item.WHEAT, 1)
+
+        node = human.plant_wheat(world)
+
+        self.assertIs(world.resource_at(1, 0), node)
+        self.assertEqual(node.stage, 0)
+        self.assertFalse(human.inventory.has(Item.WHEAT))
+
+        # Bread cannot be planted, and the tile is now taken.
+        human.inventory.add(Item.BREAD, 1)
+        self.assertIsNone(human.plant_wheat(world))
 
     def test_satiety_never_passes_full(self):
         world = World(3, 1, seed=1)

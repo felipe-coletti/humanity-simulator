@@ -215,7 +215,26 @@ These are laws of the world: they say what a tile yields, not who is allowed to 
 | Stone | Stone | 3 s | 1 | Each stone holds 8 units, then disappears. |
 | Wood | Mature tree | 4 s | 3 | The tree goes back to its first stage. |
 
-A human carries up to 10 units, whatever the items, and stands still while gathering. One wheat restores 30 satiety and one water restores 40 hydration. With a full inventory, food and water are consumed on the spot. Nobody gathers stone or wood yet: they will matter once spears exist.
+A human carries up to 10 units, whatever the items, and stands still while gathering. With a full inventory, food and water are consumed on the spot. Nobody gathers stone or wood yet: they will matter once someone wants a spear.
+
+### Making and planting
+
+Also laws of the world (`src/simulation/world/crafting.py` and `src/simulation/world/farming.py`). Anyone holding the inputs can make the product, wherever they are, standing still while working.
+
+| Product | Inputs | Work |
+| --- | --- | ---: |
+| Spear | 1 stone + 1 wood | 5 s |
+| Bread | 1 wheat + 1 water | 3 s |
+
+Planting takes one wheat and places a wheat plant at its first stage on free grass or dirt. Bread cannot be planted.
+
+| Food | Restores |
+| --- | ---: |
+| Bread | 50 satiety |
+| Raw wheat | 30 satiety |
+| Water | 40 hydration |
+
+Humans eat bread before raw wheat, and turn wheat into bread whenever at least one water is left afterwards, so most wheat ends up as bread. Nobody makes spears or plants yet: those are the moves of whoever wants to claim territory. A human holding a spear is drawn with it at their side.
 
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
@@ -235,7 +254,7 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 - [x] Distribute resources on the map.
 - [x] Create autonomous humans with movement, hunger and thirst.
 - [x] Implement gathering, inventories and resource growth.
-- [ ] Implement spear making and bread production.
+- [x] Implement spear making and bread production.
 - [ ] Implement territory claims and transfers.
 - [ ] Implement barter and prices initially set by force.
 - [ ] Implement labor in exchange for protection.
@@ -267,6 +286,8 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Humans drawn as rectangles until `human.png` exists. |
 | 2026-12-21 | Satiety and hydration go from 100 (full) to 0 (death). |
 | 2026-12-21 | Raw wheat stays edible, as in real life. |
+| 2026-12-21 | Bread restores 50 satiety and raw wheat 30, since the raw grain is poorly digestible. Bread takes 1 wheat and 1 water. |
+| 2026-12-21 | A spear takes 1 stone and 1 wood. Nobody makes one until claiming territory exists. |
 | 2026-12-21 | The bread monopoly begins only after a human from another territory uses wheat to plant; from then on, everyone trades bread in place of their own wheat. |
 | 2026-12-21 | Stone is finite (8 units per stone); water never runs out; trees and wheat regrow after harvest. |
 | 2026-12-21 | A human carries up to 10 units and keeps a reserve of 2 water and 2 wheat. |

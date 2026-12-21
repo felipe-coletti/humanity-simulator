@@ -6,3 +6,5 @@ class Item(Enum):
     WOOD = 'wood'
     WHEAT = 'wheat'
     WATER = 'water'
+    BREAD = 'bread'
+    SPEAR = 'spear'

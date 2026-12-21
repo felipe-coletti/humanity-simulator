@@ -215,7 +215,26 @@ São leis do mundo: dizem o que um tile rende, não quem pode pegar. Os números
 | Pedra | Pedra | 3 s | 1 | Cada pedra tem 8 unidades e depois some. |
 | Madeira | Árvore madura | 4 s | 3 | A árvore volta ao primeiro estágio. |
 
-Um humano carrega até 10 unidades, quaisquer que sejam os itens, e fica parado enquanto coleta. Um trigo restaura 30 de saciedade e uma água, 40 de hidratação. Com o inventário cheio, comida e água são consumidas na hora. Ninguém coleta pedra ou madeira ainda: elas passam a importar quando a lança existir.
+Um humano carrega até 10 unidades, quaisquer que sejam os itens, e fica parado enquanto coleta. Com o inventário cheio, comida e água são consumidas na hora. Ninguém coleta pedra ou madeira ainda: elas passam a importar quando alguém quiser uma lança.
+
+### Fabricação e plantio
+
+Também são leis do mundo (`src/simulation/world/crafting.py` e `src/simulation/world/farming.py`). Quem tiver os insumos pode fabricar o produto, onde estiver, parado enquanto trabalha.
+
+| Produto | Insumos | Trabalho |
+| --- | --- | ---: |
+| Lança | 1 pedra + 1 madeira | 5 s |
+| Pão | 1 trigo + 1 água | 3 s |
+
+Plantar consome um trigo e cria um pé de trigo no primeiro estágio, em grama ou terra livre. O pão não pode ser plantado.
+
+| Alimento | Restaura |
+| --- | ---: |
+| Pão | 50 de saciedade |
+| Trigo cru | 30 de saciedade |
+| Água | 40 de hidratação |
+
+Os humanos comem pão antes do trigo cru e transformam trigo em pão sempre que sobra pelo menos uma água depois, então a maior parte do trigo vira pão. Ninguém fabrica lanças nem planta ainda: esses são os movimentos de quem quer reivindicar território. Um humano com uma lança é desenhado com ela ao lado.
 
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
@@ -235,7 +254,7 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 - [x] Distribuir os recursos no mapa.
 - [x] Criar humanos autônomos com movimentação, fome e sede.
 - [x] Implementar coleta, inventários e crescimento dos recursos.
-- [ ] Implementar fabricação de lanças e produção de pão.
+- [x] Implementar fabricação de lanças e produção de pão.
 - [ ] Implementar reivindicação e transferência de territórios.
 - [ ] Implementar escambo e preços inicialmente determinados pela força.
 - [ ] Implementar trabalho em troca de proteção.
@@ -267,6 +286,8 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Humanos desenhados como retângulos até que `human.png` exista. |
 | 2026-12-21 | Saciedade e hidratação vão de 100 (saciado) a 0 (morte). |
 | 2026-12-21 | O trigo cru continua comestível, como na vida real. |
+| 2026-12-21 | O pão restaura 50 de saciedade e o trigo cru, 30, porque o grão cru é pouco digerível. O pão consome 1 trigo e 1 água. |
+| 2026-12-21 | A lança consome 1 pedra e 1 madeira. Ninguém fabrica uma até que a reivindicação de território exista. |
 | 2026-12-21 | O monopólio do pão só começa depois que um humano de outro território usa trigo para plantar; a partir daí, todos passam a negociar pão no lugar do próprio trigo. |
 | 2026-12-21 | A pedra é finita (8 unidades por pedra); a água nunca acaba; árvores e trigo voltam a crescer depois da colheita. |
 | 2026-12-21 | Um humano carrega até 10 unidades e mantém uma reserva de 2 águas e 2 trigos. |

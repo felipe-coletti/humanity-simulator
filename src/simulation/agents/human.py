@@ -60,6 +60,9 @@ STOCK_CAP = 200
 # Wheat plants a ruler of something else keeps in their territory, so as
 # not to depend on whoever rules wheat.
 FIELD_SIZE = 4
+
+# Tiles from a seller within which a buyer of seeds can trade with them.
+SEED_REACH = 2
 RULER_CARRY = 2
 
 # Resources gathered from free sources to pay with, when a human has
@@ -106,6 +109,7 @@ class Goal(Enum):
     HOME = 'home'
     JOIN = 'join'
     PLANT = 'plant'
+    SEEDS = 'seeds'
 
 
 class Facing(Enum):
@@ -191,6 +195,9 @@ class Human:
     # store's wheat and water.
     bake_for: int | None = None
 
+    # Wheat bought to plant, not to eat.
+    seeds: int = 0
+
     @property
     def tile(self):
         return round(self.x), round(self.y)
@@ -226,6 +233,9 @@ class Human:
 
         if self.goal is Goal.PLANT:
             return 'going to plant wheat'
+
+        if self.goal is Goal.SEEDS:
+            return f'going to buy seeds from human {self.trade_with}'
 
         if self.goal is Goal.CLAIM:
             verb = 'going to extend over' if self.expanding else 'going to claim'
@@ -621,8 +631,19 @@ class Human:
         if field >= FIELD_SIZE:
             return False
 
-        if not self.inventory.has(Item.WHEAT) or self._supply('satiety') <= RESERVE['satiety']:
-            if not territory.store.has(Item.WHEAT) or self.inventory.space <= 0:
+        has_seed = self.seeds > 0 and self.inventory.has(Item.WHEAT)
+        has_spare = self.inventory.has(Item.WHEAT) and self._supply('satiety') > RESERVE['satiety']
+
+        if not has_seed and not has_spare:
+            if self.inventory.space <= 0:
+                return False
+
+            if not territory.store.has(Item.WHEAT):
+                # With no wheat of their own and none free to gather,
+                # they buy seeds from the free.
+                if field == 0 and self._gather_path(Item.WHEAT, world) is None:
+                    return self._go_buy_seeds(world)
+
                 return False
 
             if not self._at_home(world):
@@ -650,6 +671,79 @@ class Human:
             self._arrive(world)
 
         return True
+
+    def _go_buy_seeds(self, world):
+        '''
+        Walks to the nearest free human with wheat to spare, paying from
+        what it carries or, without enough, fetching the payment from
+        its store first.
+        '''
+        price = value(world, Item.WHEAT)
+
+        if choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None:
+            return self._go_fetch_payment(world, price, (Item.WHEAT,))
+
+        sellers = {}
+
+        for human in world.humans:
+            if human is not self and human.alive and human._free(world) and human.spare_wheat() > 0:
+                sellers.setdefault(human.tile, human)
+
+        if not sellers:
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in sellers)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.SEEDS
+        self.target_item = Item.WHEAT
+        self.trade_with = sellers[path[-1] if path else self.tile].id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _buy_seeds(self, world):
+        '''
+        Buys one wheat from the seller, if it is still near and still
+        has some to spare. Returns True if it bought, False if it could
+        not, and None if the seller walked away.
+        '''
+        seller = next((h for h in world.humans if h.id == self.trade_with), None)
+        self.trade_with = None
+
+        if seller is None or not seller.alive or not seller._free(world) or seller.spare_wheat() <= 0:
+            return False
+
+        if abs(seller.x - self.x) > SEED_REACH or abs(seller.y - self.y) > SEED_REACH:
+            return None
+
+        payment = choose_payment(world, self.inventory, value(world, Item.WHEAT), exclude=(Item.WHEAT,))
+
+        # The seller must be able to carry what it is paid.
+        if payment is None or sum(payment.values()) - 1 > seller.inventory.space:
+            return False
+
+        for good, units in payment.items():
+            self.inventory.remove(good, units)
+            seller.inventory.add(good, units)
+
+        seller.inventory.remove(Item.WHEAT)
+        self.inventory.add(Item.WHEAT, 1)
+        self.seeds += 1
+        world.trades += 1
+
+        return True
+
+    def spare_wheat(self):
+        '''
+        Wheat beyond the food reserve: what a free human sells as seed.
+        '''
+        return min(self.inventory.count(Item.WHEAT), self._supply('satiety') - RESERVE['satiety'])
 
     def _go_into(self, territory, world):
         path = find_path(world, self.tile, lambda x, y: (x, y) in territory.tiles)
@@ -954,6 +1048,7 @@ class Human:
             return None
 
         self.inventory.remove(Item.WHEAT)
+        self.seeds = max(0, self.seeds - 1)
         node = plant(world, x, y)
 
         # A ruler of something else grows their own wheat: the wheat
@@ -1053,6 +1148,11 @@ class Human:
 
         if self.goal is Goal.PLANT:
             self.plant_wheat(world)
+
+        if self.goal is Goal.SEEDS and self._buy_seeds(world) is None:
+            # The seller walked away: follow them.
+            if self._go_buy_seeds(world):
+                return
 
         if self.goal is Goal.HOME and self.fetch_payment is not None:
             self._fetch_payment(world)

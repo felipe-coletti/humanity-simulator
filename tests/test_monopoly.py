@@ -133,6 +133,46 @@ class PlantingTest(unittest.TestCase):
         self.assertIsNone(self.world.bread_monopoly)
 
 
+class SeedsTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(40, 20, seed=1)
+        self.ruler = add_human(self.world, 5, 5)
+        self.ruler.inventory.add(Item.SPEAR, 1)
+        self.ruler.inventory.add(Item.WOOD, 5)
+        self.territory = self.world.territories.claim(self.ruler.id, Item.STONE, (5, 5))
+
+        wheat_ruler = add_human(self.world, 30, 5)
+        wheat_ruler.inventory.add(Item.SPEAR, 1)
+        self.world.territories.claim(wheat_ruler.id, Item.WHEAT, (30, 5))
+
+        self.seller = add_human(self.world, 8, 5)
+        self.seller.inventory.add(Item.WHEAT, 5)
+
+    def test_spare_wheat_is_beyond_the_reserve(self):
+        self.assertEqual(self.seller.spare_wheat(), 3)
+        self.seller.inventory.add(Item.BREAD, 2)
+        self.assertEqual(self.seller.spare_wheat(), 5)
+
+    def test_a_seedless_rival_buys_seeds_from_the_free_and_plants_them(self):
+        run(self.world, 15)
+
+        field = [
+            node for (x, y), node in self.world.resources.items()
+            if node.kind is ResourceKind.WHEAT and (x, y) in self.territory.tiles
+        ]
+
+        self.assertTrue(field)
+        self.assertTrue(self.seller.inventory.has(Item.WOOD))
+        self.assertIsNotNone(self.world.bread_monopoly)
+
+    def test_with_free_wheat_around_they_do_not_buy(self):
+        self.world.add_resource(ResourceKind.WHEAT, 15, 15, 2)
+
+        run(self.world, 15)
+
+        self.assertFalse(self.seller.inventory.has(Item.WOOD))
+
+
 class BakingTest(unittest.TestCase):
     def test_the_store_wheat_becomes_bread(self):
         world = World(20, 20)

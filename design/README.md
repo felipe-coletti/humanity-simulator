@@ -305,6 +305,7 @@ Over 30 seeds and 60 minutes, with the stock following the price and no claims o
 ### Bread monopoly
 
 - **Planting:** while someone rules wheat, a ruler of another resource plants wheat inside their own territory, to stop depending on the wheat ruler. It takes the wheat from its store (payments) or uses what it carries beyond its reserve, and keeps up to 4 plants in its territory. It plants on a grave first, where wheat grows twice as fast, and otherwise on the nearest free tile of its territory.
+- **Seeds:** a rival ruler with no wheat in its territory, none in its store and no free wheat to gather buys seeds from the free: it walks to the nearest free human with wheat beyond their food reserve and buys one, paying from what it carries or fetching the payment from its store first. The trade happens within 2 tiles of the seller, who may be walking. It is rare: in 30 seeds over 60 minutes, 2 seeds were bought, in 2 worlds; rivals usually have wheat in their store from payments, and the free seldom carry wheat beyond their reserve.
 - **Trigger:** the first time a ruler of another resource plants, the monopoly begins, for good.
 - **Trade:** rulers and their workers stop trading wheat. No store sells it and they do not pay with it; whoever has wheat can still eat or plant it. Only bread is sold. The monopoly is the rulers' decision, not a law of the world: a free human, with no territory and no employer, still pays with wheat to survive, bread included: the seeds it trades end up in the stores, where rival rulers plant them. No store sells wheat back, so paying for food with food cannot go round in circles. It rarely happens: wheat counts toward a human's food reserve, so whoever carries it eats it before buying. In 6 seeds over 60 minutes, free humans paid with wheat twice in all.
 - **Bakers:** each ruler and their workers turn the store's wheat into bread with the store's water (3 s per bread), up to the stock target for bread. With no water in the store, they gather water for it.
@@ -391,3 +392,4 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Scarcity counts each bread as its wheat and water. |
 | 2026-12-21 | The monopoly binds rulers and their workers; free humans still pay with wheat. |
 | 2026-12-21 | Under the monopoly, free humans may pay for bread with wheat. |
+| 2026-12-21 | Rivals with no wheat of their own and none free buy seeds from free humans, from their wheat beyond the food reserve. |

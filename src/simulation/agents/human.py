@@ -332,6 +332,12 @@ class Human:
         attribute, amount = NOURISHMENT[item]
         setattr(self, attribute, min(FULL, getattr(self, attribute) + amount))
 
+    def _free(self, world):
+        '''
+        No territory and no employer: bound by no ruler's decisions.
+        '''
+        return self.employer is None and self._own_territory(world) is None
+
     def _own_territory(self, world):
         return world.territories.of(self.id)
 
@@ -728,7 +734,7 @@ class Human:
         return path, territory, good, value(world, good)
 
     def _can_pay(self, world, price, attribute):
-        return choose_payment(world, self.inventory, price, exclude=FOODS[attribute]) is not None
+        return choose_payment(world, self.inventory, price, exclude=FOODS[attribute], free=self._free(world)) is not None
 
     def _go_buy(self, attribute, world, route=None):
         '''
@@ -818,7 +824,7 @@ class Human:
             if good is None or not may_buy(world, self, good):
                 break
 
-            if not trade(world, self.inventory, territory.store, good, FOODS[attribute]):
+            if not trade(world, self.inventory, territory.store, good, FOODS[attribute], free=self._free(world)):
                 break
 
         if self._supply(attribute) == before:

@@ -306,7 +306,7 @@ Over 30 seeds and 60 minutes, with the stock following the price and no claims o
 
 - **Planting:** while someone rules wheat, a ruler of another resource plants wheat inside their own territory, to stop depending on the wheat ruler. It takes the wheat from its store (payments) or uses what it carries beyond its reserve, and keeps up to 4 plants in its territory. It plants on a grave first, where wheat grows twice as fast, and otherwise on the nearest free tile of its territory.
 - **Trigger:** the first time a ruler of another resource plants, the monopoly begins, for good.
-- **Trade:** wheat leaves trade. No store sells it and nobody pays with it; whoever has wheat can still eat or plant it. Only bread is sold.
+- **Trade:** rulers and their workers stop trading wheat. No store sells it and they do not pay with it; whoever has wheat can still eat or plant it. Only bread is sold. The monopoly is the rulers' decision, not a law of the world: a free human, with no territory and no employer, still pays with wheat to survive.
 - **Bakers:** each ruler and their workers turn the store's wheat into bread with the store's water (3 s per bread), up to the stock target for bread. With no water in the store, they gather water for it.
 - **Scarcity:** each bread counts as the wheat and water in it. Without this, baking made wheat look rare: in one seed bread reached 20.7, more than anyone could carry to pay, and four rulers starved while the wheat store held 36 loaves.
 
@@ -389,3 +389,4 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Rulers of other resources plant wheat in their own territory (up to 4 plants, graves first); the first such planting starts the bread monopoly. |
 | 2026-12-21 | Under the monopoly wheat leaves trade, and each ruler and their workers bake the store's wheat into bread. |
 | 2026-12-21 | Scarcity counts each bread as its wheat and water. |
+| 2026-12-21 | The monopoly binds rulers and their workers; free humans still pay with wheat. |

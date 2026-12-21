@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.economy import Inventory, Item
+from simulation.economy import UNLIMITED, Inventory, Item
 from simulation.economy.barter import choose_payment, tradable, trade
 from simulation.economy.prices import existing_units
 from simulation.world import ResourceKind, Terrain, World
@@ -44,6 +44,31 @@ class TradeTest(unittest.TestCase):
 
         buyer.add(Item.WOOD, 5)
         self.assertFalse(trade(self.world, buyer, store, Item.WHEAT))
+
+    def test_free_humans_still_pay_with_wheat(self):
+        self.world.bread_monopoly = 0.0
+        buyer, store = Inventory(), Inventory(UNLIMITED)
+        buyer.add(Item.WHEAT, 5)
+        store.add(Item.WATER, 5)
+        store.add(Item.WHEAT, 5)
+
+        self.assertTrue(trade(self.world, buyer, store, Item.WATER, free=True))
+        self.assertEqual(store.count(Item.WHEAT), 6)
+
+        # Stores still do not sell wheat, not even to them.
+        buyer.add(Item.WATER, 5)
+        self.assertFalse(trade(self.world, buyer, store, Item.WHEAT, free=True))
+
+    def test_who_is_free(self):
+        world = World(20, 20)
+        free = add_human(world, 0, 0)
+        ruler = add_human(world, 1, 0)
+        worker = add_human(world, 2, 0, employer=ruler.id)
+        world.territories.claim(ruler.id, Item.STONE, (10, 10))
+
+        self.assertTrue(free._free(world))
+        self.assertFalse(ruler._free(world))
+        self.assertFalse(worker._free(world))
 
     def test_bread_counts_as_its_wheat_and_water(self):
         human = add_human(self.world, 0, 0)

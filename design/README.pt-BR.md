@@ -306,7 +306,7 @@ Em 30 sementes ao longo de 60 minutos, com o estoque seguindo o preço e sem rei
 
 - **Plantio:** enquanto alguém governa o trigo, um governante de outro recurso planta trigo dentro do próprio território, para deixar de depender do governante do trigo. Ele tira o trigo do estoque (pagamentos) ou usa o que carrega além da reserva, e mantém até 4 plantas no território. Planta primeiro sobre um túmulo, onde o trigo cresce duas vezes mais rápido, e senão no tile livre mais próximo do seu território.
 - **Gatilho:** na primeira vez que um governante de outro recurso planta, o monopólio começa, para sempre.
-- **Trocas:** o trigo sai das trocas. Nenhum estoque o vende e ninguém paga com ele; quem tem trigo ainda pode comê-lo ou plantá-lo. Só o pão é vendido.
+- **Trocas:** governantes e seus trabalhadores deixam de trocar trigo. Nenhum estoque o vende e eles não pagam com ele; quem tem trigo ainda pode comê-lo ou plantá-lo. Só o pão é vendido. O monopólio é uma decisão dos governantes, não uma lei do mundo: um humano livre, sem território e sem empregador, ainda paga com trigo para sobreviver.
 - **Padeiros:** cada governante e seus trabalhadores transformam o trigo do estoque em pão com a água do estoque (3 s por pão), até a meta de estoque do pão. Sem água no estoque, coletam água para ele.
 - **Escassez:** cada pão conta como o trigo e a água que tem. Sem isso, assar fazia o trigo parecer raro: em uma semente o pão chegou a 20,7, mais do que alguém conseguia carregar para pagar, e quatro governantes morreram de fome enquanto o estoque do trigo tinha 36 pães.
 
@@ -389,3 +389,4 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Governantes de outros recursos plantam trigo no próprio território (até 4 plantas, túmulos primeiro); o primeiro plantio assim começa o monopólio do pão. |
 | 2026-12-21 | Sob o monopólio, o trigo sai das trocas, e cada governante e seus trabalhadores assam o trigo do estoque em pão. |
 | 2026-12-21 | A escassez conta cada pão como o seu trigo e a sua água. |
+| 2026-12-21 | O monopólio vale para governantes e seus trabalhadores; humanos livres ainda pagam com trigo. |

@@ -332,6 +332,20 @@ class Human:
         attribute, amount = NOURISHMENT[item]
         setattr(self, attribute, min(FULL, getattr(self, attribute) + amount))
 
+    def _not_to_pay_with(self, world, attribute):
+        '''
+        Paying for food with food, or water with water, gains nothing.
+        Under the bread monopoly, though, a free human pays for bread
+        with wheat: the seeds it trades to survive. No store sells
+        wheat back, so this cannot go round in circles.
+        '''
+        goods = FOODS[attribute]
+
+        if attribute == 'satiety' and world.bread_monopoly is not None and self._free(world):
+            return tuple(good for good in goods if good is not Item.WHEAT)
+
+        return goods
+
     def _free(self, world):
         '''
         No territory and no employer: bound by no ruler's decisions.
@@ -734,7 +748,7 @@ class Human:
         return path, territory, good, value(world, good)
 
     def _can_pay(self, world, price, attribute):
-        return choose_payment(world, self.inventory, price, exclude=FOODS[attribute], free=self._free(world)) is not None
+        return choose_payment(world, self.inventory, price, exclude=self._not_to_pay_with(world, attribute), free=self._free(world)) is not None
 
     def _go_buy(self, attribute, world, route=None):
         '''
@@ -750,7 +764,7 @@ class Human:
         path, territory, good, price = route
 
         if not self._can_pay(world, price, attribute):
-            goods = FOODS[attribute]
+            goods = self._not_to_pay_with(world, attribute)
             self.paying = self._go_fetch_payment(world, price, goods) or self._go_earn(world, exclude=goods)
 
             return self.paying
@@ -814,7 +828,7 @@ class Human:
             return
 
         attribute = next(a for a, goods in FOODS.items() if self.target_item in goods)
-        before = self._supply(attribute)
+        bought = 0
 
         # Buys up to the reserve, while it can pay and the store has some.
         while self._supply(attribute) < RESERVE[attribute]:
@@ -824,10 +838,12 @@ class Human:
             if good is None or not may_buy(world, self, good):
                 break
 
-            if not trade(world, self.inventory, territory.store, good, FOODS[attribute], free=self._free(world)):
+            if not trade(world, self.inventory, territory.store, good, self._not_to_pay_with(world, attribute), free=self._free(world)):
                 break
 
-        if self._supply(attribute) == before:
+            bought += 1
+
+        if not bought:
             self.hardship = min(1.0, self.hardship + FAILED_PAYMENT)
 
     def _pursue_ambition(self, world):

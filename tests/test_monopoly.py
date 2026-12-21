@@ -59,6 +59,23 @@ class TradeTest(unittest.TestCase):
         buyer.add(Item.WATER, 5)
         self.assertFalse(trade(self.world, buyer, store, Item.WHEAT, free=True))
 
+    def test_free_humans_pay_for_bread_with_wheat(self):
+        world = World(20, 20)
+        ruler = add_human(world, 19, 19)
+        territory = world.territories.claim(ruler.id, Item.WHEAT, (10, 10))
+        territory.store.add(Item.BREAD, 5)
+        world.bread_monopoly = 0.0
+        human = add_human(world, 10, 10)
+        human.inventory.add(Item.WHEAT, 4)
+
+        self.assertEqual(human._not_to_pay_with(world, 'satiety'), (Item.BREAD,))
+        self.assertTrue(trade(world, human.inventory, territory.store, Item.BREAD, human._not_to_pay_with(world, 'satiety'), free=True))
+        self.assertTrue(territory.store.has(Item.WHEAT))
+
+        # A worker does not.
+        worker = add_human(world, 10, 10, employer=ruler.id)
+        self.assertEqual(worker._not_to_pay_with(world, 'satiety'), (Item.BREAD, Item.WHEAT))
+
     def test_who_is_free(self):
         world = World(20, 20)
         free = add_human(world, 0, 0)

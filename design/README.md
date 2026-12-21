@@ -118,6 +118,10 @@ The wheat ruler can sell only bread instead of wheat, keeping control over farmi
 
 This introduces the distinction between raw material and processed product, as well as the first food production chain.
 
+The monopoly is not there from the start: it is a reaction. At first the wheat ruler trades wheat like any other resource. It starts trading only bread once a human from another territory uses wheat to plant. From then on, everyone trades bread in place of their own wheat.
+
+Raw wheat is still food, as in real life: the grain is edible, only hard and poorly digestible.
+
 ## 7. Disobedience and territorial change
 
 E, a worker of C, and F, a worker of D, can trade in secret, hide stone and wood, obtain weapons and try to take control of one of the resources.
@@ -262,6 +266,7 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-20 | Rain is visual only until its influence on the economy is decided. |
 | 2026-12-21 | Humans drawn as rectangles until `human.png` exists. |
 | 2026-12-21 | Satiety and hydration go from 100 (full) to 0 (death). |
-| 2026-12-21 | Raw wheat is edible until bread exists. |
+| 2026-12-21 | Raw wheat stays edible, as in real life. |
+| 2026-12-21 | The bread monopoly begins only after a human from another territory uses wheat to plant; from then on, everyone trades bread in place of their own wheat. |
 | 2026-12-21 | Stone is finite (8 units per stone); water never runs out; trees and wheat regrow after harvest. |
 | 2026-12-21 | A human carries up to 10 units and keeps a reserve of 2 water and 2 wheat. |

@@ -118,6 +118,10 @@ O governante do trigo pode vender apenas pão em vez de trigo, preservando o con
 
 Isso introduz a distinção entre matéria-prima e produto processado, bem como a primeira cadeia produtiva alimentar.
 
+O monopólio não existe desde o início: é uma reação. No começo, o governante do trigo negocia trigo como qualquer outro recurso. Ele só passa a negociar pão depois que um humano de outro território usa trigo para plantar. A partir desse ponto, todos passam a negociar pão no lugar do próprio trigo.
+
+O trigo cru continua sendo alimento, como na vida real: o grão é comestível, apenas duro e pouco digerível.
+
 ## 7. Desobediência e mudanças territoriais
 
 E, trabalhador de C, e F, trabalhador de D, podem negociar clandestinamente, ocultar pedra e madeira, obter armas e tentar assumir o controle de um dos recursos.
@@ -262,6 +266,7 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-20 | Chuva apenas visual até que sua influência sobre a economia seja decidida. |
 | 2026-12-21 | Humanos desenhados como retângulos até que `human.png` exista. |
 | 2026-12-21 | Saciedade e hidratação vão de 100 (saciado) a 0 (morte). |
-| 2026-12-21 | O trigo cru é comestível até que o pão exista. |
+| 2026-12-21 | O trigo cru continua comestível, como na vida real. |
+| 2026-12-21 | O monopólio do pão só começa depois que um humano de outro território usa trigo para plantar; a partir daí, todos passam a negociar pão no lugar do próprio trigo. |
 | 2026-12-21 | A pedra é finita (8 unidades por pedra); a água nunca acaba; árvores e trigo voltam a crescer depois da colheita. |
 | 2026-12-21 | Um humano carrega até 10 unidades e mantém uma reserva de 2 águas e 2 trigos. |

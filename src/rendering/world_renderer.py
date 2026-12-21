@@ -72,7 +72,7 @@ class WorldRenderer:
                     territory = world.territories.of(thing.employer)
 
                 outline = territory_color(territory) if territory else None
-                draw_human(canvas, thing, camera, self.sprites.spear, outline)
+                draw_human(canvas, thing, camera, self.sprites, outline)
 
         self.territories.draw_flags(canvas, world, camera)
 

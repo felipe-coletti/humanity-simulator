@@ -56,6 +56,7 @@ class Sprites:
         self.player = load_strip('characters', 'player.png', frames=4)
         self.rain = load_strip('effects', 'rain.png', frames=4)
         self.spear = load_image('items', 'spear.png')
+        self.grave = load_image('objects', 'grave.png')
 
     @staticmethod
     def _stages(kind):

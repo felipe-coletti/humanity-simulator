@@ -1,6 +1,7 @@
 import pygame
 
 from settings import TILE_SIZE
+from rendering.sprites import tile_anchor
 from simulation.agents.human import Facing
 
 
@@ -9,13 +10,12 @@ from simulation.agents.human import Facing
 OUTLINE_COLOR = (40, 40, 40)
 BODY_COLOR = (196, 160, 124)
 FRONT_COLOR = (150, 112, 82)
-DEAD_COLOR = (120, 112, 104)
 
 WIDTH = 6
 HEIGHT = 10
 
 
-def draw_human(canvas, human, camera, spear, outline=None):
+def draw_human(canvas, human, camera, sprites, outline=None):
     '''
     outline: color for a ruler or a worker, that of the territory.
     '''
@@ -26,11 +26,9 @@ def draw_human(canvas, human, camera, spear, outline=None):
     base_y = round((human.y + 1) * TILE_SIZE - 2 - camera.y)
 
     if not human.alive:
-        # Lying down.
-        rect = pygame.Rect(0, 0, HEIGHT, WIDTH)
-        rect.midbottom = (center_x, base_y)
-        pygame.draw.rect(canvas, DEAD_COLOR, rect)
-        pygame.draw.rect(canvas, OUTLINE_COLOR, rect, 1)
+        # A grave on the tile where they died.
+        x, y = tile_anchor(sprites.grave, *human.tile)
+        canvas.blit(sprites.grave, (x - camera.x, y - camera.y))
         return
 
     rect = pygame.Rect(0, 0, WIDTH, HEIGHT)
@@ -53,5 +51,6 @@ def draw_human(canvas, human, camera, spear, outline=None):
     # Drawn apart from the body, held on the side away from the viewer
     # when facing up.
     if human.armed:
+        spear = sprites.spear
         spear_x = rect.right - 4 if human.facing is not Facing.LEFT else rect.left - spear.get_width() + 4
         canvas.blit(spear, (spear_x, base_y - spear.get_height()))

@@ -156,6 +156,7 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `characters/player.png` | Criado, com direções | Entidade observadora branca e abstrata; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
 | `characters/human.png` | Pendente | Indivíduo autônomo. Desenhado como retângulo por enquanto. |
 | `items/bread.png` | Pendente | Produto alimentar recém-proposto. |
+| `objects/grave.png` | Criado | Túmulo deixado onde um humano morreu; 16 × 16. |
 
 O número de estágios de crescimento em `src/simulation/world/resources.py` deve ser igual ao número de frames do spritesheet do recurso. Sprites mais altos que um tile, como as árvores, crescem para cima a partir da base do tile.
 

@@ -23,9 +23,9 @@ class HUD:
             f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}'
             f'   territories {len(world.territories)}'
             f'   workers {sum(h.alive and h.employer is not None for h in world.humans)}'
-            f'   trades {world.trades}'
-            f'{f"   bread monopoly since {world.bread_monopoly:.0f}s" if world.bread_monopoly is not None else ""}',
+            f'   trades {world.trades}',
             self._prices(world),
+            self._society(world),
             *self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
         ]
 
@@ -88,6 +88,12 @@ class HUD:
         return f'{source}: {prices}'
 
     @staticmethod
+    def _society(world):
+        monopoly = 'no bread monopoly' if world.bread_monopoly is None else f'bread monopoly since {world.bread_monopoly:.0f}s'
+
+        return f'{monopoly} · rules broken {world.broken_rules} · workers caught {world.caught}'
+
+    @staticmethod
     def _rank(world, human):
         territory = world.territories.of(human.id)
 
@@ -95,7 +101,9 @@ class HUD:
             return f' · rules {territory.item.value}'
 
         if human.employer is not None:
-            return f' · works for human {human.employer}'
+            defiant = ', defiant' if human.defiant else ''
+
+            return f' · works for human {human.employer}{defiant}'
 
         if human.aspiring:
             return ' · aspiring'

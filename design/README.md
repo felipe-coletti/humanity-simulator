@@ -275,7 +275,7 @@ Nobody chooses to work for someone else out of preference. Rulers want workers, 
 - **Keep:** inside the territory, the worker takes from the store food and water up to its reserve, nothing more.
 - **Law of society:** in the ruler's territory, the worker gathers only for the store, never for itself.
 - **End:** if the ruler's store cannot feed the worker and nothing else works, the worker leaves and looks for another ruler. When the ruler dies, the workers are free.
-- Workers do not seek power while employed; breaking away is disobedience (section 7).
+- Workers do not seek power while employed; they break away only by disobeying and arming themselves (see Disobedience).
 
 Workers are drawn with the color of their ruler's territory.
 
@@ -311,9 +311,24 @@ Over 30 seeds and 60 minutes, with the stock following the price and no claims o
 - **Bakers:** each ruler and their workers turn the store's wheat into bread with the store's water (3 s per bread), up to the stock target for bread. With no water in the store, they gather water for it.
 - **Scarcity:** each bread counts as the wheat and water in it. Without this, baking made wheat look rare: in one seed bread reached 20.7, more than anyone could carry to pay, and four rulers starved while the wheat store held 36 loaves.
 
-The HUD shows when the monopoly began, on the status line.
+The HUD shows when the monopoly began, on the line below the prices.
 
 Over 30 seeds and 60 minutes, the monopoly began in 29, between 187 and 760 seconds, usually around the time of the institution. Graves were almost never planted on: most lie outside territories. 341 of 360 humans survived (336 before the monopoly), workers appeared in 25 worlds (28 before), and at 60 minutes bread cost 3.6 at the median, at most 6.8.
+
+### Disobedience
+
+The rules of society can be broken; the laws of the world cannot.
+
+- **Who:** at each decision, a worker may become defiant, with a chance of 3% times its ambition plus its hardship: the ambitious want power, those who struggle want to survive. Once defiant, it stays so until it is caught or armed.
+- **Hiding:** while working, a defiant worker keeps for itself one unit of each stone or wood it gathers for the store.
+- **Gathering for itself:** it gathers food, water, stone and wood for itself inside its ruler's territory.
+- **Trading in secret:** for the stone or wood its ruler does not produce, it gathers it where free or buys it from a worker of another ruler, at the price of the day.
+- **Arming:** with stone and wood, it makes a spear. Armed, it serves no one: it leaves its ruler and seeks power like any aspiring human.
+- **Caught:** a ruler sees a broken rule within 5 tiles. It takes into its store the stone and wood the worker carries and sends the worker away.
+
+The HUD shows, on a line of its own, the bread monopoly, the rules broken and the workers caught, and marks defiant workers.
+
+Over 30 seeds and 60 minutes, 44 of 97 workers became defiant, 113 rules were broken and 23 workers were caught. 20 workers armed themselves and left their ruler; in the 4 seeds checked where it happened, all 11 claimed a territory, since free land still existed. No secret trade happened: workers rarely carry stone or wood, and the missing one was usually free to gather. 325 of 360 humans survived (333 before).
 
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
@@ -394,3 +409,4 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Under the monopoly, free humans may pay for bread with wheat. |
 | 2026-12-21 | Rivals with no wheat of their own and none free buy seeds from free humans, from their wheat beyond the food reserve. |
 | 2026-12-21 | A free seller gives wheat from their food reserve only for a food that feeds more than wheat. |
+| 2026-12-21 | Workers may become defiant (3% times ambition plus hardship per decision): they hide stone and wood, gather for themselves, trade in secret and arm themselves. A ruler who sees it within 5 tiles confiscates their stone and wood and sends them away. |

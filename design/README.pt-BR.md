@@ -275,7 +275,7 @@ Ninguém escolhe trabalhar para outro por preferência. Os governantes querem tr
 - **Sustento:** dentro do território, o trabalhador retira do estoque comida e água até a sua reserva, nada mais.
 - **Lei da sociedade:** no território do governante, o trabalhador coleta apenas para o estoque, nunca para si.
 - **Fim:** se o estoque do governante não consegue alimentar o trabalhador e nada mais funciona, o trabalhador vai embora e procura outro governante. Quando o governante morre, os trabalhadores ficam livres.
-- Trabalhadores não buscam poder enquanto estão empregados; romper é desobediência (seção 7).
+- Trabalhadores não buscam poder enquanto estão empregados; só rompem desobedecendo e se armando (veja Desobediência).
 
 Os trabalhadores são desenhados com a cor do território do governante.
 
@@ -311,9 +311,24 @@ Em 30 sementes ao longo de 60 minutos, com o estoque seguindo o preço e sem rei
 - **Padeiros:** cada governante e seus trabalhadores transformam o trigo do estoque em pão com a água do estoque (3 s por pão), até a meta de estoque do pão. Sem água no estoque, coletam água para ele.
 - **Escassez:** cada pão conta como o trigo e a água que tem. Sem isso, assar fazia o trigo parecer raro: em uma semente o pão chegou a 20,7, mais do que alguém conseguia carregar para pagar, e quatro governantes morreram de fome enquanto o estoque do trigo tinha 36 pães.
 
-O HUD mostra quando o monopólio começou, na linha de status.
+O HUD mostra quando o monopólio começou, na linha abaixo dos preços.
 
 Em 30 sementes ao longo de 60 minutos, o monopólio começou em 29, entre 187 e 760 segundos, em geral perto da fundação da instituição. Quase nunca se plantou sobre túmulos: a maioria fica fora dos territórios. Sobreviveram 341 dos 360 humanos (336 antes do monopólio), surgiram trabalhadores em 25 mundos (28 antes), e aos 60 minutos o pão custava 3,6 na mediana, no máximo 6,8.
+
+### Desobediência
+
+As regras da sociedade podem ser quebradas; as leis do mundo, não.
+
+- **Quem:** a cada decisão, um trabalhador pode se tornar desobediente, com chance de 3% vezes a sua ambição mais a sua dificuldade: os ambiciosos querem poder, os que sofrem querem sobreviver. Desobediente, continua assim até ser pego ou se armar.
+- **Esconder:** enquanto trabalha, um trabalhador desobediente guarda para si uma unidade de cada pedra ou madeira que coleta para o estoque.
+- **Coletar para si:** coleta comida, água, pedra e madeira para si dentro do território do seu governante.
+- **Trocar em segredo:** a pedra ou madeira que o seu governante não produz, ele coleta onde estiver livre ou compra de um trabalhador de outro governante, pelo preço do dia.
+- **Armar-se:** com pedra e madeira, faz uma lança. Armado, não serve a ninguém: deixa o governante e busca poder como qualquer humano ambicioso.
+- **Ser pego:** um governante vê uma regra quebrada a até 5 tiles. Ele leva para o estoque a pedra e a madeira que o trabalhador carrega e o expulsa.
+
+O HUD mostra, numa linha própria, o monopólio do pão, as regras quebradas e os trabalhadores pegos, e marca os trabalhadores desobedientes.
+
+Em 30 sementes ao longo de 60 minutos, 44 dos 97 trabalhadores se tornaram desobedientes, 113 regras foram quebradas e 23 trabalhadores foram pegos. 20 trabalhadores se armaram e deixaram o governante; nas 4 sementes conferidas em que isso aconteceu, todos os 11 reivindicaram um território, porque ainda havia terra livre. Nenhuma troca secreta aconteceu: trabalhadores raramente carregam pedra ou madeira, e a que faltava em geral estava livre para coletar. Sobreviveram 325 dos 360 humanos (333 antes).
 
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
@@ -394,3 +409,4 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Sob o monopólio, humanos livres podem pagar pão com trigo. |
 | 2026-12-21 | Rivais sem trigo próprio e sem trigo livre compram sementes de humanos livres, do trigo além da reserva de comida. |
 | 2026-12-21 | Um vendedor livre só entrega trigo da reserva de comida em troca de um alimento que alimente mais que o trigo. |
+| 2026-12-21 | Trabalhadores podem se tornar desobedientes (3% vezes ambição mais dificuldade por decisão): escondem pedra e madeira, coletam para si, trocam em segredo e se armam. Um governante que vê a até 5 tiles confisca sua pedra e madeira e os expulsa. |

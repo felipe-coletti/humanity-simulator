@@ -37,6 +37,11 @@ class World:
         self.institution = None
         self.price_cache = {}
 
+        # Rules of society broken, and how many times a ruler caught a
+        # worker breaking them.
+        self.broken_rules = 0
+        self.caught = 0
+
         # Time the bread monopoly began: once a ruler of something else
         # plants wheat, wheat leaves trade and only bread is sold.
         self.bread_monopoly = None

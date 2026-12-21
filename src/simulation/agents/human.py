@@ -63,6 +63,15 @@ FIELD_SIZE = 4
 
 # Tiles from a seller within which a buyer of seeds can trade with them.
 SEED_REACH = 2
+
+# Disobedience: at each decision a worker may start breaking the rules,
+# with a chance of DEFY_CHANCE times its ambition plus its hardship. A
+# ruler sees a broken rule within RULER_SIGHT tiles.
+DEFY_CHANCE = 0.03
+RULER_SIGHT = 5
+
+# What a defiant worker needs for a spear, and hides or trades for.
+ARMS = (Item.STONE, Item.WOOD)
 RULER_CARRY = 2
 
 # Resources gathered from free sources to pay with, when a human has
@@ -110,6 +119,7 @@ class Goal(Enum):
     JOIN = 'join'
     PLANT = 'plant'
     SEEDS = 'seeds'
+    SECRET = 'secret'
 
 
 class Facing(Enum):
@@ -198,6 +208,10 @@ class Human:
     # Wheat bought to plant, not to eat.
     seeds: int = 0
 
+    # A worker who has started breaking the rules: hiding stone and wood,
+    # trading in secret, gathering for itself, arming itself.
+    defiant: bool = False
+
     @property
     def tile(self):
         return round(self.x), round(self.y)
@@ -236,6 +250,9 @@ class Human:
 
         if self.goal is Goal.SEEDS:
             return f'going to buy seeds from human {self.trade_with}'
+
+        if self.goal is Goal.SECRET:
+            return f'going to trade in secret with human {self.trade_with}'
 
         if self.goal is Goal.CLAIM:
             verb = 'going to extend over' if self.expanding else 'going to claim'
@@ -451,6 +468,9 @@ class Human:
                 if self._supply(attribute) < amount and self._provide(attribute, world):
                     return
 
+        if self._defy(world):
+            return
+
         if self._bake_for_store(world):
             return
 
@@ -576,6 +596,172 @@ class Human:
 
         if not path:
             self._arrive(world)
+
+        return True
+
+    def _defies_at(self, world, x, y):
+        '''
+        A defiant worker gathers for itself in its ruler's territory.
+        '''
+        if not self.defiant or self.employer is None:
+            return False
+
+        territory = world.territories.at(x, y)
+
+        return territory is not None and territory.owner == self.employer
+
+    def _defy(self, world):
+        '''
+        A worker may start breaking the rules, pushed by ambition or by
+        hardship. Defiant, it hides stone and wood while working, trades
+        in secret for what it lacks and makes a spear.
+        '''
+        if self.employer is None or self.armed:
+            return False
+
+        if not self.defiant:
+            if world.rng.random() >= DEFY_CHANCE * (self.ambition + self.hardship):
+                return False
+
+            self.defiant = True
+
+        missing = [item for item in ARMS if not self.inventory.has(item)]
+
+        if not missing:
+            if self._risk(world):
+                return False
+
+            world.broken_rules += 1
+
+            return self.start_crafting(Item.SPEAR)
+
+        # What its ruler produces, it hides while working.
+        territory = self._employer_territory(world)
+        produced = territory.item if territory is not None else None
+
+        for item in missing:
+            if item is not produced and self._go_gather(item, world):
+                return True
+
+        for item in missing:
+            if item is not produced and self._go_trade_in_secret(world, item):
+                return True
+
+        return False
+
+    def _risk(self, world):
+        '''
+        A broken rule the ruler sees: it takes the stone and wood the
+        worker carries into its store and sends the worker away. Returns
+        True if the worker was caught.
+        '''
+        if self.employer is None:
+            return False
+
+        ruler = next((h for h in world.humans if h.id == self.employer), None)
+
+        if ruler is None or not ruler.alive:
+            return False
+
+        if abs(ruler.x - self.x) > RULER_SIGHT or abs(ruler.y - self.y) > RULER_SIGHT:
+            return False
+
+        territory = world.territories.of(ruler.id)
+
+        for item in ARMS:
+            units = self.inventory.count(item)
+
+            if units and territory is not None:
+                self.inventory.remove(item, units)
+                territory.store.add(item, units)
+
+        self.employer = None
+        self.defiant = False
+        world.caught += 1
+
+        return True
+
+    def _go_trade_in_secret(self, world, item=None):
+        '''
+        Walks to the nearest worker of another ruler who carries the
+        missing stone or wood, to trade for it.
+        '''
+        if item is None:
+            item = next((i for i in ARMS if not self.inventory.has(i)), None)
+
+        if item is None:
+            return False
+
+        partners = {}
+
+        for human in world.humans:
+            if self._secret_partner(world, human, item):
+                partners.setdefault(human.tile, human)
+
+        if not partners:
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in partners)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.SECRET
+        self.target_item = item
+        self.trade_with = partners[path[-1] if path else self.tile].id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _secret_partner(self, world, human, item):
+        return (
+            human is not self
+            and human.alive
+            and human.employer is not None
+            and human.employer != self.employer
+            and human.inventory.has(item)
+            and choose_payment(world, self.inventory, value(world, item), exclude=(item,)) is not None
+        )
+
+    def _trade_in_secret(self, world):
+        '''
+        Buys one unit of the missing item from the partner, at the
+        price of the day. Both break the rules, and either ruler may
+        see it. Returns True if traded, False if not, None if the
+        partner walked away.
+        '''
+        item = self.target_item
+        partner = next((h for h in world.humans if h.id == self.trade_with), None)
+        self.trade_with = None
+
+        if item is None or partner is None or not self._secret_partner(world, partner, item):
+            return False
+
+        if abs(partner.x - self.x) > SEED_REACH or abs(partner.y - self.y) > SEED_REACH:
+            return None
+
+        payment = choose_payment(world, self.inventory, value(world, item), exclude=(item,))
+
+        if sum(payment.values()) - 1 > partner.inventory.space:
+            return False
+
+        world.broken_rules += 2
+        caught = self._risk(world)
+        caught = partner._risk(world) or caught
+
+        if caught:
+            return False
+
+        for good, units in payment.items():
+            self.inventory.remove(good, units)
+            partner.inventory.add(good, units)
+
+        partner.inventory.remove(item)
+        self.inventory.add(item, 1)
+        world.trades += 1
 
         return True
 
@@ -968,8 +1154,8 @@ class Human:
         if world.territories.of(self.id) is not None:
             return self._expand(world)
 
-        # A worker does not seek power while employed; breaking away is
-        # disobedience, which comes later.
+        # A worker does not seek power while employed: it breaks away
+        # only by disobeying and arming itself (see _defy).
         if self.employer is not None:
             return False
 
@@ -1085,7 +1271,7 @@ class Human:
         if for_ruler is None:
             for_ruler = self.restocking
 
-        return can_gather(world, x, y, item) and may_gather(world, self, x, y, for_ruler)
+        return can_gather(world, x, y, item) and (may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y))
 
     def _gather_path(self, item, world):
         return find_path(world, self.tile, lambda x, y: self._may_gather_at(world, x, y, item))
@@ -1169,6 +1355,11 @@ class Human:
         if self.goal is Goal.PLANT:
             self.plant_wheat(world)
 
+        if self.goal is Goal.SECRET and self._trade_in_secret(world) is None:
+            # The partner walked away: follow them.
+            if self._go_trade_in_secret(world):
+                return
+
         if self.goal is Goal.SEEDS and self._buy_seeds(world) is None:
             # The seller walked away: follow them.
             if self._go_buy_seeds(world):
@@ -1212,10 +1403,19 @@ class Human:
         x, y = self.tile
 
         # The tile may have been claimed by someone else meanwhile.
-        gained = gather(world, x, y, item) if may_gather(world, self, x, y, self.restocking) else 0
+        allowed = may_gather(world, self, x, y, self.restocking)
+        defying = not allowed and self._defies_at(world, x, y)
+        gained = gather(world, x, y, item) if allowed or defying else 0
 
         if self.restocking:
             territory = world.territories.get(self.deposit_to)
+
+            # A defiant worker keeps one stone or wood for itself.
+            if self.defiant and item in ARMS and gained and self.inventory.space > 0:
+                self.inventory.add(item, 1)
+                gained -= 1
+                world.broken_rules += 1
+                self._risk(world)
 
             # Lost if the territory ended meanwhile.
             if territory is not None:
@@ -1223,6 +1423,13 @@ class Human:
 
             self._rest(world)
             return
+
+        if defying and gained:
+            world.broken_rules += 1
+
+            if self._risk(world):
+                self._rest(world)
+                return
 
         added = self.inventory.add(item, gained)
 
@@ -1283,6 +1490,12 @@ class Human:
         else:
             # Fails if an input was eaten or drunk while working.
             craft(self.inventory, self.target_item)
+
+        # Armed, a worker no longer serves anyone, and seeks power.
+        if self.armed and self.employer is not None:
+            self.employer = None
+            self.defiant = False
+            self.aspiring = True
 
         self._rest(world)
 

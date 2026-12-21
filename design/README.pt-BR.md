@@ -243,7 +243,7 @@ Os humanos comem pão antes do trigo cru e transformam trigo em pão sempre que 
 Cada humano nasce com uma ambição de 0 a 1, sorteada pela semente e elevada ao quadrado, de modo que a maioria tem pouca e alguns têm muita. É um traço, não uma classe social. Quando está tranquilo, um humano pode decidir buscar poder, com chance proporcional à sua ambição. Então coleta pedra e madeira fora de territórios alheios, fabrica uma lança e reivindica um quadrado de 10 × 10 ao redor de uma fonte livre: uma pedra, uma árvore, trigo ou uma margem. Reivindica o recurso com menos governantes, na ordem pedra, madeira, trigo, água em caso de empate, de modo que o primeiro governante tende a ficar com a pedra, o segundo com a madeira, e assim por diante, como na seção 3.
 
 - Só os armados reivindicam, um território cada. Uma reivindicação só acontece se o quadrado inteiro estiver livre: reivindicar sobre a terra de outro governante significaria conflito armado, que ainda não existe. Os quadrados podem se encostar.
-- Entre armados, o reconhecimento é automático por enquanto: as regras de conflito ainda estão abertas.
+- Entre armados, o reconhecimento é automático. Terra já governada só é tomada à força (veja Conflito e troca de dono).
 - **Lei da sociedade:** ninguém coleta no território de outro. Atravessar é permitido. Os humanos obedecem; a desobediência vem depois.
 - Um território acaba quando seu governante morre, e seus tiles ficam livres. A transferência de um território para outro dono está pronta para a desobediência.
 - **Crescimento:** quando está tranquilo, um governante pode decidir crescer, com a mesma chance proporcional à ambição. Ele vai pessoalmente, armado, até uma fonte livre do seu recurso. A terra colada à sua vem primeiro: ele escolhe a fonte mais próxima a partir da qual consegue crescer sem deixar buraco, e anexa o maior retângulo, até 10 × 10 ao redor da fonte, que encoste no seu território e não tome terra de ninguém. Assim ele também consegue fechar faixas estreitas entre territórios. Só sem uma fonte assim ele anexa uma parte separada, e então apenas um quadrado de 10 × 10 inteiro livre. Um território pode acabar em partes separadas; seu estoque continua no primeiro centro. Ele para de crescer quando não resta nenhuma fonte que possa tomar.
@@ -330,6 +330,16 @@ O HUD mostra, numa linha própria, o monopólio do pão, as regras quebradas e o
 
 Em 30 sementes ao longo de 60 minutos, 44 dos 97 trabalhadores se tornaram desobedientes, 113 regras foram quebradas e 23 trabalhadores foram pegos. 20 trabalhadores se armaram e deixaram o governante; nas 4 sementes conferidas em que isso aconteceu, todos os 11 reivindicaram um território, porque ainda havia terra livre. Nenhuma troca secreta aconteceu: trabalhadores raramente carregam pedra ou madeira, e a que faltava em geral estava livre para coletar. Sobreviveram 325 dos 360 humanos (333 antes).
 
+### Conflito e troca de dono
+
+- **Quem luta:** um trabalhador que se arma se volta na hora contra o seu governante. Qualquer humano armado sem território e sem terra livre para reivindicar desafia o governante mais próximo do que mais precisa (trigo quando a fome está mais baixa, água quando a sede está).
+- **Como:** o desafiante vai até o governante e luta ao alcançá-lo. A força de cada lado é a sua lança mais cada trabalhador armado que o serve; cada um vence com a sua parte do total.
+- **Resultado:** quem perde morre e é enterrado. Um desafiante que vence fica com o território inteiro, com estoque e trabalhadores. O reconhecimento é automático.
+
+O HUD conta os conflitos e as trocas de dono na linha da sociedade.
+
+Em 30 sementes ao longo de 60 minutos houve 20 conflitos, e 13 deram um novo dono a um território. Todos foram começados por trabalhadores que se armaram; nenhum armado ficou sem terra livre para reivindicar. Sobreviveram 315 dos 360 humanos (325 antes), a diferença sendo sobretudo os mortos em lutas.
+
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 | Controle | Ação |
@@ -353,13 +363,13 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 - [x] Implementar escambo e preços inicialmente determinados pela força.
 - [x] Implementar trabalho em troca de proteção.
 - [x] Implementar a instituição econômica quando houver quatro governantes.
-- [ ] Permitir ações que contrariem as regras sociais e mudanças de propriedade.
+- [x] Permitir ações que contrariem as regras sociais e mudanças de propriedade.
 
 ## 11. Decisões ainda abertas
 
 - Distribuição e possibilidade de reposição dos recursos; a pedra finita, a renovação da água pelo clima e a durabilidade das armas são sugestões ainda não confirmadas.
 - Influência da chuva sobre a economia e a agricultura.
-- Regras de conflito, reconhecimento de territórios e negociação.
+- Negociação, e reconhecimento de territórios além do automático.
 - Comportamento dos humanos, remuneração dos trabalhadores e condições para a adesão a governantes.
 - Nome do jogo e detalhes finais da interface.
 - Sistemas políticos e outras instituições, reservados para etapas posteriores.
@@ -410,3 +420,5 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Rivais sem trigo próprio e sem trigo livre compram sementes de humanos livres, do trigo além da reserva de comida. |
 | 2026-12-21 | Um vendedor livre só entrega trigo da reserva de comida em troca de um alimento que alimente mais que o trigo. |
 | 2026-12-21 | Trabalhadores podem se tornar desobedientes (3% vezes ambição mais dificuldade por decisão): escondem pedra e madeira, coletam para si, trocam em segredo e se armam. Um governante que vê a até 5 tiles confisca sua pedra e madeira e os expulsa. |
+| 2026-12-21 | Um trabalhador armado se volta contra o seu governante; um armado sem terra livre desafia o governante mais próximo do que mais precisa. |
+| 2026-12-21 | Lutas são vencidas com chance igual à parte de cada um na força (lança mais apoiadores armados); quem perde morre, e um desafiante que vence fica com o território inteiro. |

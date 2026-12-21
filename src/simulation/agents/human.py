@@ -5,6 +5,7 @@ from enum import Enum
 from simulation.economy import Inventory, Item
 from simulation.economy.barter import choose_payment, tradable, trade
 from simulation.economy.prices import value
+from simulation.territory.conflict import fight
 from simulation.territory.rules import attached_source, claimable_source, is_source, may_buy, may_claim, may_extend, may_gather
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.farming import can_plant, plant
@@ -120,6 +121,7 @@ class Goal(Enum):
     PLANT = 'plant'
     SEEDS = 'seeds'
     SECRET = 'secret'
+    CHALLENGE = 'challenge'
 
 
 class Facing(Enum):
@@ -212,6 +214,9 @@ class Human:
     # trading in secret, gathering for itself, arming itself.
     defiant: bool = False
 
+    # A ruler this human means to fight for their territory.
+    rival: int | None = None
+
     @property
     def tile(self):
         return round(self.x), round(self.y)
@@ -253,6 +258,9 @@ class Human:
 
         if self.goal is Goal.SECRET:
             return f'going to trade in secret with human {self.trade_with}'
+
+        if self.goal is Goal.CHALLENGE:
+            return f'going to challenge human {self.rival}'
 
         if self.goal is Goal.CLAIM:
             verb = 'going to extend over' if self.expanding else 'going to claim'
@@ -598,6 +606,83 @@ class Human:
             self._arrive(world)
 
         return True
+
+    def _go_challenge(self, world, only_rival=False):
+        '''
+        Walks to its rival or, without one, to the nearest ruler of what
+        it needs most, to fight for their territory.
+        '''
+        if not self.armed or world.territories.of(self.id) is not None:
+            self.rival = None
+            return False
+
+        rival = self._rival(world, only_rival)
+
+        if rival is None:
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) == rival.tile)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.CHALLENGE
+        self.rival = rival.id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _rival(self, world, only_rival=False):
+        if self.rival is not None:
+            rival = next((h for h in world.humans if h.id == self.rival), None)
+
+            if rival is not None and rival.alive and world.territories.of(rival.id) is not None:
+                return rival
+
+            self.rival = None
+
+        if only_rival:
+            return None
+
+        # The need that is lowest decides which resource it fights for.
+        attribute = min(SOURCES, key=lambda a: getattr(self, a))
+        wanted = SOURCES[attribute]
+        rulers = [
+            world.human(territory.owner)
+            for territory in world.territories
+            if territory.owner != self.id
+        ]
+
+        if not rulers:
+            return None
+
+        def distance(human):
+            return abs(human.x - self.x) + abs(human.y - self.y)
+
+        preferred = [h for h in rulers if world.territories.of(h.id).item is wanted]
+
+        return min(preferred or rulers, key=distance)
+
+    def _challenge(self, world):
+        '''
+        Fights the rival when it reaches them. Returns True if it won,
+        False if it lost or there was no fight, None if the rival walked
+        away.
+        '''
+        rival = self._rival(world, only_rival=True)
+
+        if rival is None or not self.armed:
+            return False
+
+        if abs(rival.x - self.x) > 1 or abs(rival.y - self.y) > 1:
+            return None
+
+        self.rival = None
+
+        return fight(world, self, rival) is self
 
     def _defies_at(self, world, x, y):
         '''
@@ -1172,7 +1257,12 @@ class Human:
 
             return self.start_crafting(Item.SPEAR)
 
-        return self._go_claim(world)
+        # A worker who armed itself turns on its ruler first.
+        if self.rival is not None and self._go_challenge(world, only_rival=True):
+            return True
+
+        # With no free land left to claim, land is taken by force.
+        return self._go_claim(world) or self._go_challenge(world)
 
     def _expand(self, world):
         '''
@@ -1355,6 +1445,11 @@ class Human:
         if self.goal is Goal.PLANT:
             self.plant_wheat(world)
 
+        if self.goal is Goal.CHALLENGE and self._challenge(world) is None:
+            # The ruler walked away: follow them.
+            if self._go_challenge(world):
+                return
+
         if self.goal is Goal.SECRET and self._trade_in_secret(world) is None:
             # The partner walked away: follow them.
             if self._go_trade_in_secret(world):
@@ -1491,8 +1586,10 @@ class Human:
             # Fails if an input was eaten or drunk while working.
             craft(self.inventory, self.target_item)
 
-        # Armed, a worker no longer serves anyone, and seeks power.
+        # Armed, a worker no longer serves anyone: it turns on its
+        # ruler.
         if self.armed and self.employer is not None:
+            self.rival = self.employer
             self.employer = None
             self.defiant = False
             self.aspiring = True

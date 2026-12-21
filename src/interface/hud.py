@@ -91,7 +91,10 @@ class HUD:
     def _society(world):
         monopoly = 'no bread monopoly' if world.bread_monopoly is None else f'bread monopoly since {world.bread_monopoly:.0f}s'
 
-        return f'{monopoly} · rules broken {world.broken_rules} · workers caught {world.caught}'
+        return (
+            f'{monopoly} · rules broken {world.broken_rules} · workers caught {world.caught}'
+            f' · conflicts {world.conflicts} · owners changed {world.owners_changed}'
+        )
 
     @staticmethod
     def _rank(world, human):

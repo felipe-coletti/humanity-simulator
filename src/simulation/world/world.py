@@ -42,6 +42,11 @@ class World:
         self.broken_rules = 0
         self.caught = 0
 
+        # Fights over territory, and how many gave a territory a new
+        # owner.
+        self.conflicts = 0
+        self.owners_changed = 0
+
         # Time the bread monopoly began: once a ruler of something else
         # plants wheat, wheat leaves trade and only bread is sold.
         self.bread_monopoly = None

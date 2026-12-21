@@ -243,7 +243,7 @@ Humans eat bread before raw wheat, and turn wheat into bread whenever at least o
 Each human is born with an ambition from 0 to 1, drawn from the seed and squared, so most have little and a few have a lot. It is a trait, not a social class. When calm, a human may decide to seek power, with a chance proportional to its ambition. It then gathers stone and wood outside other territories, makes a spear and claims a 10 × 10 square around a free source: a stone, a tree, wheat or a shore. It claims the resource with the fewest rulers, in the order stone, wood, wheat, water on a tie, so the first ruler tends to take stone, the second wood, and so on, as in section 3.
 
 - Only the armed claim, one territory each. A claim happens only if its whole square is free: claiming over another ruler's land would mean armed conflict, which does not exist yet. Squares may touch.
-- Between the armed, recognition is automatic for now: conflict rules are still open.
+- Between the armed, recognition is automatic. Land already ruled is taken only by force (see Conflict and change of ownership).
 - **Law of society:** nobody gathers in someone else's territory. Walking through is allowed. Humans obey; disobedience comes later.
 - A territory ends when its ruler dies, and its tiles are free again. Transferring a territory to someone else is ready for disobedience.
 - **Growth:** when calm, a ruler may decide to grow, with the same chance proportional to ambition. It goes in person, armed, to a free source of its own resource. Land next to its own comes first: it takes the nearest source from which it can grow without a gap, and adds the largest rectangle, up to 10 × 10 around the source, that touches its territory and takes no one else's land. That way it can also close narrow strips between territories. Only without such a source does it add a separate piece, and then only a whole free 10 × 10 square. A territory may end up in separate pieces; its store stays at the first center. It stops growing once no source is left that it can take.
@@ -330,6 +330,16 @@ The HUD shows, on a line of its own, the bread monopoly, the rules broken and th
 
 Over 30 seeds and 60 minutes, 44 of 97 workers became defiant, 113 rules were broken and 23 workers were caught. 20 workers armed themselves and left their ruler; in the 4 seeds checked where it happened, all 11 claimed a territory, since free land still existed. No secret trade happened: workers rarely carry stone or wood, and the missing one was usually free to gather. 325 of 360 humans survived (333 before).
 
+### Conflict and change of ownership
+
+- **Who fights:** a worker who arms itself turns on its own ruler at once. Any armed human without a territory and with no free land left to claim challenges the nearest ruler of what it needs most (wheat when hunger is lower, water when thirst is).
+- **How:** the challenger walks to the ruler and fights on reaching them. Each side's strength is its spear plus every armed worker who serves it; each wins with its share of the total.
+- **Outcome:** the loser dies and is buried. A winning challenger takes the whole territory, store and workers included. Recognition is automatic.
+
+The HUD counts conflicts and owners changed on the society line.
+
+Over 30 seeds and 60 minutes there were 20 conflicts, and 13 gave a territory a new owner. All of them were started by workers who had armed themselves; no armed human ever lacked free land to claim. 315 of 360 humans survived (325 before), the difference being mostly those killed in fights.
+
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
 | Control | Action |
@@ -353,13 +363,13 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 - [x] Implement barter and prices initially set by force.
 - [x] Implement labor in exchange for protection.
 - [x] Implement the economic institution once there are four rulers.
-- [ ] Allow actions that break social rules, and changes of ownership.
+- [x] Allow actions that break social rules, and changes of ownership.
 
 ## 11. Open decisions
 
 - Distribution of resources and whether they replenish; finite stone, water renewed by the weather and weapon durability are suggestions not yet confirmed.
 - Influence of rain on the economy and on farming.
-- Rules for conflict, recognition of territories and negotiation.
+- Negotiation, and recognition of territories beyond automatic.
 - Human behavior, worker compensation and the conditions for joining a ruler.
 - The game's name and final interface details.
 - Political systems and other institutions, reserved for later stages.
@@ -410,3 +420,5 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Rivals with no wheat of their own and none free buy seeds from free humans, from their wheat beyond the food reserve. |
 | 2026-12-21 | A free seller gives wheat from their food reserve only for a food that feeds more than wheat. |
 | 2026-12-21 | Workers may become defiant (3% times ambition plus hardship per decision): they hide stone and wood, gather for themselves, trade in secret and arm themselves. A ruler who sees it within 5 tiles confiscates their stone and wood and sends them away. |
+| 2026-12-21 | An armed worker turns on its ruler; an armed human with no free land challenges the nearest ruler of what it needs most. |
+| 2026-12-21 | Fights are won with a chance equal to one's share of the strength (spear plus armed supporters); the loser dies, and a winning challenger takes the whole territory. |

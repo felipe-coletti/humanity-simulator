@@ -39,12 +39,15 @@ def may_extend(world, human):
     return human.armed and world.territories.of(human.id) is not None
 
 
-def claimable_source(world, x, y, item):
+def claimable_source(world, x, y, item, owner):
     '''
-    A free tile that is a source of the item: a stone, a tree or wheat,
-    or a shore for water.
+    A free tile that is a source of the item (a stone, a tree or wheat,
+    or a shore for water) whose square would take no one else's land.
     '''
     if not world.in_bounds(x, y) or world.territories.at(x, y) is not None:
+        return False
+
+    if not world.territories.free_for(owner, (x, y)):
         return False
 
     if item is Item.WATER:

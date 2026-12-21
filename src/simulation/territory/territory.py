@@ -61,7 +61,7 @@ class Territories:
         '''
         return sum(t.item is item for t in self._territories)
 
-    def _free_square(self, center, size):
+    def _square(self, center, size):
         cx, cy = center
         low = size // 2
 
@@ -69,8 +69,21 @@ class Territories:
             (x, y)
             for x in range(max(0, cx - low), min(self.width, cx - low + size))
             for y in range(max(0, cy - low), min(self.height, cy - low + size))
-            if (x, y) not in self._by_tile
         }
+
+    def free_for(self, owner, center, size=CLAIM_SIZE):
+        '''
+        Whether the square around the center holds no tile of anyone
+        else. Claiming over another ruler's land would mean armed
+        conflict, which does not exist yet.
+        '''
+        return all(
+            tile not in self._by_tile or self._by_tile[tile].owner == owner
+            for tile in self._square(center, size)
+        )
+
+    def _free_square(self, center, size):
+        return {tile for tile in self._square(center, size) if tile not in self._by_tile}
 
     def _take(self, territory, tiles):
         territory.tiles |= tiles
@@ -80,11 +93,10 @@ class Territories:
 
     def claim(self, owner, item, center, size=CLAIM_SIZE):
         '''
-        Claims a square around the center, minus tiles that already
-        belong to someone. Returns the territory, or None if the center
-        itself is taken.
+        Claims a square around the center. Returns the territory, or
+        None if any tile of the square belongs to someone else.
         '''
-        if center in self._by_tile:
+        if not self.free_for(owner, center, size):
             return None
 
         territory = Territory(self._next_id, owner, item, center)
@@ -96,12 +108,13 @@ class Territories:
 
     def extend(self, territory, center, size=CLAIM_SIZE):
         '''
-        Adds to a territory a square around a new center, minus tiles
-        that already belong to someone. The territory may end up in
-        separate pieces; its store stays where it was. Returns the
-        tiles added, or None if the center itself is taken.
+        Adds to a territory a square around a new center, minus the
+        tiles it already has. The square may overlap the territory but
+        no one else's. The territory may end up in separate pieces; its
+        store stays where it was. Returns the tiles added, or None if
+        the square touches someone else's tiles.
         '''
-        if center in self._by_tile:
+        if not self.free_for(territory.owner, center, size):
             return None
 
         tiles = self._free_square(center, size)

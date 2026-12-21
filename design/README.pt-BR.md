@@ -240,11 +240,11 @@ Os humanos comem pão antes do trigo cru e transformam trigo em pão sempre que 
 
 Cada humano nasce com uma ambição de 0 a 1, sorteada pela semente e elevada ao quadrado, de modo que a maioria tem pouca e alguns têm muita. É um traço, não uma classe social. Quando está tranquilo, um humano pode decidir buscar poder, com chance proporcional à sua ambição. Então coleta pedra e madeira fora de territórios alheios, fabrica uma lança e reivindica um quadrado de 10 × 10 ao redor de uma fonte livre: uma pedra, uma árvore, trigo ou uma margem. Reivindica o recurso com menos governantes, na ordem pedra, madeira, trigo, água em caso de empate, de modo que o primeiro governante tende a ficar com a pedra, o segundo com a madeira, e assim por diante, como na seção 3.
 
-- Só os armados reivindicam, um território cada. Uma reivindicação nunca toma tiles que já pertencem a alguém.
+- Só os armados reivindicam, um território cada. Uma reivindicação só acontece se o quadrado inteiro estiver livre: reivindicar sobre a terra de outro governante significaria conflito armado, que ainda não existe. Os quadrados podem se encostar.
 - Entre armados, o reconhecimento é automático por enquanto: as regras de conflito ainda estão abertas.
 - **Lei da sociedade:** ninguém coleta no território de outro. Atravessar é permitido. Os humanos obedecem; a desobediência vem depois.
 - Um território acaba quando seu governante morre, e seus tiles ficam livres. A transferência de um território para outro dono está pronta para a desobediência.
-- **Crescimento:** quando está tranquilo, um governante pode decidir crescer, com a mesma chance proporcional à ambição. Ele vai pessoalmente, armado, até a fonte livre mais próxima do seu recurso e anexa mais um quadrado de 10 × 10 ao redor dela. Um território pode acabar em partes separadas; seu estoque continua no primeiro centro. Ele para de crescer quando não resta nenhuma fonte livre do seu recurso.
+- **Crescimento:** quando está tranquilo, um governante pode decidir crescer, com a mesma chance proporcional à ambição. Ele vai pessoalmente, armado, até a fonte livre mais próxima do seu recurso e anexa mais um quadrado de 10 × 10 ao redor dela, se o quadrado não tomar terra de ninguém (pode se sobrepor à sua própria). Um território pode acabar em partes separadas; seu estoque continua no primeiro centro. Ele para de crescer quando não resta nenhuma fonte assim. Faixas entre territórios onde não cabe um quadrado inteiro ficam livres para sempre, como faixas de fronteira que ninguém toma porque tomá-las significaria guerra.
 
 Cada território tem uma cor, mostrada como preenchimento semitransparente e contorno; o contorno do governante assume essa cor. O código está em `src/simulation/territory/`.
 
@@ -254,7 +254,7 @@ Sem escambo, as reivindicações decidiam quem vivia: em alguns mundos, todos os
 
 Um recurso com governante vale 5; um sem governante vale 1. Os preços são os mesmos para todos, então entre governantes seus recursos valem o mesmo, como na seção 3.3. Produtos valem seus insumos: o pão vale trigo mais água, a lança vale pedra mais madeira. O código está em `src/simulation/economy/`.
 
-- **Estoque:** cada território tem um estoque no centro, marcado por uma bandeira. O governante o mantém abastecido com 20 unidades do seu recurso, tira dele o que precisa para comer e beber, e carrega 2 pedras ou madeiras para pagar o que compra. Um governante sem nada para pagar volta para buscar no estoque. Os pagamentos entram no estoque, que não tem limite: a riqueza se acumula.
+- **Estoque:** cada território tem um estoque no centro, marcado por uma bandeira. O governante o mantém abastecido com 20 unidades do seu recurso (sob a instituição, 20 vezes o seu preço, até 200), tira dele o que precisa para comer e beber, e carrega 2 pedras ou madeiras para pagar o que compra. Um governante sem nada para pagar volta para buscar no estoque. Os pagamentos entram no estoque, que não tem limite: a riqueza se acumula.
 - **Compra:** um humano que não consegue coletar comida ou água onde pode vai ao estoque mais próximo que tenha e compra até completar a reserva. Paga com os bens que cobrem o preço com o menor excedente e depois com menos unidades; não há troco. Comida nunca é paga com comida, nem água com água, e lanças nunca são oferecidas.
 - **Pagar sem moeda:** um humano sem nada para oferecer coleta recursos livres (água, madeira, pedra, trigo, nessa ordem) para pagar. Quando os quatro recursos têm governante, os desarmados não têm mais o que oferecer: é aí que entra o trabalho em troca de proteção (seção 4).
 
@@ -287,6 +287,12 @@ A instituição é fundada no momento em que cada um dos quatro recursos brutos 
 O HUD mostra se os preços são definidos pela força ou pela escassez, com o momento da fundação.
 
 Em 10 sementes ao longo de 60 minutos, a instituição foi fundada em 9, entre 191 e 487 segundos. Os trabalhadores acumulam trigo no estoque do governante (centenas de unidades, mais de 2000 em uma semente), então o trigo vira o recurso mais barato, enquanto a água, que só o seu governante estoca e só até 20, chega a preços de 42 a 82. Em 8 sementes sobreviveram 10 ou 12 dos 12 humanos; na semente 0, só 3, a maioria trabalhadores do governante do trigo que morreram de sede: o estoque do empregador só tinha trigo, e a pedra que coletavam para pagar não cobria o preço da água.
+
+Por isso, o governante estoca conforme o preço: sob a instituição, a meta é 20 vezes o preço do seu recurso, até 200. Um recurso caro atrai oferta, como um dono que quer vender mais dele. Governantes com trabalhadores não repõem o estoque; seus trabalhadores o enchem.
+
+Um humano paga tudo de uma vez, com o que carrega, e não há troco. Quando um bem custa mais do que alguém consegue carregar do mais barato, ele não pode ser comprado: em uma semente, três governantes da pedra morreram de fome com 9 águas enquanto o trigo custava 9,77. A ideia para isso é o crédito no estoque, até que uma instituição financeira passe a controlar os preços e o crédito.
+
+Em 30 sementes ao longo de 60 minutos, com o estoque seguindo o preço e sem reivindicações sobre a terra de outros: sobreviveram 305 dos 360 humanos (287 antes das duas mudanças), nenhum mundo caiu para 6 sobreviventes ou menos (4 antes), e o maior preço de um recurso bruto foi 16,7 (82 antes). O trabalho ficou raro: trabalhadores aos 60 minutos em 3 mundos (22 antes). Cada mudança o reduz: com estoques mais cheios, comprar fica mais fácil, e sem reivindicações sobrepostas parte da margem fica livre para sempre, então os desarmados sempre podem beber e comprar comida com água.
 
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
@@ -356,3 +362,5 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Preço por escassez: unidades existentes em estoques e inventários; o mais abundante custa 1, os outros a quantidade do mais abundante dividida pela sua. |
 | 2026-12-21 | Sob a instituição, o pão e a lança custam a soma dos insumos. |
 | 2026-12-21 | Sob a instituição, trabalhadores não podem comprar pedra nem madeira. |
+| 2026-12-21 | Sob a instituição, um governante estoca 20 vezes o preço do seu recurso, até 200. |
+| 2026-12-21 | Uma reivindicação ou crescimento só acontece se o quadrado de 10 × 10 inteiro não tiver terra de ninguém, porque isso significaria conflito armado. |

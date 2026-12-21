@@ -53,6 +53,8 @@ RESERVE = {
 # Units of their own resource a ruler keeps in the store for sale, and
 # carries to pay for what it buys (stone and wood only).
 STOCK_TARGET = 20
+# Under the institution the target grows with the price, up to this.
+STOCK_CAP = 200
 RULER_CARRY = 2
 
 # Resources gathered from free sources to pay with, when a human has
@@ -493,7 +495,7 @@ class Human:
         '''
         territory = self._own_territory(world)
 
-        if territory is None or territory.store.count(territory.item) >= STOCK_TARGET:
+        if territory is None or territory.store.count(territory.item) >= stock_target(world, territory.item):
             return False
 
         if any(human.alive and human.employer == self.id for human in world.humans):
@@ -677,7 +679,7 @@ class Human:
             self.expanding = True
 
         item = world.territories.of(self.id).item
-        path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item))
+        path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item, self.id))
 
         # No free source of it is left anywhere: nothing to grow over.
         if path is None:
@@ -698,7 +700,7 @@ class Human:
         items = sorted(CLAIM_ORDER, key=lambda item: (territories.ruled(item), CLAIM_ORDER.index(item)))
 
         for item in items:
-            path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item))
+            path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item, self.id))
 
             if path is not None:
                 self.goal = Goal.CLAIM
@@ -830,7 +832,7 @@ class Human:
         if self.goal is Goal.HOME and self.fetch_payment is not None:
             self._fetch_payment(world)
 
-        if self.goal is Goal.CLAIM and claimable_source(world, x, y, self.target_item):
+        if self.goal is Goal.CLAIM and claimable_source(world, x, y, self.target_item, self.id):
             if self.expanding and may_extend(world, self):
                 world.territories.extend(world.territories.of(self.id), (x, y))
                 self.expanding = False
@@ -952,3 +954,14 @@ def spawn_humans(world, count):
     world.humans.extend(humans)
 
     return humans
+
+
+def stock_target(world, item):
+    '''
+    How much of their resource a ruler keeps in store. Under the
+    institution, a dearer resource is worth stocking more of.
+    '''
+    if world.institution is None:
+        return STOCK_TARGET
+
+    return min(STOCK_CAP, STOCK_TARGET * value(world, item))

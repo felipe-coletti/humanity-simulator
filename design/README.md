@@ -240,11 +240,11 @@ Humans eat bread before raw wheat, and turn wheat into bread whenever at least o
 
 Each human is born with an ambition from 0 to 1, drawn from the seed and squared, so most have little and a few have a lot. It is a trait, not a social class. When calm, a human may decide to seek power, with a chance proportional to its ambition. It then gathers stone and wood outside other territories, makes a spear and claims a 10 × 10 square around a free source: a stone, a tree, wheat or a shore. It claims the resource with the fewest rulers, in the order stone, wood, wheat, water on a tie, so the first ruler tends to take stone, the second wood, and so on, as in section 3.
 
-- Only the armed claim, one territory each. A claim never takes tiles that already belong to someone.
+- Only the armed claim, one territory each. A claim happens only if its whole square is free: claiming over another ruler's land would mean armed conflict, which does not exist yet. Squares may touch.
 - Between the armed, recognition is automatic for now: conflict rules are still open.
 - **Law of society:** nobody gathers in someone else's territory. Walking through is allowed. Humans obey; disobedience comes later.
 - A territory ends when its ruler dies, and its tiles are free again. Transferring a territory to someone else is ready for disobedience.
-- **Growth:** when calm, a ruler may decide to grow, with the same chance proportional to ambition. It goes in person, armed, to the nearest free source of its own resource and adds another 10 × 10 square around it. A territory may end up in separate pieces; its store stays at the first center. It stops growing once no free source of its resource is left.
+- **Growth:** when calm, a ruler may decide to grow, with the same chance proportional to ambition. It goes in person, armed, to the nearest free source of its own resource and adds another 10 × 10 square around it, if the square takes no one else's land (it may overlap its own). A territory may end up in separate pieces; its store stays at the first center. It stops growing once no such source is left. Strips between territories where no whole square fits stay free for good, like border strips nobody takes because taking them would mean war.
 
 Each territory has a color, shown as a semi-transparent fill and a border; a ruler's outline takes that color. The code is in `src/simulation/territory/`.
 
@@ -254,7 +254,7 @@ Without barter, claims decided who lived: in some worlds every wheat field ended
 
 A resource with a ruler is worth 5; one without is worth 1. Prices are the same for everyone, so between rulers their resources are worth the same, as in section 3.3. Products are worth their inputs: bread is wheat plus water, a spear is stone plus wood. The code is in `src/simulation/economy/`.
 
-- **Store:** each territory has a store at its center, marked by a flag. The ruler keeps it stocked with 20 units of their resource, takes from it what it needs to eat and drink, and carries 2 stone or wood to pay for what it buys. A ruler with nothing to pay with goes home to take it from the store. Payments go into the store, which has no limit: wealth piles up.
+- **Store:** each territory has a store at its center, marked by a flag. The ruler keeps it stocked with 20 units of their resource (under the institution, 20 times its price, up to 200), takes from it what it needs to eat and drink, and carries 2 stone or wood to pay for what it buys. A ruler with nothing to pay with goes home to take it from the store. Payments go into the store, which has no limit: wealth piles up.
 - **Buying:** a human who cannot gather food or water where it may goes to the nearest store that has some and buys up to its reserve. It pays with the goods that cover the price with the least overpayment, then the fewest units; there is no change. Food is never paid with food, nor water with water, and spears are never offered.
 - **Paying without money:** a human with nothing to offer gathers free resources (water, wood, stone, wheat, in that order) to pay with. Once all four resources have rulers, the unarmed have nothing left to offer: that is where labor for protection comes in (section 4).
 
@@ -287,6 +287,12 @@ The institution is founded the moment each of the four raw resources (stone, woo
 The HUD shows whether prices are set by force or by scarcity, with the founding time.
 
 Over 60 minutes in 10 seeds, the institution was founded in 9, between 191 and 487 seconds. Workers pile wheat into their ruler's store (hundreds of units, over 2000 in one seed), so wheat becomes the cheapest resource, while water, which only its ruler stocks and only up to 20, reaches prices of 42 to 82. In 8 seeds 10 or 12 of the 12 humans survived; in seed 0 only 3 did, most of them workers of the wheat ruler who died of thirst: their employer's store had only wheat, and the stone they gathered to pay could not cover the price of water.
+
+So a ruler stocks according to the price: under the institution, the target is 20 times the price of their resource, up to 200. A dear resource draws supply, as owners would want to sell more of it. Rulers with workers do not restock; their workers fill the store.
+
+A human pays all at once, with what it carries, and there is no change. When a good costs more than someone can carry of the cheapest one, it cannot be bought at all: in one seed three stone rulers starved holding 9 water while wheat cost 9.77. Credit at the store is the idea for this, until a financial institution takes over prices and credit.
+
+Over 30 seeds and 60 minutes, with the stock following the price and no claims over others' land: 305 of 360 humans survived (287 before both changes), no world fell to 6 survivors or fewer (4 before), and the highest raw price was 16.7 (82 before). Labor became rare: workers at 60 minutes in 3 worlds (22 before). Each change reduces it: with fuller stores buying is easier, and without overlapping claims some shore stays free for good, so the unarmed can always drink and buy food with water.
 
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
@@ -356,3 +362,5 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Scarcity price: units existing in stores and inventories; the most abundant costs 1, the others the most abundant count divided by their own. |
 | 2026-12-21 | Under the institution, bread and the spear cost the sum of their inputs. |
 | 2026-12-21 | Under the institution, workers cannot buy stone or wood. |
+| 2026-12-21 | Under the institution, a ruler stocks 20 times the price of their resource, up to 200. |
+| 2026-12-21 | A claim or growth takes place only if its whole 10 × 10 square holds no one else's land, since that would mean armed conflict. |

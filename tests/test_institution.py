@@ -1,6 +1,7 @@
 import unittest
 
 from simulation.agents import Human
+from simulation.agents.human import STOCK_CAP, STOCK_TARGET, stock_target
 from simulation.economy import Item
 from simulation.economy.prices import FORCE_MULTIPLIER, value
 from simulation.territory import may_buy
@@ -93,6 +94,25 @@ class InstitutionTest(unittest.TestCase):
         self.assertFalse(may_buy(self.world, worker, Item.WOOD))
         self.assertTrue(may_buy(self.world, worker, Item.WATER))
         self.assertTrue(may_buy(self.world, free, Item.STONE))
+
+
+    def test_stock_target_follows_the_price(self):
+        self.assertEqual(stock_target(self.world, Item.WATER), STOCK_TARGET)
+
+        self.claim_all()
+        self.world.update(0.1)
+        water = self.world.territories.of(self.rulers[3].id).store
+        wheat = self.world.territories.of(self.rulers[2].id).store
+        wheat.add(Item.WHEAT, 40)
+        water.add(Item.WATER, 10)
+        self.world.price_cache.clear()
+
+        self.assertEqual(stock_target(self.world, Item.WHEAT), STOCK_TARGET)
+        self.assertEqual(stock_target(self.world, Item.WATER), STOCK_TARGET * 4)
+
+        wheat.add(Item.WHEAT, 1000)
+        self.world.price_cache.clear()
+        self.assertEqual(stock_target(self.world, Item.WATER), STOCK_CAP)
 
 
 if __name__ == '__main__':

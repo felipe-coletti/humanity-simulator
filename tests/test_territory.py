@@ -38,22 +38,28 @@ class TerritoriesTest(unittest.TestCase):
     def test_does_not_overlap_another_claim(self):
         territories = Territories(40, 40)
         first = territories.claim(0, Item.STONE, (20, 20))
-        second = territories.claim(1, Item.WOOD, (27, 20))
 
-        self.assertFalse(first.tiles & second.tiles)
+        self.assertIsNone(territories.claim(1, Item.WOOD, (27, 20)))
         self.assertIsNone(territories.claim(2, Item.WHEAT, (20, 20)))
+        self.assertEqual(len(first.tiles), CLAIM_SIZE * CLAIM_SIZE)
+
+        # Side by side is fine.
+        second = territories.claim(1, Item.WOOD, (30, 20))
+        self.assertEqual(len(second.tiles), CLAIM_SIZE * CLAIM_SIZE)
 
     def test_extend_adds_a_square_without_overlap(self):
         territories = Territories(60, 40)
         mine = territories.claim(0, Item.STONE, (10, 10))
         other = territories.claim(1, Item.WOOD, (30, 10))
-        added = territories.extend(mine, (24, 10))
 
-        self.assertTrue(added)
+        # Over its own land is fine, over someone else's is not.
+        self.assertIsNone(territories.extend(mine, (24, 10)))
+        added = territories.extend(mine, (17, 10))
+
+        self.assertEqual(len(added), 70)
         self.assertFalse(mine.tiles & other.tiles)
-        self.assertIs(territories.at(24, 10), mine)
+        self.assertIs(territories.at(21, 10), mine)
         self.assertEqual(mine.center, (10, 10))
-        self.assertIsNone(territories.extend(mine, (30, 10)))
 
     def test_release_frees_the_tiles(self):
         territories = Territories(40, 40)

@@ -61,6 +61,23 @@ class Territories:
         '''
         return sum(t.item is item for t in self._territories)
 
+    def _free_square(self, center, size):
+        cx, cy = center
+        low = size // 2
+
+        return {
+            (x, y)
+            for x in range(max(0, cx - low), min(self.width, cx - low + size))
+            for y in range(max(0, cy - low), min(self.height, cy - low + size))
+            if (x, y) not in self._by_tile
+        }
+
+    def _take(self, territory, tiles):
+        territory.tiles |= tiles
+
+        for tile in tiles:
+            self._by_tile[tile] = territory
+
     def claim(self, owner, item, center, size=CLAIM_SIZE):
         '''
         Claims a square around the center, minus tiles that already
@@ -70,23 +87,27 @@ class Territories:
         if center in self._by_tile:
             return None
 
-        cx, cy = center
-        low = size // 2
-        tiles = {
-            (x, y)
-            for x in range(max(0, cx - low), min(self.width, cx - low + size))
-            for y in range(max(0, cy - low), min(self.height, cy - low + size))
-            if (x, y) not in self._by_tile
-        }
-
-        territory = Territory(self._next_id, owner, item, center, tiles)
+        territory = Territory(self._next_id, owner, item, center)
         self._next_id += 1
         self._territories.append(territory)
-
-        for tile in tiles:
-            self._by_tile[tile] = territory
+        self._take(territory, self._free_square(center, size))
 
         return territory
+
+    def extend(self, territory, center, size=CLAIM_SIZE):
+        '''
+        Adds to a territory a square around a new center, minus tiles
+        that already belong to someone. The territory may end up in
+        separate pieces; its store stays where it was. Returns the
+        tiles added, or None if the center itself is taken.
+        '''
+        if center in self._by_tile:
+            return None
+
+        tiles = self._free_square(center, size)
+        self._take(territory, tiles)
+
+        return tiles
 
     def release(self, territory):
         '''

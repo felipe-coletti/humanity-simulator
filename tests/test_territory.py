@@ -43,6 +43,18 @@ class TerritoriesTest(unittest.TestCase):
         self.assertFalse(first.tiles & second.tiles)
         self.assertIsNone(territories.claim(2, Item.WHEAT, (20, 20)))
 
+    def test_extend_adds_a_square_without_overlap(self):
+        territories = Territories(60, 40)
+        mine = territories.claim(0, Item.STONE, (10, 10))
+        other = territories.claim(1, Item.WOOD, (30, 10))
+        added = territories.extend(mine, (24, 10))
+
+        self.assertTrue(added)
+        self.assertFalse(mine.tiles & other.tiles)
+        self.assertIs(territories.at(24, 10), mine)
+        self.assertEqual(mine.center, (10, 10))
+        self.assertIsNone(territories.extend(mine, (30, 10)))
+
     def test_release_frees_the_tiles(self):
         territories = Territories(40, 40)
         territory = territories.claim(0, Item.STONE, (20, 20))
@@ -113,6 +125,17 @@ class ClaimingTest(unittest.TestCase):
         self.assertIsNotNone(territory)
         self.assertIs(territory.item, Item.STONE)
         self.assertFalse(human.aspiring)
+
+    def test_ruler_grows_over_another_source_of_their_resource(self):
+        ruler = add_human(self.world, 5, 5, ambition=1.0, expanding=True)
+        ruler.inventory.add(Item.SPEAR, 1)
+        territory = self.world.territories.claim(ruler.id, Item.STONE, (5, 5))
+
+        # Reserves and the store come first, and the water is far.
+        run(self.world, 120)
+
+        self.assertIs(self.world.territories.at(20, 5), territory)
+        self.assertFalse(ruler.expanding)
 
     def test_without_ambition_nobody_arms(self):
         human = add_human(self.world, 0, 5)

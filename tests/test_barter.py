@@ -98,6 +98,23 @@ class MarketTest(unittest.TestCase):
         self.assertTrue(territory.store.has(Item.WATER))
         self.assertGreater(buyer.satiety, SEEK_THRESHOLD - 1)
 
+    def test_ruler_goes_home_for_goods_to_pay(self):
+        world = World(40, 3, seed=1)
+        world.set_terrain(39, 2, Terrain.WATER)
+        ruler = add_human(world, 20, 1, hydration=SEEK_THRESHOLD - 1)
+        ruler.inventory.add(Item.SPEAR, 1)
+        home = world.territories.claim(ruler.id, Item.STONE, (2, 1), size=6)
+        home.store.add(Item.STONE, 5)
+        seller = world.territories.claim(99, Item.WATER, (38, 1), size=6)
+        seller.store.add(Item.WATER, 5)
+        world.humans.append(Human(99, 38, 0))
+
+        run(world, 40)
+
+        self.assertTrue(ruler.alive)
+        self.assertGreater(world.trades, 0)
+        self.assertTrue(seller.store.has(Item.STONE))
+
     def test_water_ruler_drinks_their_own_water(self):
         world = World(10, 3, seed=1)
 

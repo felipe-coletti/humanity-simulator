@@ -5,7 +5,7 @@ from enum import Enum
 from simulation.economy import Inventory, Item
 from simulation.economy.barter import choose_payment, trade
 from simulation.economy.prices import value
-from simulation.territory.rules import claimable_source, may_claim, may_gather
+from simulation.territory.rules import claimable_source, may_claim, may_extend, may_gather
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.farming import can_plant, plant
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
@@ -52,7 +52,7 @@ RESERVE = {
 
 # Units of their own resource a ruler keeps in the store for sale, and
 # carries to pay for what it buys (stone and wood only).
-STOCK_TARGET = 6
+STOCK_TARGET = 20
 RULER_CARRY = 2
 
 # Free resources gathered to pay with, when a human has nothing to
@@ -62,6 +62,10 @@ EARN_ORDER = (Item.WATER, Item.WOOD, Item.STONE, Item.WHEAT)
 # Chance, at each calm decision, that a human with ambition 1 decides
 # to arm itself and claim a territory. It scales with ambition.
 ASPIRE_CHANCE = 0.03
+
+# Chance, at each calm decision, that a ruler with ambition 1 decides
+# to grow their territory around another source of their resource.
+EXPAND_CHANCE = 0.03
 
 # Resources claimed in order of preference, when several have the same
 # number of rulers: weapon materials first, then food, then water.
@@ -125,6 +129,9 @@ class Human:
     # Decided to arm itself and claim a territory, and working on it.
     aspiring: bool = False
 
+    # A ruler who decided to grow their territory, and is on the way.
+    expanding: bool = False
+
     inventory: Inventory = field(default_factory=Inventory)
 
     goal: Goal = Goal.REST
@@ -149,6 +156,10 @@ class Human:
 
     # Id of the ruler the human works for, in exchange for protection.
     employer: int | None = None
+
+    # A ruler going home to take from their store what pays for a good
+    # they want to buy: (price, goods not to pay with).
+    fetch_payment: tuple | None = None
 
     @property
     def tile(self):
@@ -181,12 +192,17 @@ class Human:
             return f'making {self.target_item.value}'
 
         if self.goal is Goal.CLAIM:
-            return f'going to claim {self.target_item.value}'
+            verb = 'going to extend over' if self.expanding else 'going to claim'
+
+            return f'{verb} {self.target_item.value}'
 
         if self.goal is Goal.TRADE:
             return f'going to buy {self.target_item.value}'
 
         if self.goal is Goal.HOME:
+            if self.fetch_payment is not None:
+                return 'going home for goods to trade'
+
             return 'going home' if self.employer is None else 'going to the ruler\'s store'
 
         if self.goal is Goal.JOIN:
@@ -506,10 +522,10 @@ class Human:
 
         return True
 
-    def _go_buy(self, attribute, world):
+    def _buy_route(self, attribute, world):
         '''
-        Walks to the nearest store selling something that restores the
-        need. Without the means to pay, gathers free goods to pay with.
+        The nearest store selling something that restores the need:
+        (path, territory, good, price), or None.
         '''
         goods = FOODS[attribute]
         sellers = {
@@ -519,22 +535,70 @@ class Human:
         }
 
         if not sellers:
-            return False
+            return None
 
         path = find_path(world, self.tile, lambda x, y: (x, y) in sellers)
 
         if path is None:
-            return False
+            return None
 
         territory = sellers[path[-1] if path else self.tile]
         good = next(good for good in goods if territory.store.has(good))
 
-        if choose_payment(world, self.inventory, value(world, good), exclude=goods) is None:
-            return self._go_earn(world, exclude=goods)
+        return path, territory, good, value(world, good)
+
+    def _can_pay(self, world, price, attribute):
+        return choose_payment(world, self.inventory, price, exclude=FOODS[attribute]) is not None
+
+    def _go_buy(self, attribute, world, route=None):
+        '''
+        Walks to the nearest store selling something that restores the
+        need. Without the means to pay, fetches them from their own
+        store (a ruler) or gathers free goods to pay with.
+        '''
+        route = route or self._buy_route(attribute, world)
+
+        if route is None:
+            return False
+
+        path, territory, good, price = route
+
+        if not self._can_pay(world, price, attribute):
+            goods = FOODS[attribute]
+
+            return self._go_fetch_payment(world, price, goods) or self._go_earn(world, exclude=goods)
 
         self.goal = Goal.TRADE
         self.target_item = good
         self.trade_with = territory.id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _go_fetch_payment(self, world, price, exclude):
+        '''
+        A ruler who cannot pay from what they carry goes home to take it
+        from their store.
+        '''
+        territory = self._own_territory(world)
+
+        if territory is None or self._at_home(world):
+            return False
+
+        if choose_payment(world, territory.store, price, exclude=exclude) is None:
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in territory.tiles)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.HOME
+        self.target_item = None
+        self.fetch_payment = (price, exclude)
         self.path = path
 
         if not path:
@@ -575,7 +639,7 @@ class Human:
         False when there is nothing to do this time.
         '''
         if world.territories.of(self.id) is not None:
-            return False
+            return self._expand(world)
 
         # A worker does not seek power while employed; breaking away is
         # disobedience, which comes later.
@@ -596,6 +660,33 @@ class Human:
             return self.start_crafting(Item.SPEAR)
 
         return self._go_claim(world)
+
+    def _expand(self, world):
+        '''
+        A ruler grows over the nearest free source of their resource.
+        '''
+        if not self.expanding:
+            if world.rng.random() >= self.ambition * EXPAND_CHANCE:
+                return False
+
+            self.expanding = True
+
+        item = world.territories.of(self.id).item
+        path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item))
+
+        # No free source of it is left anywhere: nothing to grow over.
+        if path is None:
+            self.expanding = False
+            return False
+
+        self.goal = Goal.CLAIM
+        self.target_item = item
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
 
     def _go_claim(self, world):
         territories = world.territories
@@ -652,8 +743,12 @@ class Human:
 
         return can_gather(world, x, y, item) and may_gather(world, self, x, y, for_ruler)
 
-    def _go_gather(self, item, world):
-        path = find_path(world, self.tile, lambda x, y: self._may_gather_at(world, x, y, item))
+    def _gather_path(self, item, world):
+        return find_path(world, self.tile, lambda x, y: self._may_gather_at(world, x, y, item))
+
+    def _go_gather(self, item, world, path=None):
+        if path is None:
+            path = self._gather_path(item, world)
 
         if path is None:
             return False
@@ -727,9 +822,16 @@ class Human:
         if self.goal is Goal.JOIN:
             self._join(world)
 
-        if self.goal is Goal.CLAIM and may_claim(world, self) and claimable_source(world, x, y, self.target_item):
-            world.territories.claim(self.id, self.target_item, (x, y))
-            self.aspiring = False
+        if self.goal is Goal.HOME and self.fetch_payment is not None:
+            self._fetch_payment(world)
+
+        if self.goal is Goal.CLAIM and claimable_source(world, x, y, self.target_item):
+            if self.expanding and may_extend(world, self):
+                world.territories.extend(world.territories.of(self.id), (x, y))
+                self.expanding = False
+            elif not self.expanding and may_claim(world, self):
+                world.territories.claim(self.id, self.target_item, (x, y))
+                self.aspiring = False
 
         # The target was gone (someone else harvested it first): a short
         # rest, then the human decides again.
@@ -768,6 +870,23 @@ class Human:
             return
 
         self._rest(world)
+
+    def _fetch_payment(self, world):
+        price, exclude = self.fetch_payment
+        self.fetch_payment = None
+        territory = self._own_territory(world)
+
+        if territory is None or not self._at_home(world):
+            return
+
+        payment = choose_payment(world, territory.store, price, exclude=exclude)
+
+        if payment is None:
+            return
+
+        for good, units in payment.items():
+            moved = self.inventory.add(good, units)
+            territory.store.remove(good, moved)
 
     def _join(self, world):
         territory = world.territories.get(self.trade_with)

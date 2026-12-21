@@ -244,6 +244,7 @@ Cada humano nasce com uma ambição de 0 a 1, sorteada pela semente e elevada ao
 - Entre armados, o reconhecimento é automático por enquanto: as regras de conflito ainda estão abertas.
 - **Lei da sociedade:** ninguém coleta no território de outro. Atravessar é permitido. Os humanos obedecem; a desobediência vem depois.
 - Um território acaba quando seu governante morre, e seus tiles ficam livres. A transferência de um território para outro dono está pronta para a desobediência.
+- **Crescimento:** quando está tranquilo, um governante pode decidir crescer, com a mesma chance proporcional à ambição. Ele vai pessoalmente, armado, até a fonte livre mais próxima do seu recurso e anexa mais um quadrado de 10 × 10 ao redor dela. Um território pode acabar em partes separadas; seu estoque continua no primeiro centro. Ele para de crescer quando não resta nenhuma fonte livre do seu recurso.
 
 Cada território tem uma cor, mostrada como preenchimento semitransparente e contorno; o contorno do governante assume essa cor. O código está em `src/simulation/territory/`.
 
@@ -253,7 +254,7 @@ Sem escambo, as reivindicações decidiam quem vivia: em alguns mundos, todos os
 
 Um recurso com governante vale 5; um sem governante vale 1. Os preços são os mesmos para todos, então entre governantes seus recursos valem o mesmo, como na seção 3.3. Produtos valem seus insumos: o pão vale trigo mais água, a lança vale pedra mais madeira. O código está em `src/simulation/economy/`.
 
-- **Estoque:** cada território tem um estoque no centro, marcado por uma bandeira. O governante o mantém abastecido com 6 unidades do seu recurso, tira dele o que precisa para comer e beber, e carrega 2 pedras ou madeiras para pagar o que compra. Os pagamentos entram no estoque, que não tem limite: a riqueza se acumula.
+- **Estoque:** cada território tem um estoque no centro, marcado por uma bandeira. O governante o mantém abastecido com 20 unidades do seu recurso, tira dele o que precisa para comer e beber, e carrega 2 pedras ou madeiras para pagar o que compra. Um governante sem nada para pagar volta para buscar no estoque. Os pagamentos entram no estoque, que não tem limite: a riqueza se acumula.
 - **Compra:** um humano que não consegue coletar comida ou água onde pode vai ao estoque mais próximo que tenha e compra até completar a reserva. Paga com os bens que cobrem o preço com o menor excedente e depois com menos unidades; não há troco. Comida nunca é paga com comida, nem água com água, e lanças nunca são oferecidas.
 - **Pagar sem moeda:** um humano sem nada para oferecer coleta recursos livres (água, madeira, pedra, trigo, nessa ordem) para pagar. Quando os quatro recursos têm governante, os desarmados não têm mais o que oferecer: é aí que entra o trabalho em troca de proteção (seção 4).
 
@@ -270,7 +271,9 @@ Ninguém escolhe trabalhar para outro por preferência. Um humano desarmado só 
 - **Fim:** se o estoque do governante não consegue alimentar o trabalhador e nada mais funciona, o trabalhador vai embora e procura outro governante. Quando o governante morre, os trabalhadores ficam livres.
 - Trabalhadores não buscam poder enquanto estão empregados; romper é desobediência (seção 7).
 
-Os trabalhadores são desenhados com a cor do território do governante. O mecanismo é coberto por testes, mas nos mundos gerados ele ainda não é acionado, nem depois de 60 minutos: uma reivindicação toma só um quadrado de 10 × 10, restam fontes livres no resto do mapa, e os desarmados se viram coletando e comprando.
+Os trabalhadores são desenhados com a cor do território do governante.
+
+O trabalho só aparece depois que os territórios crescem sobre todas as fontes livres do que os desarmados precisam. Sem crescimento, ele nunca aparecia, nem depois de 60 minutos: restavam fontes livres no resto do mapa. Com crescimento, em 10 sementes ao longo de 60 minutos, surgiram trabalhadores em 5, entre 41 e 54 minutos, quase sempre para o governante do trigo. A água é a última a ser tomada: os lagos têm centenas de tiles de margem, e a velocidade depende da ambição de quem governa a água. Em 4 sementes houve mortes, quase todas de sede ou fome a caminho de fontes livres ou estoques distantes; no pior caso, só 4 dos 12 sobreviveram.
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 | Controle | Ação |
@@ -292,7 +295,7 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 - [x] Implementar fabricação de lanças e produção de pão.
 - [x] Implementar reivindicação e transferência de territórios.
 - [x] Implementar escambo e preços inicialmente determinados pela força.
-- [x] Implementar trabalho em troca de proteção (ainda não é acionado nos mundos gerados).
+- [x] Implementar trabalho em troca de proteção.
 - [ ] Implementar a instituição econômica quando houver quatro governantes.
 - [ ] Permitir ações que contrariem as regras sociais e mudanças de propriedade.
 
@@ -331,6 +334,8 @@ A civilização não é o ponto de partida da simulação. É o resultado das re
 | 2026-12-21 | Compradores pagam com o menor excedente e não recebem troco; comida nunca é paga com comida, nem água com água. |
 | 2026-12-21 | Só uma necessidade urgente sem outra saída leva os desarmados a trabalhar para um governante. Proteção, por enquanto, é acesso ao território e ao estoque. |
 | 2026-12-21 | Trabalhadores coletam para o estoque do governante e retiram dele só a sua reserva. Não buscam poder enquanto empregados. |
+| 2026-12-21 | Territórios crescem: um governante pode reivindicar, pessoalmente, mais um quadrado de 10 × 10 ao redor de uma fonte livre do seu recurso. |
+| 2026-12-21 | Um governante mantém 20 unidades no estoque e volta para buscar bens quando não tem com o que pagar. |
 | 2026-12-21 | O monopólio do pão só começa depois que um humano de outro território usa trigo para plantar; a partir daí, todos passam a negociar pão no lugar do próprio trigo. |
 | 2026-12-21 | A pedra é finita (8 unidades por pedra); a água nunca acaba; árvores e trigo voltam a crescer depois da colheita. |
 | 2026-12-21 | Um humano carrega até 10 unidades e mantém uma reserva de 2 águas e 2 trigos. |

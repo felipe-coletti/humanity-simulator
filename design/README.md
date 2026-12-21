@@ -244,6 +244,7 @@ Each human is born with an ambition from 0 to 1, drawn from the seed and squared
 - Between the armed, recognition is automatic for now: conflict rules are still open.
 - **Law of society:** nobody gathers in someone else's territory. Walking through is allowed. Humans obey; disobedience comes later.
 - A territory ends when its ruler dies, and its tiles are free again. Transferring a territory to someone else is ready for disobedience.
+- **Growth:** when calm, a ruler may decide to grow, with the same chance proportional to ambition. It goes in person, armed, to the nearest free source of its own resource and adds another 10 × 10 square around it. A territory may end up in separate pieces; its store stays at the first center. It stops growing once no free source of its resource is left.
 
 Each territory has a color, shown as a semi-transparent fill and a border; a ruler's outline takes that color. The code is in `src/simulation/territory/`.
 
@@ -253,7 +254,7 @@ Without barter, claims decided who lived: in some worlds every wheat field ended
 
 A resource with a ruler is worth 5; one without is worth 1. Prices are the same for everyone, so between rulers their resources are worth the same, as in section 3.3. Products are worth their inputs: bread is wheat plus water, a spear is stone plus wood. The code is in `src/simulation/economy/`.
 
-- **Store:** each territory has a store at its center, marked by a flag. The ruler keeps it stocked with 6 units of their resource, takes from it what it needs to eat and drink, and carries 2 stone or wood to pay for what it buys. Payments go into the store, which has no limit: wealth piles up.
+- **Store:** each territory has a store at its center, marked by a flag. The ruler keeps it stocked with 20 units of their resource, takes from it what it needs to eat and drink, and carries 2 stone or wood to pay for what it buys. A ruler with nothing to pay with goes home to take it from the store. Payments go into the store, which has no limit: wealth piles up.
 - **Buying:** a human who cannot gather food or water where it may goes to the nearest store that has some and buys up to its reserve. It pays with the goods that cover the price with the least overpayment, then the fewest units; there is no change. Food is never paid with food, nor water with water, and spears are never offered.
 - **Paying without money:** a human with nothing to offer gathers free resources (water, wood, stone, wheat, in that order) to pay with. Once all four resources have rulers, the unarmed have nothing left to offer: that is where labor for protection comes in (section 4).
 
@@ -270,7 +271,9 @@ Nobody chooses to work for someone else out of preference. An unarmed human offe
 - **End:** if the ruler's store cannot feed the worker and nothing else works, the worker leaves and looks for another ruler. When the ruler dies, the workers are free.
 - Workers do not seek power while employed; breaking away is disobedience (section 7).
 
-Workers are drawn with the color of their ruler's territory. The mechanism is covered by tests, but in generated worlds it does not trigger yet, even after 60 minutes: a claim takes only a 10 × 10 square, free sources remain elsewhere on the map, and the unarmed get by gathering and buying.
+Workers are drawn with the color of their ruler's territory.
+
+Labor appears only once territories have grown over every free source of what the unarmed need. Without growth it never did, even after 60 minutes: free sources remained elsewhere on the map. With growth, in 10 seeds over 60 minutes, workers appeared in 5, between 41 and 54 minutes, mostly for the wheat ruler. Water is the last to be taken: lakes have hundreds of shore tiles, and how fast they fall depends on the ambition of whoever rules water. In 4 seeds some humans died, mostly of thirst or hunger on the way to distant free sources or stores; in the worst, only 4 of 12 survived.
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
 | Control | Action |
@@ -292,7 +295,7 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 - [x] Implement spear making and bread production.
 - [x] Implement territory claims and transfers.
 - [x] Implement barter and prices initially set by force.
-- [x] Implement labor in exchange for protection (does not trigger yet in generated worlds).
+- [x] Implement labor in exchange for protection.
 - [ ] Implement the economic institution once there are four rulers.
 - [ ] Allow actions that break social rules, and changes of ownership.
 
@@ -331,6 +334,8 @@ Civilization is not the starting point of the simulation. It is the result of th
 | 2026-12-21 | Buyers pay with the least overpayment and get no change; food is never paid with food, nor water with water. |
 | 2026-12-21 | Only an urgent need with no other way out leads the unarmed to work for a ruler. Protection, for now, is access to the territory and the store. |
 | 2026-12-21 | Workers gather for the ruler's store and take from it only their reserve. They do not seek power while employed. |
+| 2026-12-21 | Territories grow: a ruler may claim, in person, another 10 × 10 square around a free source of its own resource. |
+| 2026-12-21 | A ruler keeps 20 units in the store, and goes home for goods when it has nothing to pay with. |
 | 2026-12-21 | The bread monopoly begins only after a human from another territory uses wheat to plant; from then on, everyone trades bread in place of their own wheat. |
 | 2026-12-21 | Stone is finite (8 units per stone); water never runs out; trees and wheat regrow after harvest. |
 | 2026-12-21 | A human carries up to 10 units and keeps a reserve of 2 water and 2 wheat. |

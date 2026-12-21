@@ -31,6 +31,14 @@ def may_claim(world, human):
     return human.armed and world.territories.of(human.id) is None
 
 
+def may_extend(world, human):
+    '''
+    A ruler grows their territory by the same means they claimed it:
+    armed, and in person.
+    '''
+    return human.armed and world.territories.of(human.id) is not None
+
+
 def claimable_source(world, x, y, item):
     '''
     A free tile that is a source of the item: a stone, a tree or wheat,

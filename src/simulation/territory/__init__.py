@@ -2,7 +2,7 @@
 Claims, borders and the rules of society about territory.
 '''
 
-from simulation.territory.rules import claimable_source, may_claim, may_gather
+from simulation.territory.rules import claimable_source, may_claim, may_extend, may_gather
 from simulation.territory.territory import CLAIM_SIZE, Territories, Territory
 
 __all__ = [
@@ -11,5 +11,6 @@ __all__ = [
     'Territory',
     'claimable_source',
     'may_claim',
+    'may_extend',
     'may_gather'
 ]

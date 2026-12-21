@@ -165,6 +165,16 @@ class SeedsTest(unittest.TestCase):
         self.assertTrue(self.seller.inventory.has(Item.WOOD))
         self.assertIsNotNone(self.world.bread_monopoly)
 
+    def test_reserve_wheat_only_for_bread(self):
+        seller = add_human(self.world, 9, 9)
+        seller.inventory.add(Item.WHEAT, 2)
+
+        self.assertEqual(seller.spare_wheat(), 0)
+        self.assertIsNone(self.ruler._seed_payment(self.world, seller))
+
+        self.ruler.inventory.add(Item.BREAD, 1)
+        self.assertEqual(self.ruler._seed_payment(self.world, seller), {Item.BREAD: 1})
+
     def test_with_free_wheat_around_they_do_not_buy(self):
         self.world.add_resource(ResourceKind.WHEAT, 15, 15, 2)
 

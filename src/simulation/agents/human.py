@@ -674,19 +674,20 @@ class Human:
 
     def _go_buy_seeds(self, world):
         '''
-        Walks to the nearest free human with wheat to spare, paying from
+        Walks to the nearest free human who would sell wheat, paying from
         what it carries or, without enough, fetching the payment from
         its store first.
         '''
         price = value(world, Item.WHEAT)
+        has_bread = self.inventory.has(Item.BREAD)
 
-        if choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None:
+        if not has_bread and choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None:
             return self._go_fetch_payment(world, price, (Item.WHEAT,))
 
         sellers = {}
 
         for human in world.humans:
-            if human is not self and human.alive and human._free(world) and human.spare_wheat() > 0:
+            if human is not self and human.alive and human._free(world) and self._seed_payment(world, human):
                 sellers.setdefault(human.tile, human)
 
         if not sellers:
@@ -716,13 +717,16 @@ class Human:
         seller = next((h for h in world.humans if h.id == self.trade_with), None)
         self.trade_with = None
 
-        if seller is None or not seller.alive or not seller._free(world) or seller.spare_wheat() <= 0:
+        if seller is None or not seller.alive or not seller._free(world):
+            return False
+
+        payment = self._seed_payment(world, seller)
+
+        if payment is None:
             return False
 
         if abs(seller.x - self.x) > SEED_REACH or abs(seller.y - self.y) > SEED_REACH:
             return None
-
-        payment = choose_payment(world, self.inventory, value(world, Item.WHEAT), exclude=(Item.WHEAT,))
 
         # The seller must be able to carry what it is paid.
         if payment is None or sum(payment.values()) - 1 > seller.inventory.space:
@@ -738,6 +742,20 @@ class Human:
         world.trades += 1
 
         return True
+
+    def _seed_payment(self, world, seller):
+        '''
+        What the seller accepts for one wheat: any fair payment for
+        wheat beyond their food reserve, and, for wheat from the
+        reserve, only bread, which feeds more.
+        '''
+        if seller.spare_wheat() > 0:
+            return choose_payment(world, self.inventory, value(world, Item.WHEAT), exclude=(Item.WHEAT,))
+
+        if seller.inventory.has(Item.WHEAT) and self.inventory.has(Item.BREAD):
+            return {Item.BREAD: 1}
+
+        return None
 
     def spare_wheat(self):
         '''

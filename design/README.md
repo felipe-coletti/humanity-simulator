@@ -298,7 +298,7 @@ Over 60 minutes in 10 seeds, the institution was founded in 9, between 191 and 4
 
 So a ruler stocks according to the price: under the institution, the target is 20 times the price of their resource, up to 200. A dear resource draws supply, as owners would want to sell more of it. Rulers with workers do not restock; their workers fill the store.
 
-A human pays all at once, with what it carries, and there is no change. When a good costs more than someone can carry of the cheapest one, it cannot be bought at all: in one seed three stone rulers starved holding 9 water while wheat cost 9.77. Credit at the store now solves this (see Credit), until a financial institution takes over prices and credit.
+A human pays all at once, with what it carries, and there is no change. When a good costs more than someone can carry of the cheapest one, it cannot be bought at all: in one seed three stone rulers starved holding 9 water while wheat cost 9.77. Credit at the store now solves this, and the institution takes credit over at the first default (see Credit).
 
 Over 30 seeds and 60 minutes, with the stock following the price and no claims over others' land: 305 of 360 humans survived (287 before both changes), no world fell to 6 survivors or fewer (4 before), and the highest raw price was 16.7 (82 before). Labor became rare: workers at 60 minutes in 3 worlds (22 before). Each change reduces it: with fuller stores buying is easier, and without overlapping claims some shore stays free for good, so the unarmed can always drink and buy food with water.
 
@@ -356,9 +356,17 @@ Every store keeps an account for each human: credit when they paid more than the
 - **Owing:** whoever cannot pay may buy on credit if the ruler, or one of its guards, would beat them; a guard of the ruler, only if the ruler would. Rulers of other territories never owe. The buyer pays what it has and owes the rest; one debt at a time.
 - **Collecting:** a debt falls due 180 seconds later. The ruler walks to the debtor, if it can still make them pay, and takes everything they carry, spear included, into the store. What is still owed, the debtor pays working for the ruler: each unit it gathers pays its price, and the debt paid, it is free again.
 
-The HUD counts debtors on the society line and shows a store's accounts on its tile.
+**The financial institution.** There is still one institution per map: at the first default, a debt fallen due that its ruler can no longer collect because the debtor became too strong, the economic institution takes over credit as well. Defaults before it exists are only counted.
+
+- **One account per human,** valid at every store: credit earned at one store pays at another, and a debt at one store means no credit at any.
+- **A limit:** no one owes a store more than a worker would pay gathering its resource until the debt falls due: 8 units a minute, as measured, times 180 seconds, times the resource's price.
+- The store that sold on credit still collects, by force, and debts owed to a territory end with it. There is no interest.
+
+The HUD shows on its own line who keeps credit, the debtors and the defaults, and a store's accounts on its tile.
 
 Over 30 seeds and 60 minutes there were 545 sales on credit in 27 worlds and 172 debts collected. Almost every collection paid the debt in full: only one debtor had to work it off. Trades went from 3153 to 5649, workers from 99 to 80 and survival from 314 to 316 of 360; credit is now a way to survive besides working for a ruler.
+
+With the financial institution, over the same 30 seeds there were 9 defaults, and the institution took over credit in 6 worlds, between 845 and 2853 seconds; one world without an institution had 3 defaults. The limit never refused a sale: debts stay small, at most about 6. 546 sales on credit, 165 collections, 5566 trades and 316 survivors: almost nothing else changed.
 
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
@@ -453,3 +461,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-21 | Strength is individual (inborn, doubled by a spear, lowered by hunger and thirst); fights are duels in sequence, and anyone near takes the side that gives them the most expected gain. |
 | 2026-12-21 | Rulers arm guards only while they would beat all of them together; guards escort, keep watch, fight by interest and may turn on their ruler. |
 | 2026-12-21 | Stores sell on credit to whom the ruler or its guards would beat (a guard, only if the ruler would): the buyer pays what it has and owes the rest, overpaying leaves credit, and a debt due after 180 seconds is collected by taking what the debtor carries and the rest in work. Accounts belong to the store. |
+| 2026-12-21 | At the first default the economic institution also takes over credit: one account per human valid at every store, and no one owes more than a worker would pay until the debt falls due. No interest for now. |

@@ -87,17 +87,22 @@ def trade(world, buyer, store, item, exclude=(), free=False, account=None):
 
     price = value(world, item)
     exclude = (item, *exclude)
-    credit = max(0.0, balance(*account)) if account else 0.0
+    credit = max(0.0, balance(world, *account)) if account else 0.0
     payment = choose_payment(world, buyer, max(0.0, price - credit), exclude=exclude, free=free)
 
     if payment is None:
-        if account is None or not may_owe(world, *account):
+        if account is None:
             return False
 
         payment = {
             good: units for good, units in buyer.items()
             if tradable(world, good, free) and good not in exclude
         }
+        owing = price - sum(value(world, good) * units for good, units in payment.items())
+
+        if not may_owe(world, *account, owing=owing):
+            return False
+
         world.credit_sales += 1
 
     for good, units in payment.items():

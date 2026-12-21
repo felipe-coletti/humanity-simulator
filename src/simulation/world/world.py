@@ -50,9 +50,20 @@ class World:
         # Spears rulers gave to their guards.
         self.guards_armed = 0
 
-        # Sales on credit, and debts collected by force.
+        # Sales on credit, debts collected by force, and debts fallen
+        # due that could not be collected.
         self.credit_sales = 0
         self.collections = 0
+        self.defaults = 0
+        self.defaulted = set()
+
+        # Time the institution took over credit, and from then on one
+        # account per human, the time each debt falls due and the
+        # territory it is owed to.
+        self.financial = None
+        self.accounts = {}
+        self.due = {}
+        self.creditors = {}
 
         # Time the bread monopoly began: once a ruler of something else
         # plants wheat, wheat leaves trade and only bread is sold.
@@ -107,6 +118,10 @@ class World:
         return self.resources.pop((x, y), None)
 
     def update(self, dt):
+        # Imported here: the world package must not import the economy
+        # at load time.
+        from simulation.economy.credit import close, forget, watch_defaults
+
         self.time += dt
 
         for node in self.resources.values():
@@ -118,9 +133,6 @@ class World:
             if not human.alive and not human.buried:
                 self.bury(human)
 
-                # Imported here: the world package must not import the
-                # economy at load time.
-                from simulation.economy.credit import forget
                 forget(self, human)
 
         use_up_graves(self)
@@ -130,10 +142,12 @@ class World:
         for territory in list(self.territories):
             if not self.human(territory.owner).alive:
                 self.territories.release(territory)
+                close(self, territory)
 
                 for human in self.humans:
                     if human.employer == territory.owner:
                         human.employer = None
+                        human.bound = False
 
         # Imported here: institutions depend on the economy, which the
         # world package must not import at load time.
@@ -142,6 +156,8 @@ class World:
         if should_found(self):
             founders = tuple(sorted(t.owner for t in self.territories))
             self.institution = Institution(self.time, founders)
+
+        watch_defaults(self)
 
     def bury(self, human):
         '''

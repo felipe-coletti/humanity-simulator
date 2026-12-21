@@ -298,7 +298,7 @@ Em 10 sementes ao longo de 60 minutos, a instituição foi fundada em 9, entre 1
 
 Por isso, o governante estoca conforme o preço: sob a instituição, a meta é 20 vezes o preço do seu recurso, até 200. Um recurso caro atrai oferta, como um dono que quer vender mais dele. Governantes com trabalhadores não repõem o estoque; seus trabalhadores o enchem.
 
-Um humano paga tudo de uma vez, com o que carrega, e não há troco. Quando um bem custa mais do que alguém consegue carregar do mais barato, ele não pode ser comprado: em uma semente, três governantes da pedra morreram de fome com 9 águas enquanto o trigo custava 9,77. O crédito no estoque agora resolve isso (veja Crédito), até que uma instituição financeira passe a controlar os preços e o crédito.
+Um humano paga tudo de uma vez, com o que carrega, e não há troco. Quando um bem custa mais do que alguém consegue carregar do mais barato, ele não pode ser comprado: em uma semente, três governantes da pedra morreram de fome com 9 águas enquanto o trigo custava 9,77. O crédito no estoque agora resolve isso, e a instituição assume o crédito no primeiro calote (veja Crédito).
 
 Em 30 sementes ao longo de 60 minutos, com o estoque seguindo o preço e sem reivindicações sobre a terra de outros: sobreviveram 305 dos 360 humanos (287 antes das duas mudanças), nenhum mundo caiu para 6 sobreviventes ou menos (4 antes), e o maior preço de um recurso bruto foi 16,7 (82 antes). O trabalho ficou raro: trabalhadores aos 60 minutos em 3 mundos (22 antes). Cada mudança o reduz: com estoques mais cheios, comprar fica mais fácil, e sem reivindicações sobrepostas parte da margem fica livre para sempre, então os desarmados sempre podem beber e comprar comida com água.
 
@@ -356,9 +356,17 @@ Cada estoque guarda uma conta para cada humano: crédito quando ele pagou mais q
 - **Dever:** quem não consegue pagar pode comprar fiado se o governante, ou um dos seus guardas, o venceria; um guarda do governante, só se o governante o venceria. Governantes de outros territórios nunca devem. O comprador paga o que tem e deve o resto; uma dívida por vez.
 - **Cobrar:** a dívida vence 180 segundos depois. O governante vai até o devedor, se ainda consegue fazê-lo pagar, e leva para o estoque tudo o que ele carrega, lança inclusive. O que ainda faltar, o devedor paga trabalhando para o governante: cada unidade que coleta paga o seu preço, e, quitada a dívida, ele fica livre de novo.
 
-O HUD conta os devedores na linha da sociedade e mostra as contas de um estoque no seu tile.
+**A instituição financeira.** Continua havendo uma só instituição por mapa: no primeiro calote, uma dívida vencida que o governante não consegue mais cobrar porque o devedor ficou forte demais, a instituição econômica passa a controlar também o crédito. Calotes antes de ela existir só são contados.
+
+- **Uma conta por humano,** válida em todos os estoques: crédito ganho num estoque paga em outro, e uma dívida num estoque impede fiado em qualquer um.
+- **Um limite:** ninguém deve a um estoque mais do que um trabalhador pagaria coletando o seu recurso até a dívida vencer: 8 unidades por minuto, como medido, vezes 180 segundos, vezes o preço do recurso.
+- O estoque que vendeu fiado continua cobrando, à força, e as dívidas com um território acabam com ele. Não há juros.
+
+O HUD mostra numa linha própria quem controla o crédito, os devedores e os calotes, e as contas de um estoque no seu tile.
 
 Em 30 sementes ao longo de 60 minutos houve 545 vendas fiado em 27 mundos e 172 dívidas cobradas. Quase toda cobrança quitou a dívida inteira: só um devedor precisou pagar trabalhando. As trocas foram de 3153 para 5649, os trabalhadores de 99 para 80 e a sobrevivência de 314 para 316 dos 360; o crédito virou um jeito de sobreviver além de trabalhar para um governante.
+
+Com a instituição financeira, nas mesmas 30 sementes houve 9 calotes, e a instituição assumiu o crédito em 6 mundos, entre 845 e 2853 segundos; um mundo sem instituição teve 3 calotes. O limite nunca recusou uma venda: as dívidas ficam pequenas, no máximo cerca de 6. 546 vendas fiado, 165 cobranças, 5566 trocas e 316 sobreviventes: quase nada mais mudou.
 
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
@@ -453,3 +461,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-21 | A força é individual (inata, dobrada pela lança, reduzida pela fome e pela sede); lutas são duelos em sequência, e quem está perto toma o lado que lhe dá mais ganho esperado. |
 | 2026-12-21 | Governantes só armam guardas enquanto venceriam todos eles juntos; guardas escoltam, vigiam, lutam por interesse e podem se voltar contra o governante. |
 | 2026-12-21 | Estoques vendem fiado a quem o governante ou os seus guardas venceriam (um guarda, só se o governante o venceria): o comprador paga o que tem e deve o resto, pagar a mais deixa crédito, e uma dívida vencida após 180 segundos é cobrada levando o que o devedor carrega e o resto em trabalho. As contas são do estoque. |
+| 2026-12-21 | No primeiro calote a instituição econômica assume também o crédito: uma conta por humano válida em todos os estoques, e ninguém deve mais do que um trabalhador pagaria até a dívida vencer. Sem juros por enquanto. |

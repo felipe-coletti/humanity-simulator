@@ -4,7 +4,7 @@ from enum import Enum
 
 from simulation.economy import Inventory, Item
 from simulation.economy.barter import choose_payment, tradable, trade
-from simulation.economy.credit import DEBT_TERM, balance, enforceable, may_owe, settle
+from simulation.economy.credit import balance, creditor, enforceable, may_owe, overdue, postpone, settle
 from simulation.economy.prices import value
 from simulation.territory.conflict import fight, guards_of, keeps
 from simulation.territory.rules import attached_source, claimable_source, is_source, may_buy, may_claim, may_extend, may_gather
@@ -774,14 +774,8 @@ class Human:
 
         debtors = {}
 
-        for human in world.humans:
-            if (
-                human.alive and human is not self
-                and balance(territory, human) < 0
-                and territory.due.get(human.id, float('inf')) <= world.time
-                and human.employer != self.id
-                and enforceable(world, territory, human)
-            ):
+        for human in overdue(world, territory):
+            if human is not self and human.employer != self.id and enforceable(world, territory, human):
                 debtors.setdefault(human.tile, human)
 
         if not debtors:
@@ -818,7 +812,7 @@ class Human:
         debtor = next((h for h in world.humans if h.id == self.collect_from), None)
         self.collect_from = None
 
-        if territory is None or debtor is None or not debtor.alive or balance(territory, debtor) >= 0:
+        if territory is None or debtor is None or not debtor.alive or creditor(world, territory, debtor) is not territory:
             return True
 
         if abs(debtor.x - self.x) > 1.5 or abs(debtor.y - self.y) > 1.5:
@@ -839,7 +833,7 @@ class Human:
         world.collections += 1
         settle(world, territory, debtor, taken)
 
-        if balance(territory, debtor) < 0:
+        if balance(world, territory, debtor) < 0:
             debtor.employer = self.id
             debtor.bound = True
             debtor.defiant = False
@@ -848,7 +842,7 @@ class Human:
             debtor._rest(world)
 
             # If it runs away, the debt falls due again.
-            territory.due[debtor.id] = world.time + DEBT_TERM
+            postpone(world, territory, debtor)
 
         self._rest(world)
 
@@ -1365,7 +1359,7 @@ class Human:
             if may_owe(world, territory, self):
                 return True
 
-            price -= max(0.0, balance(territory, self))
+            price -= max(0.0, balance(world, territory, self))
 
         return choose_payment(world, self.inventory, price, exclude=self._not_to_pay_with(world, attribute), free=self._free(world)) is not None
 
@@ -1756,7 +1750,7 @@ class Human:
                 territory.store.add(item, gained)
 
                 # A debtor's work pays its debt.
-                if balance(territory, self) < 0:
+                if creditor(world, territory, self) is territory:
                     settle(world, territory, self, gained * value(world, item))
 
             self._rest(world)

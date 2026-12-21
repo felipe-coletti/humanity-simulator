@@ -1,5 +1,6 @@
 import pygame
 
+from simulation.economy.credit import accounts_at, debtors
 from simulation.economy.prices import price_list
 
 from settings import TEXT_COLOR
@@ -26,6 +27,7 @@ class HUD:
             f'   trades {world.trades}',
             self._prices(world),
             self._society(world),
+            self._credit(world),
             *self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
         ]
 
@@ -62,8 +64,10 @@ class HUD:
             stock = ', '.join(f'{item.value} {count}' for item, count in territory.store.items())
             lines.append(f'    store: {stock or "empty"}')
 
-            if territory.ledger:
-                accounts = ', '.join(f'human {id} {owed:+.1f}' for id, owed in sorted(territory.ledger.items()))
+            shown = accounts_at(world, territory)
+
+            if shown:
+                accounts = ', '.join(f'human {id} {owed:+.1f}' for id, owed in shown)
                 lines.append(f'    accounts: {accounts}')
 
         for human in world.humans_at(x, y):
@@ -92,6 +96,12 @@ class HUD:
         return f'{source}: {prices}'
 
     @staticmethod
+    def _credit(world):
+        keeper = 'per store' if world.financial is None else f'by the institution since {world.financial:.0f}s'
+
+        return f'credit {keeper} · debtors {debtors(world)} · defaults {world.defaults}'
+
+    @staticmethod
     def _society(world):
         monopoly = 'no bread monopoly' if world.bread_monopoly is None else f'bread monopoly since {world.bread_monopoly:.0f}s'
 
@@ -99,7 +109,6 @@ class HUD:
             f'{monopoly} · rules broken {world.broken_rules} · workers caught {world.caught}'
             f' · conflicts {world.conflicts} · owners changed {world.owners_changed}'
             f' · guards {sum(1 for human in world.humans if human.alive and human.guard)}'
-            f' · debtors {sum(1 for territory in world.territories for owed in territory.ledger.values() if owed < 0)}'
         )
 
     @staticmethod

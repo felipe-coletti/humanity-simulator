@@ -387,6 +387,8 @@ The HUD counts births, shows each human's sex, mother and heir, and draws childr
 
 Over 4 seeds and 60 minutes there were between 88 and 174 births per world, and the population grew from 12 to between 16 and 111. Over longer runs it grows faster still, up to 328 at 3 hours 45 minutes in one world, with most deaths from thirst and hunger, children included. Heirs did not inherit yet: of the rulers who died, most had an adult heir who was still unarmed.
 
+With conception as a chance and pregnancy costing food, over 6 seeds and 3 hours the worlds split in two. In three the population fell to between 3 and 7, through fights and hunger, as it did before births. In one it held at about 22. In two farming took off: wheat went from 53 plants to 523 in 2 hours 30 minutes, with 170 loaves in the stores, and the population followed, to 178 and 310 at 3 hours. For now both are accepted: a society may fail, and with food to spare it grows until land or water run short.
+
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
 The simulation advances in fixed steps of 0.1 seconds, however fast the frames come: a seed tells the same story on any machine and at any frame rate. Everything that happens is recorded as an event, with its time, its kind and the ids of who and what took part: trades, sales on credit, collections, defaults, broken rules, thefts, claims, fights, changes of owner, armed guards, pregnancies, births, deaths, inheritances and the founding of the institutions and of the bread monopoly. The HUD counts, measurements and tests read the events, and a history of the world can be told from them. The code is in `src/simulation/world/events.py`.

@@ -387,6 +387,8 @@ O HUD conta os nascimentos, mostra o sexo, a mãe e o herdeiro de cada humano, e
 
 Em 4 sementes e 60 minutos houve entre 88 e 174 nascimentos por mundo, e a população foi de 12 para entre 16 e 111. Em execuções mais longas cresce ainda mais rápido, até 328 em 3 horas e 45 minutos num mundo, com a maioria das mortes por sede e fome, inclusive de crianças. Nenhum herdeiro herdou ainda: dos governantes que morreram, a maioria tinha um herdeiro adulto ainda desarmado.
 
+Com a concepção como chance e a gravidez custando comida, em 6 sementes e 3 horas os mundos se dividiram em dois. Em três a população caiu para entre 3 e 7, por lutas e fome, como já caía antes dos nascimentos. Em um ficou em cerca de 22. Em dois a agricultura decolou: o trigo foi de 53 pés para 523 em 2 horas e 30 minutos, com 170 pães nos estoques, e a população acompanhou, até 178 e 310 em 3 horas. Por enquanto os dois casos ficam: uma sociedade pode fracassar, e com comida de sobra cresce até faltar terra ou água.
+
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 A simulação avança em passos fixos de 0,1 segundo, qualquer que seja a velocidade dos quadros: uma semente conta a mesma história em qualquer máquina e a qualquer taxa de quadros. Tudo o que acontece é registrado como um evento, com o momento, o tipo e os ids de quem e do que participou: trocas, vendas fiado, cobranças, calotes, regras quebradas, roubos, reivindicações, lutas, trocas de dono, guardas armados, gravidezes, nascimentos, mortes, heranças e a fundação das instituições e do monopólio do pão. As contagens do HUD, as medições e os testes leem os eventos, e a história do mundo pode ser contada a partir deles. O código está em `src/simulation/world/events.py`.

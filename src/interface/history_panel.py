@@ -12,8 +12,8 @@ MARGIN = 8
 LINE_HEIGHT = 18
 WIDTH = 380
 
-# Below the HUD's five fixed lines; above its line of controls.
-TOP = MARGIN + 5 * LINE_HEIGHT + MARGIN
+# Below the HUD's top line; above its line of controls.
+TOP = MARGIN + LINE_HEIGHT + MARGIN
 BOTTOM = MARGIN + LINE_HEIGHT + MARGIN
 
 TITLE = 'History (H to close, wheel to scroll)'

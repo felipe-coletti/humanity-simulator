@@ -2,6 +2,7 @@ import pygame
 
 from interface.history_panel import HistoryPanel
 from interface.hud import HUD
+from interface.info_panel import InfoPanel
 from interface.menu import Menu
 from interface.observer import Observer
 from rendering.camera import Camera
@@ -49,6 +50,7 @@ class Game:
         self.rain = Rain(len(self.sprites.rain))
         self.hud = HUD()
         self.history_panel = HistoryPanel()
+        self.info_panel = InfoPanel()
 
         # The game starts at the menu, where the seed is chosen.
         self.menu = Menu()
@@ -100,6 +102,8 @@ class Game:
                     self.running = False
                 elif event.key == pygame.K_SPACE:
                     self.paused = not self.paused
+                elif event.key == pygame.K_i:
+                    self.info_panel.toggle()
                 elif event.key == pygame.K_h:
                     self.history_panel.toggle()
                 elif event.key == pygame.K_r:
@@ -143,16 +147,13 @@ class Game:
             )
         )
 
-        self.hud.draw(
-            self.screen,
-            self.world,
-            self.camera,
-            self.paused,
-            self.rain.active,
-            pygame.mouse.get_pos()
-        )
+        mouse = pygame.mouse.get_pos()
 
+        self.info_panel.draw(self.screen, self.world, self.camera, self.rain.active)
         self.history_panel.draw(self.screen, self.history)
+
+        # Last, so the box by the mouse covers the panels.
+        self.hud.draw(self.screen, self.world, self.paused, mouse, self.camera.screen_to_tile(*mouse))
 
         self._present()
 

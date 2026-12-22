@@ -403,6 +403,8 @@ The simulation advances in fixed steps of 0.1 seconds, however fast the frames c
 
 The history is told from the events in short sentences, each with its time, in a column on the right that H opens and closes; with it open, the mouse wheel scrolls it. Every change to how society is ordered is told: claims, challenges, changes of owner, inheritances and unions of land, workers bought or taken, the bread monopoly, the institutions, defaults and the deaths of rulers. Ordinary events are told only the first time: the first trade, sale on credit, collection, worker, debtor put to work, rule broken, worker caught, secret trade, theft, armed guard, arms bought, pregnancy, birth and death. Humans are named by role and number, such as "ruler #2", with no proper names; a territory now produces several resources, so rulers are not named by them; each number takes the color of the territory the human belonged to when the line was told, as its ruler or a worker, and a free human's stays white. Over 8 seeds and 60 minutes, the history had 18 to 39 lines, against 34 to 767 events. The code is in `src/simulation/world/history.py` and `src/interface/history_panel.py`.
 
+Only the seed, the living humans and the territories stay at the top of the screen. Everything else the earlier sections say the HUD shows is in the info panel, a column on the left that I opens and closes, in sections: World (time, zoom, rain, workers, trades, births), Prices, Society, Disobedience and Credit. What lies under the mouse, a resource, a territory with its store and accounts, or a human, is described in a box beside the cursor, shown only when there is something besides bare ground. The code is in `src/interface/hud.py` and `src/interface/info_panel.py`.
+
 The game opens on a start menu, white with black text like the observer: type a seed, or leave it empty for a random one, and press Enter.
 
 | Control | Action |
@@ -518,3 +520,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-22 | A history panel (H) tells every change to how society is ordered and the first time of each ordinary event. |
 | 2026-12-22 | In the history, a human's number takes the color of the territory it belonged to at that moment. |
 | 2026-12-22 | The history names rulers by number; the bread monopoly names the rulers who claimed the wheat. |
+| 2026-12-22 | The top of the screen keeps only the seed, the living and the territories; the rest moves to an info panel (I), and the tile under the mouse to a box beside it. |

@@ -138,6 +138,10 @@ class HUD:
                 continue
 
             rows.append(_title('Human ', _number(world, human.id), *HUD._family(world, human)))
+            parents = HUD._parents(world, human)
+
+            if parents:
+                rows.append(parents)
             rows.append(HUD._rank(world, human))
             rows.append(_row(human.activity))
             rows.append(_row(f'satiety {human.satiety:.0f} · hydration {human.hydration:.0f}'))
@@ -161,20 +165,13 @@ class HUD:
     @staticmethod
     def _family(world, human):
         '''
-        Sex, mother, pregnancy and heir, as colored pieces.
+        Sex, childhood, pregnancy and heir, beside the human's number,
+        as colored pieces.
         '''
-        pieces = [(f' {human.sex.value}', TEXT_COLOR)]
+        pieces = [(f' ({human.sex.value})', TEXT_COLOR)]
 
         if human.child:
             pieces.append((', child', TEXT_COLOR))
-
-        # Those born in the world keep their parents.
-        if human.mother is not None:
-            relation = 'son' if human.sex.value == 'male' else 'daughter'
-            pieces += [(f', {relation} of ', TEXT_COLOR), _number(world, human.mother)]
-
-            if human.father is not None:
-                pieces += [(' and ', TEXT_COLOR), _number(world, human.father)]
 
         if human.pregnant:
             pieces.append((', pregnant', TEXT_COLOR))
@@ -183,6 +180,23 @@ class HUD:
             pieces += [(', heir ', TEXT_COLOR), _number(world, human.heir)]
 
         return pieces
+
+    @staticmethod
+    def _parents(world, human):
+        '''
+        Those born in the world keep their parents, on a row of their
+        own.
+        '''
+        if human.mother is None:
+            return None
+
+        relation = 'son' if human.sex.value == 'male' else 'daughter'
+        pieces = [(f'{INDENT}{relation} of ', TEXT_COLOR), *_parent(world, human.mother)]
+
+        if human.father is not None:
+            pieces += [(' and ', TEXT_COLOR), *_parent(world, human.father)]
+
+        return tuple(pieces)
 
     @staticmethod
     def _disobedience(world):
@@ -311,3 +325,10 @@ def _number(world, id):
     color = COLORS[territory.id % len(COLORS)] if territory is not None else TEXT_COLOR
 
     return (f'#{id}', color)
+
+
+def _parent(world, id):
+    parent = next((h for h in world.humans if h.id == id), None)
+    sex = f' ({parent.sex.value})' if parent is not None else ''
+
+    return _number(world, id), (sex, TEXT_COLOR)

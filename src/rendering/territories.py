@@ -88,5 +88,13 @@ class TerritoryRenderer:
         '''
         for territory in world.territories:
             flag = self._flag_in(territory_color(territory))
-            x, y = tile_anchor(flag, *territory.center)
+
+            # On the roof of its building, once built.
+            if territory.site is not None:
+                sx, sy = territory.site
+                x, y = tile_anchor(flag, sx + 1, sy)
+                y -= TILE_SIZE // 2
+            else:
+                x, y = tile_anchor(flag, *territory.center)
+
             canvas.blit(flag, (x - camera.x, y - camera.y))

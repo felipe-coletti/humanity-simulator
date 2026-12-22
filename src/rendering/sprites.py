@@ -67,6 +67,7 @@ class Sprites:
         self._upright_spears = {}
         self.grave = load_image('objects', 'grave.png')
         self.fertilizer = load_image('items', 'fertilizer.png')
+        self.store = self._store()
 
     def upright_spear(self, zoom):
         '''
@@ -78,6 +79,33 @@ class Sprites:
             self._upright_spears[zoom] = pygame.transform.rotate(pygame.transform.scale(self.spear, size), 45)
 
         return self._upright_spears[zoom]
+
+    @staticmethod
+    def _store():
+        '''
+        The store's building, 2x2 tiles; drawn here until it has a
+        sprite of its own.
+        '''
+        if (SPRITES_DIR / 'objects' / 'store.png').exists():
+            return load_image('objects', 'store.png')
+
+        size = 2 * TILE_SIZE
+        surface = pygame.Surface((size, size), pygame.SRCALPHA)
+        outline = (40, 28, 20)
+
+        # Walls of planks, a roof above, a door on the left.
+        pygame.draw.rect(surface, (150, 104, 62), (2, 13, size - 4, size - 13))
+
+        for y in range(16, size, 4):
+            pygame.draw.line(surface, (128, 86, 50), (3, y), (size - 4, y))
+
+        pygame.draw.polygon(surface, (104, 62, 40), ((0, 15), (size // 2, 2), (size - 1, 15)))
+        pygame.draw.polygon(surface, outline, ((0, 15), (size // 2, 2), (size - 1, 15)), 1)
+        pygame.draw.rect(surface, outline, (2, 13, size - 4, size - 13), 1)
+        pygame.draw.rect(surface, (70, 44, 28), (4, size - 11, 8, 11))
+        pygame.draw.rect(surface, outline, (4, size - 11, 8, 11), 1)
+
+        return surface
 
     @staticmethod
     def _stages(kind):

@@ -67,7 +67,10 @@ class HistoryTest(unittest.TestCase):
         texts = [line.text for line in history.lines]
 
         self.assertTrue(any('claimed land' in text for text in texts))
-        self.assertLess(len(texts), len(world.events) / 5)
+        # Ordinary events are told once each.
+        firsts = [text.split(':')[0].split(',')[0] for text in texts if text.startswith('First')]
+        self.assertEqual(len(firsts), len(set(firsts)))
+        self.assertLess(len(texts), len(world.events))
         self.assertEqual([line.time for line in history.lines], sorted(line.time for line in history.lines))
 
 

@@ -23,7 +23,8 @@ MILESTONES = (
     Kind.FINANCIAL,
     Kind.DEFAULT,
     Kind.WORKER_BOUGHT,
-    Kind.WORKER_TAKEN
+    Kind.WORKER_TAKEN,
+    Kind.BUILT
 )
 
 
@@ -94,7 +95,7 @@ class History:
 
             return self._first(kind, f'First worker: #{data["worker"]} works for {self.who(world, data["ruler"])} in exchange for food.')
 
-        return self._first(kind, FIRSTS.get(kind, lambda world, data: None)(self, world, data))
+        return self._first(kind, FIRSTS.get(kind, lambda *args: None)(self, world, data))
 
     @staticmethod
     def _belonging(world, text):
@@ -167,6 +168,9 @@ class History:
 
         if kind is Kind.WORKER_BOUGHT:
             return f'{self.who(world, data["by"])} bought #{data["worker"]} from #{data["owner"]}.'
+
+        if kind is Kind.BUILT:
+            return f'{self.who(world, data["ruler"])} built its store.'
 
         if kind is Kind.WORKER_TAKEN:
             return f'{self.who(world, data["by"])} took #{data["worker"]} from #{data["owner"]} by force.'

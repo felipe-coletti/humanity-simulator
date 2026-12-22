@@ -18,7 +18,8 @@ class Territory:
     # The resource it was claimed for.
     item: Item
 
-    # Tile it was claimed around. The store stands there.
+    # Tile it was claimed around. The store stands there until it is
+    # built.
     center: tuple
 
     tiles: set = field(default_factory=set)
@@ -38,6 +39,22 @@ class Territory:
 
     # Other resources with a source inside it (see refresh_found).
     found: tuple = ()
+
+    # Wood brought for the store's building, and the top-left tile of
+    # the building once built (see buildings).
+    wood: int = 0
+    site: tuple = None
+
+    @property
+    def door(self):
+        '''
+        Where the store is used: the flag at the center, or the door of
+        its building.
+        '''
+        if self.site is None:
+            return self.center
+
+        return self.site[0], self.site[1] + 2
 
     @property
     def claimed(self):
@@ -62,6 +79,10 @@ class Territories:
     '''
 
     def __init__(self, width, height):
+        # Tiles under buildings, and those of them that block the way.
+        self.built = set()
+        self.blocked = set()
+
         self.width = width
         self.height = height
         self._territories = []
@@ -257,10 +278,28 @@ class Territories:
 
         return tiles
 
+    def raise_building(self, territory):
+        from simulation.humanity.territory.buildings import STORE_BLOCKED, footprint
+
+        self.built |= footprint(territory.site)
+        self.blocked |= footprint(territory.site, STORE_BLOCKED)
+
+    def pull_down(self, territory):
+        '''
+        A building falls with its territory, and its tiles are free.
+        '''
+        from simulation.humanity.territory.buildings import STORE_BLOCKED, footprint
+
+        if territory.site is not None:
+            self.built -= footprint(territory.site)
+            self.blocked -= footprint(territory.site, STORE_BLOCKED)
+            territory.site = None
+
     def release(self, territory):
         '''
         The territory stops existing: its tiles are free again.
         '''
+        self.pull_down(territory)
         self._territories.remove(territory)
 
         for tile in territory.tiles:
@@ -272,6 +311,7 @@ class Territories:
         center and store: the tiles, even apart, the resources, what the
         store holds and the accounts. Returns the first.
         '''
+        self.pull_down(joined)
         self._territories.remove(joined)
         keep.tiles |= joined.tiles
 

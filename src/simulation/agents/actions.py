@@ -4,6 +4,7 @@ Walking, gathering, making and arriving where a goal leads.
 
 import math
 
+from simulation.humanity.territory.buildings import bring_wood, room
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.credit import creditor, settle
 from simulation.humanity.economy.prices import value
@@ -239,13 +240,17 @@ class Actions:
                 world.record(Kind.RULE_BROKEN, human=self.id, rule='hidden')
                 self._risk(world)
 
-            # Lost if the territory ended meanwhile.
+            # Lost if the territory ended meanwhile. Wood goes first to
+            # the store's building; without one, the store keeps only so
+            # much.
             if territory is not None:
-                territory.store.add(item, gained)
+                used = bring_wood(world, territory, gained) if item is Item.WOOD else 0
+                kept = min(gained - used, room(territory))
+                territory.store.add(item, kept)
 
                 # A debtor's work pays its debt.
                 if creditor(world, territory, self) is territory:
-                    settle(world, territory, self, gained * value(world, item))
+                    settle(world, territory, self, (used + kept) * value(world, item))
 
             self._rest(world)
             return

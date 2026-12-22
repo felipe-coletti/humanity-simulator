@@ -201,7 +201,7 @@ class Ruling:
 
         for wanted in (item, Item.SPEAR):
             stores = {
-                territory.center: territory
+                territory.door: territory
                 for territory in world.territories
                 if territory.owner != self.id and territory.store.has(wanted)
             }
@@ -237,7 +237,7 @@ class Ruling:
         item = self.target_item
         self.trade_with = None
 
-        if territory is None or self.tile != territory.center or item is None:
+        if territory is None or self.tile != territory.door or item is None:
             return False
 
         if not trade(world, self.inventory, territory.store, item, ARMS + (Item.SPEAR,), account=(territory, self), ruler=True):

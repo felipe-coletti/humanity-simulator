@@ -29,6 +29,7 @@ def can_plant(world, x, y):
         world.in_bounds(x, y)
         and world.terrain_at(x, y) in PLANTABLE
         and world.resource_at(x, y) is None
+        and (x, y) not in world.territories.built
     )
 
 

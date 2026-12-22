@@ -2,6 +2,7 @@
 Rulers, workers and stores: keep in exchange for work.
 '''
 
+from simulation.humanity.territory.buildings import bring_wood, room, wants_wood
 from simulation.world.events import Kind
 from simulation.humanity.economy import Item
 from simulation.world.pathfinding import find_path
@@ -61,13 +62,20 @@ class Labor:
         if not self._at_home(world):
             return
 
-        store = self._own_territory(world).store
+        territory = self._own_territory(world)
+        store = territory.store
         self._take_from(store)
 
-        for item in self._own_territory(world).items:
-            self._carry_to_store(item, store)
+        # Wood carried beyond what it pays with goes to the building.
+        spare = self.inventory.count(Item.WOOD) - RULER_CARRY
 
-    def _carry_to_store(self, item, store):
+        if spare > 0 and wants_wood(territory):
+            self.inventory.remove(Item.WOOD, bring_wood(world, territory, spare))
+
+        for item in territory.items:
+            self._carry_to_store(item, store, room(territory))
+
+    def _carry_to_store(self, item, store, space=float('inf')):
         # Stone and wood are carried to trade. Food and water are kept up
         # to the reserve, counting the other goods that do the same job.
         attribute = next((a for a, goods in FOODS.items() if item in goods), None)
@@ -78,7 +86,7 @@ class Labor:
             others = self._supply(attribute) - self.inventory.count(item)
             carry = max(0, RESERVE[attribute] - others)
 
-        surplus = self.inventory.count(item) - carry
+        surplus = min(self.inventory.count(item) - carry, space)
 
         if surplus > 0:
             self.inventory.remove(item, surplus)
@@ -112,7 +120,7 @@ class Labor:
             return False
 
         rulers = {
-            territory.center: territory
+            territory.door: territory
             for territory in world.territories
             if territory.owner != self.id and accepts(territory.store)
         }
@@ -144,6 +152,13 @@ class Labor:
         territory = self._employer_territory(world)
 
         if territory is None:
+            return False
+
+        # Wood for the store's building first, wherever it may be had.
+        if wants_wood(territory) and self._go_gather_for(territory, Item.WOOD, world):
+            return True
+
+        if room(territory) <= 0:
             return False
 
         if Item.WHEAT not in territory.claimed and self._go_gather_into(territory, world, Item.WHEAT):
@@ -211,13 +226,27 @@ class Labor:
         '''
         territory = self._own_territory(world)
 
-        if territory is None or all(territory.store.count(item) >= stock_target(world, item) for item in territory.items):
+        if territory is None or room(territory) <= 0:
+            return False
+
+        if all(territory.store.count(item) >= stock_target(world, item) for item in territory.items):
             return False
 
         if any(human.alive and human.employer == self.id for human in world.humans):
             return False
 
         return self._go_gather_into(territory, world)
+
+    def _build(self, world):
+        '''
+        A ruler gathers wood for its store's building, wherever it may.
+        '''
+        territory = self._own_territory(world)
+
+        if territory is None or not wants_wood(territory):
+            return False
+
+        return self._go_gather_for(territory, Item.WOOD, world)
 
     def _go_gather_into(self, territory, world, item=None):
         '''
@@ -251,7 +280,7 @@ class Labor:
         territory = world.territories.get(self.trade_with)
         self.trade_with = None
 
-        if territory is None or self.tile != territory.center or self.armed:
+        if territory is None or self.tile != territory.door or self.armed:
             return
 
         # The ruler accepts anyone: workers add to their wealth.

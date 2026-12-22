@@ -4,6 +4,7 @@ from simulation.humanity.economy.credit import accounts_at, debtors
 from simulation.humanity.economy.prices import price_list
 
 from rendering.territories import COLORS
+from simulation.humanity.territory.buildings import STORE_COST, STORE_LIMIT
 from simulation.world.history import clock
 
 from settings import TEXT_COLOR
@@ -119,6 +120,11 @@ class HUD:
         if territory is not None:
             rows.append(_title('Territory of ruler ', _number(world, territory.owner)))
             rows.append(_row(f'produces {", ".join(item.value for item in territory.items)}'))
+
+            if territory.site is None:
+                rows.append(_row(f'store unbuilt: wood {territory.wood} of {STORE_COST}, keeps {STORE_LIMIT} gathered'))
+            else:
+                rows.append(_row('store built'))
             stock = [f'{item.value} {count}' for item, count in territory.store.items()]
             rows += _listed('store', stock or ['empty'])
             shown = accounts_at(world, territory)

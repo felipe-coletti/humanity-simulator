@@ -42,6 +42,9 @@ class Kind(Enum):
     INHERITANCE = 'inheritance'
     UNIFIED = 'unified'
 
+    # Buildings.
+    BUILT = 'built'
+
     # Institutions and the bread monopoly.
     INSTITUTION = 'institution'
     FINANCIAL = 'financial institution'

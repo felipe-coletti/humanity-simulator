@@ -1,5 +1,7 @@
 import unittest
 
+from simulation.humanity.territory.buildings import STORE_COST, build
+
 from simulation.agents import Human
 from simulation.agents.common import RULER_SIGHT, Goal
 from simulation.humanity.economy import Item
@@ -126,6 +128,10 @@ class SmugglingTest(unittest.TestCase):
         # keeps the owner from gathering the tree itself.
         self.woods.store.add(Item.WOOD, 30)
         self.other.strength = 0.5
+
+        # Built, so its owner wants no wood for the building either.
+        self.woods.wood = STORE_COST
+        build(self.world, self.woods)
         self.world.add_resource(ResourceKind.TREE, 36, 10, GROWTH[ResourceKind.TREE].stages - 1)
 
     def test_steals_wood_when_nothing_else_works(self):

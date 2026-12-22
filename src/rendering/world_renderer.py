@@ -53,6 +53,14 @@ class WorldRenderer:
                 if node is not None:
                     drawables.append((y, 0, node))
 
+        # A building stands on its two lower tiles.
+        for territory in world.territories:
+            if territory.site is not None:
+                sx, sy = territory.site
+
+                if left - 2 <= sx <= right and top - 2 <= sy <= bottom:
+                    drawables.append((sy + 1, 0.5, territory))
+
         for human in world.humans:
             # The dead are drawn as their grave, wherever it is.
             hx, hy = human.grave if not human.alive and human.grave else (human.x, human.y)
@@ -67,7 +75,10 @@ class WorldRenderer:
         upright = []
 
         for _, layer, thing in drawables:
-            if layer == 0:
+            if layer == 0.5:
+                sx, sy = thing.site
+                canvas.blit(self.sprites.store, (sx * TILE_SIZE - camera.x, sy * TILE_SIZE - camera.y))
+            elif layer == 0:
                 # Fertilizer lies on the ground, under its wheat.
                 if thing.fertilized:
                     ground = self.sprites.fertilizer

@@ -5,6 +5,7 @@ from simulation.world.farming import FLOWER_INTERVAL, spread_flowers, use_up_gra
 from simulation.world.pathfinding import NEIGHBORS
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
+from simulation.humanity.territory.buildings import STORE_COST, build
 from simulation.humanity.territory.territory import Territories, refresh_found
 
 
@@ -96,6 +97,7 @@ class World:
             self.in_bounds(x, y)
             and self.terrain_at(x, y).walkable
             and (x, y) not in self.resources
+            and (x, y) not in self.territories.built
         )
 
     def add_resource(self, kind, x, y, stage=0):
@@ -190,6 +192,10 @@ class World:
         if int(self.time) != int(self.time - dt):
             for territory in self.territories:
                 refresh_found(self, territory)
+
+                # Wood enough, waiting for a free site.
+                if territory.site is None and territory.wood >= STORE_COST:
+                    build(self, territory)
 
     def bury(self, human):
         '''

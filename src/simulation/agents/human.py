@@ -346,6 +346,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
         if self._restock(world):
             return
 
+        if self._build(world):
+            return
+
         if self._plant(world):
             return
 

@@ -1,5 +1,7 @@
 import unittest
 
+from simulation.humanity.territory.buildings import STORE_COST, build
+
 from simulation.agents import Human
 from simulation.agents.common import STOCK_TARGET
 from simulation.humanity.economy import UNLIMITED, Inventory, Item
@@ -149,6 +151,10 @@ class SeedsTest(unittest.TestCase):
         self.ruler.inventory.add(Item.SPEAR, 1)
         self.ruler.inventory.add(Item.WOOD, 5)
         self.territory = self.world.territories.claim(self.ruler.id, Item.STONE, (5, 5))
+
+        # Built, so its wood goes to paying, not to the building.
+        self.territory.wood = STORE_COST
+        build(self.world, self.territory)
 
         wheat_ruler = add_human(self.world, 30, 5)
         wheat_ruler.inventory.add(Item.SPEAR, 1)

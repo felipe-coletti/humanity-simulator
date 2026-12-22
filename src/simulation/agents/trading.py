@@ -45,7 +45,7 @@ class Trading:
         '''
         goods = FOODS[attribute]
         sellers = {
-            territory.center: territory
+            territory.door: territory
             for territory in world.territories
             if territory.owner != self.id and any(territory.store.has(good) and tradable(world, good) for good in goods)
         }
@@ -156,7 +156,7 @@ class Trading:
         territory = world.territories.get(self.trade_with)
         self.trade_with = None
 
-        if territory is None or self.tile != territory.center:
+        if territory is None or self.tile != territory.door:
             return
 
         attribute = next(a for a, goods in FOODS.items() if self.target_item in goods)

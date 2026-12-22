@@ -8,7 +8,7 @@ def walkable_neighbors(world, x, y):
     for dx, dy in NEIGHBORS:
         nx, ny = x + dx, y + dy
 
-        if world.in_bounds(nx, ny) and world.terrain_at(nx, ny).walkable:
+        if world.in_bounds(nx, ny) and world.terrain_at(nx, ny).walkable and (nx, ny) not in world.territories.blocked:
             yield nx, ny
 
 

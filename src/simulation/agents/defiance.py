@@ -110,7 +110,7 @@ class Defiance:
         missing stone or wood, to buy it although workers may not.
         '''
         stores = {
-            territory.center: territory
+            territory.door: territory
             for territory in world.territories
             if territory.owner not in (self.id, self.employer)
             and territory.store.has(item)
@@ -143,7 +143,7 @@ class Defiance:
         item = self.target_item
         self.trade_with = None
 
-        if territory is None or self.tile != territory.center or item is None:
+        if territory is None or self.tile != territory.door or item is None:
             return False
 
         world.record(Kind.RULE_BROKEN, human=self.id, rule='secret buy')

@@ -31,6 +31,9 @@ BIRTH_GAP = 300
 WELL_FED = 70
 MATE_REACH = 2
 
+# Chance per second that a well-fed pair near each other conceives.
+CONCEPTION_RATE = 0.02
+
 # How far a child's strength and ambition may stray from its parents'.
 TRAIT_SPREAD = 0.1
 
@@ -47,14 +50,14 @@ def _fed(human):
     return human.satiety >= WELL_FED and human.hydration >= WELL_FED
 
 
-def update(world):
+def update(world, dt):
     _grow(world)
     _give_birth(world)
-    _mate(world)
+    _mate(world, dt)
     appoint_heirs(world)
 
 
-def _mate(world):
+def _mate(world, dt):
     adults = [human for human in world.humans if human.alive and not human.child and _fed(human)]
     males = [human for human in adults if human.sex is Sex.MALE]
 
@@ -64,7 +67,7 @@ def _mate(world):
 
         father = next((male for male in males if _near(male, female, MATE_REACH)), None)
 
-        if father is not None:
+        if father is not None and world.rng.random() < CONCEPTION_RATE * dt:
             female.pregnant_by = father.id
             female.due_at = world.time + PREGNANCY
             world.record(Kind.PREGNANCY, mother=female.id, father=father.id)

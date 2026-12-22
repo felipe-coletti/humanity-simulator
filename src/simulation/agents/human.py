@@ -16,6 +16,7 @@ from simulation.agents.defiance import Defiance
 from simulation.agents.actions import Actions
 
 from simulation.agents.common import (
+    PREGNANCY_DEMAND,
     FULL,
     SATIETY_DECAY,
     HYDRATION_DECAY,
@@ -255,8 +256,10 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
         if not self.alive:
             return
 
-        self.satiety = max(0.0, self.satiety - SATIETY_DECAY * dt)
-        self.hydration = max(0.0, self.hydration - HYDRATION_DECAY * dt)
+        # Pregnant, a female feeds two.
+        demand = PREGNANCY_DEMAND if self.pregnant else 1
+        self.satiety = max(0.0, self.satiety - SATIETY_DECAY * demand * dt)
+        self.hydration = max(0.0, self.hydration - HYDRATION_DECAY * demand * dt)
         self.hardship += (float(self.paying) - self.hardship) * min(1.0, dt / HARDSHIP_WINDOW)
 
         if self.satiety <= 0 or self.hydration <= 0:

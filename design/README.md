@@ -374,7 +374,7 @@ With the financial institution, over the same 30 seeds there were 9 defaults, an
 
 ### Births and heirs
 
-Half the humans are female, half male. A well-fed female (satiety and hydration at least 70) within 2 tiles of a well-fed male becomes pregnant; the child is born 120 seconds later, where the mother stands, and she cannot be pregnant again for 300 seconds. The child's strength and ambition are its parents' average with some chance.
+Half the humans are female, half male. A well-fed female (satiety and hydration at least 70) within 2 tiles of a well-fed male may become pregnant, with a chance of 2% a second while they stay near; pregnant, she gets hungry and thirsty 1.5 times as fast. The child is born 120 seconds later, where the mother stands, and she cannot be pregnant again for 300 seconds. The child's strength and ambition are its parents' average with some chance.
 
 - **Childhood:** for 300 seconds the child follows whoever raises it, its mother, and eats and drinks from what she carries. It does not work, trade, buy on credit or fight. If she dies, it gathers what it needs alone. Grown, it takes her position: a worker of her ruler, or free.
 - **Pregnancy:** a pregnant female or a child fights at half strength, does not take sides and does not seek land. That is why sons are preferred as heirs.
@@ -491,3 +491,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-22 | A ruler that cannot gather the stone or wood for its heir's spear buys it, or a spear ready made, which stores sell only to rulers. |
 | 2026-12-22 | The simulation advances in fixed steps of 0.1 seconds, so a seed tells the same story at any frame rate, and what happens is recorded as events, from which the counts are read. |
 | 2026-12-22 | The game opens on a start menu where the seed is chosen. |
+| 2026-12-22 | Conception is a chance while a well-fed pair stays near, and a pregnant female gets hungry and thirsty faster. |

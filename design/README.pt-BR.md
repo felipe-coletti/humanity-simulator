@@ -374,7 +374,7 @@ Com a instituição financeira, nas mesmas 30 sementes houve 9 calotes, e a inst
 
 ### Nascimentos e herdeiros
 
-Metade dos humanos é fêmea, metade macho. Uma fêmea bem alimentada (saciedade e hidratação de pelo menos 70) a até 2 tiles de um macho bem alimentado fica grávida; o filho nasce 120 segundos depois, onde a mãe está, e ela não pode engravidar de novo por 300 segundos. A força e a ambição do filho são a média dos pais com algum acaso.
+Metade dos humanos é fêmea, metade macho. Uma fêmea bem alimentada (saciedade e hidratação de pelo menos 70) a até 2 tiles de um macho bem alimentado pode engravidar, com chance de 2% por segundo enquanto ficam perto; grávida, ela sente fome e sede 1,5 vez mais rápido. O filho nasce 120 segundos depois, onde a mãe está, e ela não pode engravidar de novo por 300 segundos. A força e a ambição do filho são a média dos pais com algum acaso.
 
 - **Infância:** por 300 segundos a criança segue quem a cria, a mãe, e come e bebe do que ela carrega. Não trabalha, não troca, não compra fiado e não luta. Se a mãe morre, coleta sozinha o que precisa. Crescida, assume a posição dela: trabalhadora do governante dela, ou livre.
 - **Gravidez:** uma fêmea grávida ou uma criança luta com metade da força, não toma lado e não busca terra. Por isso os filhos machos são preferidos como herdeiros.
@@ -491,3 +491,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-22 | O governante que não consegue coletar a pedra ou a madeira da lança do herdeiro compra o material, ou uma lança pronta, que os estoques só vendem a governantes. |
 | 2026-12-22 | A simulação avança em passos fixos de 0,1 segundo, para que uma semente conte a mesma história a qualquer taxa de quadros, e o que acontece é registrado como eventos, de onde as contagens são lidas. |
 | 2026-12-22 | O jogo abre num menu inicial onde se escolhe a semente. |
+| 2026-12-22 | A concepção é uma chance enquanto um par bem alimentado fica perto, e a fêmea grávida sente fome e sede mais rápido. |

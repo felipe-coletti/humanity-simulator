@@ -44,7 +44,14 @@ class BirthTest(unittest.TestCase):
             human.inventory.add(Item.WATER, 4)
 
     def test_a_well_fed_pair_has_a_child_after_the_pregnancy(self):
-        self.world.update(0.1)
+        # Near each other, a well-fed pair conceives sooner or later.
+        for _ in range(3000):
+            self.mother.x, self.mother.y, self.father.x, self.father.y = 10, 10, 11, 10
+            self.mother.satiety = self.mother.hydration = self.father.satiety = self.father.hydration = 90
+            self.world.update(0.1)
+
+            if self.mother.pregnant:
+                break
 
         self.assertTrue(self.mother.pregnant)
         self.assertEqual(self.mother.pregnant_by, self.father.id)
@@ -59,6 +66,17 @@ class BirthTest(unittest.TestCase):
         self.assertEqual((child.mother, child.father, child.raised_by), (self.mother.id, self.father.id, self.mother.id))
         self.assertAlmostEqual(child.strength, 1.2, delta=0.5)
         self.assertFalse(self.mother.pregnant)
+
+    def test_a_pregnant_female_gets_hungry_faster(self):
+        other = add_human(self.world, 20, 20, sex=Sex.FEMALE)
+        self.mother.pregnant_by = self.father.id
+        self.mother.due_at = 1000
+        self.mother.inventory = type(self.mother.inventory)()
+        self.mother.satiety = other.satiety = 90
+        self.mother.update(1.0, self.world)
+        other.update(1.0, self.world)
+
+        self.assertLess(self.mother.satiety, other.satiety)
 
     def test_the_hungry_have_no_children(self):
         self.mother.satiety = 50

@@ -174,7 +174,7 @@ class World:
             self.record(Kind.INSTITUTION, founders=founders)
 
         watch_defaults(self)
-        families(self)
+        families(self, dt)
 
     def bury(self, human):
         '''

@@ -98,6 +98,9 @@ FAILED_PAYMENT = 0.25
 # number of rulers: weapon materials first, then food, then water.
 CLAIM_ORDER = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER)
 
+# How much faster a pregnant female gets hungry and thirsty.
+PREGNANCY_DEMAND = 1.5
+
 # Tiles per second.
 WALK_SPEED = 2.5
 

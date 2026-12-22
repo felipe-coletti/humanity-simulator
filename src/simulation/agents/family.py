@@ -17,6 +17,10 @@ defends better; an heir is the one ally whose interest is the ruler's
 land.
 '''
 
+from simulation.economy.barter import choose_payment
+from simulation.economy.credit import DEBT_TERM, WORK_RATE
+from simulation.economy.prices import value
+from simulation.territory.conflict import guards_of, odds, order
 from simulation.world.events import Kind
 from simulation.agents.human import Human
 from simulation.agents.common import FOODS, FULL, Sex, STRENGTH_RANGE
@@ -162,7 +166,7 @@ def _bring(world, ruler, heir):
         mother = _get(world, heir.mother)
 
         if mother is not None and mother.alive and mother is not ruler:
-            if world.territories.of(mother.id) is None and mother.employer != ruler.id:
+            if world.territories.of(mother.id) is None and mother.employer != ruler.id and _acquire(world, ruler, mother):
                 mother.employer = ruler.id
                 mother.bound = False
                 mother.defiant = False
@@ -177,6 +181,50 @@ def _bring(world, ruler, heir):
         heir.bound = False
         heir.defiant = False
         heir.rival = None
+
+
+def worker_price(world, territory):
+    '''
+    What a worker is worth to its ruler: what it would gather for the
+    store in the time a debt takes to fall due.
+    '''
+    return WORK_RATE * DEBT_TERM * value(world, territory.item)
+
+
+def _acquire(world, ruler, worker):
+    '''
+    A ruler gets another ruler's worker by force if it would beat that
+    ruler and its guards, and otherwise pays what the worker is worth
+    from its store. A free worker costs nothing. Returns True if the
+    worker may come.
+    '''
+    owner = _get(world, worker.employer)
+    territory = world.territories.of(owner.id) if owner is not None and owner.alive else None
+
+    if territory is None:
+        return True
+
+    mine = [human.fighting_strength() for human in order([ruler] + guards_of(world, ruler))]
+    theirs = [human.fighting_strength() for human in order([owner] + guards_of(world, owner))]
+
+    if odds(mine, theirs)[0] > 0.5:
+        world.record(Kind.WORKER_TAKEN, worker=worker.id, by=ruler.id, owner=owner.id)
+        return True
+
+    own = world.territories.of(ruler.id)
+    price = worker_price(world, territory)
+    payment = choose_payment(world, own.store, price) if own is not None else None
+
+    if payment is None:
+        return False
+
+    for good, units in payment.items():
+        own.store.remove(good, units)
+        territory.store.add(good, units)
+
+    world.record(Kind.WORKER_BOUGHT, worker=worker.id, by=ruler.id, owner=owner.id, price=price)
+
+    return True
 
 
 def inherit(world, territory, ruler):

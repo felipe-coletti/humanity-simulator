@@ -31,6 +31,8 @@ class Kind(Enum):
     CONFLICT = 'conflict'
     OWNER_CHANGED = 'owner changed'
     GUARD_ARMED = 'guard armed'
+    WORKER_BOUGHT = 'worker bought'
+    WORKER_TAKEN = 'worker taken'
 
     # Life.
     PREGNANCY = 'pregnancy'

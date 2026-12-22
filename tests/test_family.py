@@ -1,7 +1,9 @@
 import unittest
 
 from simulation.agents import Human, Sex
-from simulation.agents.family import CHILDHOOD, PREGNANCY, heir_of, inherit
+from simulation.agents.family import CHILDHOOD, heir_of, inherit, worker_price
+from simulation.economy.prices import value
+from simulation.world.events import Kind
 from simulation.economy import Item
 from simulation.territory.conflict import take_sides
 from simulation.world import World
@@ -133,7 +135,9 @@ class HeirTest(unittest.TestCase):
         self.world.territories.claim(self.other.id, Item.WATER, (30, 20))
         self.mother = add_human(self.world, 30, 22, sex=Sex.FEMALE, employer=self.other.id)
 
-    def test_the_ruler_takes_the_mother_of_its_heir_to_work_and_raise_it(self):
+    def test_a_stronger_ruler_takes_the_mother_of_its_heir(self):
+        self.ruler.strength = 1.5
+        self.other.strength = 0.5
         daughter = add_child(self.world, self.mother, self.ruler, 0, Sex.FEMALE)
 
         self.world.update(0.1)
@@ -141,8 +145,35 @@ class HeirTest(unittest.TestCase):
         self.assertEqual(self.ruler.heir, daughter.id)
         self.assertEqual(self.mother.employer, self.ruler.id)
         self.assertEqual(daughter.raised_by, self.mother.id)
+        self.assertEqual(len(self.world.events.of(Kind.WORKER_TAKEN)), 1)
+
+    def test_a_weaker_ruler_pays_for_the_mother_of_its_heir(self):
+        self.ruler.strength = 0.5
+        self.other.strength = 1.5
+        own = self.territory
+        theirs = self.world.territories.of(self.other.id)
+        own.store.add(Item.STONE, 40)
+        price = worker_price(self.world, theirs)
+        before = own.store.count(Item.STONE)
+        add_child(self.world, self.mother, self.ruler, 0, Sex.FEMALE)
+
+        self.world.update(0.1)
+
+        self.assertEqual(self.mother.employer, self.ruler.id)
+        self.assertGreaterEqual((before - own.store.count(Item.STONE)) * value(self.world, Item.STONE), price)
+        self.assertEqual(len(self.world.events.of(Kind.WORKER_BOUGHT)), 1)
+
+    def test_a_ruler_who_cannot_pay_leaves_the_mother_where_she_is(self):
+        self.ruler.strength = 0.5
+        self.other.strength = 1.5
+        add_child(self.world, self.mother, self.ruler, 0, Sex.FEMALE)
+
+        self.world.update(0.1)
+
+        self.assertEqual(self.mother.employer, self.other.id)
 
     def test_a_son_takes_the_place_of_an_elder_daughter(self):
+        self.ruler.strength = 1.5
         daughter = add_child(self.world, self.mother, self.ruler, 0, Sex.FEMALE)
         self.world.update(0.1)
         son = add_child(self.world, self.mother, self.ruler, 5, Sex.MALE)

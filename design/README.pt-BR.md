@@ -377,7 +377,7 @@ Com a instituição financeira, nas mesmas 30 sementes houve 9 calotes, e a inst
 
 ### Nascimentos e herdeiros
 
-Metade dos humanos é fêmea, metade macho. Uma fêmea bem alimentada (saciedade e hidratação de pelo menos 70) a até 2 tiles de um macho bem alimentado pode engravidar, com chance de 2% por segundo enquanto ficam perto; grávida, ela sente fome e sede 1,5 vez mais rápido. O filho nasce 120 segundos depois, onde a mãe está, e ela não pode engravidar de novo por 300 segundos. A força e a ambição do filho são a média dos pais com algum acaso.
+Metade dos humanos é fêmea, metade macho. Uma fêmea bem alimentada (saciedade e hidratação de pelo menos 70) a até 2 tiles de um macho bem alimentado pode engravidar, com chance de 2% por segundo enquanto ficam perto; grávida, ela sente fome e sede 1,5 vez mais rápido. Quando há mais de um macho bem alimentado perto, o pai é sorteado entre eles com chance proporcional a força vezes ambição; sem ambição entre eles, qualquer um. Ninguém procura parceiro: só contam os que já estão perto. Em 8 sementes e 60 minutos, só 19 de 134 concepções tiveram mais de um macho perto, e em 16 delas o pai foi o mais forte e ambicioso. O filho nasce 120 segundos depois, onde a mãe está, e ela não pode engravidar de novo por 300 segundos. A força e a ambição do filho são a média dos pais com algum acaso.
 
 - **Infância:** por 300 segundos a criança segue quem a cria, a mãe, e come e bebe do que ela carrega. Não trabalha, não troca, não compra fiado e não luta. Se a mãe morre, coleta sozinha o que precisa. Crescida, assume a posição dela: trabalhadora do governante dela, ou livre.
 - **Gravidez:** uma fêmea grávida ou uma criança luta com metade da força, não toma lado e não busca terra. Por isso os filhos machos são preferidos como herdeiros.
@@ -533,3 +533,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-22 | Um clique põe um humano em foco, com contorno branco. |
 | 2026-12-22 | Só clicar no humano em foco de novo, ou em outro humano, tira o foco dele. |
 | 2026-12-22 | O acasalamento continua sem vínculo de par: qualquer macho alimentado por perto pode ser o pai. Vínculo de par e paternidade escolhida por interesse podem vir depois, como instituição. |
+| 2026-12-22 | Entre os machos por perto, o pai é sorteado em proporção a força vezes ambição. |

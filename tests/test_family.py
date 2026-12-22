@@ -270,5 +270,28 @@ class HeirTest(unittest.TestCase):
         self.assertTrue(heir.guard)
 
 
+class FatherTest(unittest.TestCase):
+    def test_the_strong_and_ambitious_father_more_children(self):
+        from simulation.agents.family import _choose_father
+        world = World(10, 10, seed=1)
+        strong, weak = Human(0, 1, 1), Human(1, 1, 1)
+        strong.strength, strong.ambition = 1.0, 0.9
+        weak.strength, weak.ambition = 0.4, 0.2
+        fathers = [_choose_father(world, [weak, strong]) for _ in range(1000)]
+
+        # 0.9 against 0.08: about 92 in 100.
+        self.assertGreater(fathers.count(strong), 850)
+        self.assertGreater(fathers.count(weak), 30)
+
+    def test_with_no_ambition_any_may_father(self):
+        from simulation.agents.family import _choose_father
+        world = World(10, 10, seed=1)
+        men = [Human(i, 1, 1) for i in range(2)]
+
+        for man in men:
+            man.ambition = 0.0
+
+        self.assertEqual({_choose_father(world, men).id for _ in range(200)}, {0, 1})
+
 if __name__ == '__main__':
     unittest.main()

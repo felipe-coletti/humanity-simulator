@@ -70,12 +70,26 @@ def _mate(world, dt):
         if female.sex is not Sex.FEMALE or female.pregnant or world.time < female.fertile_at:
             continue
 
-        father = next((male for male in males if _near(male, female, MATE_REACH)), None)
+        nearby = [male for male in males if _near(male, female, MATE_REACH)]
 
-        if father is not None and world.rng.random() < CONCEPTION_RATE * dt:
+        if nearby and world.rng.random() < CONCEPTION_RATE * dt:
+            father = _choose_father(world, nearby)
             female.pregnant_by = father.id
             female.due_at = world.time + PREGNANCY
             world.record(Kind.PREGNANCY, mother=female.id, father=father.id)
+
+
+def _choose_father(world, nearby):
+    '''
+    Among the males nearby, the chance of each is its strength times its
+    ambition; with no ambition among them, any of them.
+    '''
+    weights = [male.strength * male.ambition for male in nearby]
+
+    if sum(weights) <= 0:
+        return world.rng.choice(nearby)
+
+    return world.rng.choices(nearby, weights)[0]
 
 
 def _give_birth(world):

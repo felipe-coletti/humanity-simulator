@@ -377,7 +377,7 @@ With the financial institution, over the same 30 seeds there were 9 defaults, an
 
 ### Births and heirs
 
-Half the humans are female, half male. A well-fed female (satiety and hydration at least 70) within 2 tiles of a well-fed male may become pregnant, with a chance of 2% a second while they stay near; pregnant, she gets hungry and thirsty 1.5 times as fast. The child is born 120 seconds later, where the mother stands, and she cannot be pregnant again for 300 seconds. The child's strength and ambition are its parents' average with some chance.
+Half the humans are female, half male. A well-fed female (satiety and hydration at least 70) within 2 tiles of a well-fed male may become pregnant, with a chance of 2% a second while they stay near; pregnant, she gets hungry and thirsty 1.5 times as fast. When more than one well-fed male is near, the father is drawn among them with a chance in proportion to strength times ambition; with no ambition among them, any of them. Nobody seeks a partner: only those already near count. Over 8 seeds and 60 minutes, only 19 of 134 conceptions had more than one male near, and in 16 of them the father was the strongest and most ambitious. The child is born 120 seconds later, where the mother stands, and she cannot be pregnant again for 300 seconds. The child's strength and ambition are its parents' average with some chance.
 
 - **Childhood:** for 300 seconds the child follows whoever raises it, its mother, and eats and drinks from what she carries. It does not work, trade, buy on credit or fight. If she dies, it gathers what it needs alone. Grown, it takes her position: a worker of her ruler, or free.
 - **Pregnancy:** a pregnant female or a child fights at half strength, does not take sides and does not seek land. That is why sons are preferred as heirs.
@@ -533,3 +533,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-22 | A click focuses on a human, outlined in white. |
 | 2026-12-22 | Only clicking the human in focus again, or another human, takes the focus off it. |
 | 2026-12-22 | Mating stays without pair bonds: any fed male nearby may be the father. Pair bonds and paternity chosen by interest may come later, as an institution. |
+| 2026-12-22 | Among the males near, the father is drawn in proportion to strength times ambition. |

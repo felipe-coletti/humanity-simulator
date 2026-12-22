@@ -257,16 +257,33 @@ class Labor:
     def _carrier(world, ruler_id):
         '''
         Who carries a founder's wood to the institution's work: its
-        first worker who is not a guard, or the founder itself with none.
+        first worker who is not a guard, else its first guard, as long as
+        its store keeps them in food and water; otherwise they fend for
+        themselves, and the founder carries it.
         '''
-        workers = [h for h in world.humans if h.alive and not h.child and h.employer == ruler_id and not h.armed]
+        territory = world.territories.of(ruler_id)
+        staff = [h for h in world.humans if h.alive and not h.child and h.employer == ruler_id]
 
-        return min(workers, key=lambda h: h.id) if workers else world.human(ruler_id)
+        if territory is None or not staff or not offers_keep(territory.store):
+            return world.human(ruler_id)
+
+        return min(staff, key=lambda h: (h.armed, h.id))
 
     def _raise_institution(self, world):
         territory = self._own_territory(world)
 
         if territory is None or self._carrier(world, self.id) is not self:
+            return False
+
+        return self._raise(world, territory)
+
+    def _raise_as_guard(self, world):
+        '''
+        A guard chosen to carry leaves its escort to do it.
+        '''
+        territory = self._employer_territory(world)
+
+        if territory is None or not self.armed or self._carrier(world, territory.owner) is not self:
             return False
 
         return self._raise(world, territory)

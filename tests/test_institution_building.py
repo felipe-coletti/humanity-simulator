@@ -89,6 +89,26 @@ class BuildingTest(unittest.TestCase):
         self.assertNotIn(0, self.world.institution.owed)
         self.assertEqual(sum(self.world.institution.owed.values()), INSTITUTION_COST)
 
+    def test_who_carries(self):
+        ruler = self.rulers[0]
+        territory = self.world.territories.of(ruler.id)
+        guard = Human(10, 6, 7)
+        guard.employer = ruler.id
+        guard.inventory.add(Item.SPEAR, 1)
+        worker = Human(11, 6, 8)
+        worker.employer = ruler.id
+        self.world.humans += [guard, worker]
+
+        # A store that cannot keep them: the ruler carries.
+        self.assertIs(ruler._carrier(self.world, ruler.id), ruler)
+
+        territory.store.add(Item.BREAD, 5)
+        territory.store.add(Item.WATER, 5)
+        self.assertIs(ruler._carrier(self.world, ruler.id), worker)
+
+        worker.alive = False
+        self.assertIs(ruler._carrier(self.world, ruler.id), guard)
+
     def test_founders_carry_the_wood_from_their_stores(self):
         for territory in self.world.territories:
             territory.store.add(Item.WOOD, 60)

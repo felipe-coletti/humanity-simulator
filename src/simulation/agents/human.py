@@ -328,6 +328,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
         if self._defy(world):
             return
 
+        if self._raise_as_guard(world):
+            return
+
         if self._escort(world):
             return
 

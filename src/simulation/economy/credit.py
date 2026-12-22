@@ -91,15 +91,35 @@ def limit(world, territory):
 def may_owe(world, territory, human, owing=0.0):
     '''
     Credit goes to those without debt and without land of their own,
-    whom the ruler can make pay, within the limit.
+    whom the ruler can make pay, within the limit; and to an allied
+    ruler, whom force does not make pay.
     '''
-    return (
-        not human.child
-        and balance(world, territory, human) >= 0
-        and owing - max(0.0, balance(world, territory, human)) <= limit(world, territory)
-        and world.territories.of(human.id) is None
-        and enforceable(world, territory, human)
-    )
+    from simulation.territory.alliance import allied
+
+    if human.child or balance(world, territory, human) < 0:
+        return False
+
+    if owing - max(0.0, balance(world, territory, human)) > limit(world, territory):
+        return False
+
+    if allied(world, _owner(world, territory), human):
+        return True
+
+    return world.territories.of(human.id) is None and enforceable(world, territory, human)
+
+
+def _owner(world, territory):
+    return next((h for h in world.humans if h.id == territory.owner), None)
+
+
+def ally_of(world, territory, human):
+    '''
+    Whether the human is an ally of the territory's ruler: its debts are
+    not collected by force and are no default.
+    '''
+    from simulation.territory.alliance import allied
+
+    return allied(world, _owner(world, territory), human)
 
 
 def settle(world, territory, human, amount):
@@ -178,7 +198,7 @@ def watch_defaults(world):
     '''
     for territory in world.territories:
         for human in overdue(world, territory):
-            if human.id not in world.defaulted and not enforceable(world, territory, human):
+            if human.id not in world.defaulted and not ally_of(world, territory, human) and not enforceable(world, territory, human):
                 world.defaulted.add(human.id)
                 world.record(Kind.DEFAULT, territory=territory.id, debtor=human.id)
 

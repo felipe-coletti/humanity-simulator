@@ -163,6 +163,21 @@ class HeirTest(unittest.TestCase):
         self.assertGreaterEqual((before - own.store.count(Item.STONE)) * value(self.world, Item.STONE), price)
         self.assertEqual(len(self.world.events.of(Kind.WORKER_BOUGHT)), 1)
 
+    def test_an_adult_heir_of_another_ruler_is_paid_for_too(self):
+        self.ruler.strength = 0.5
+        self.other.strength = 1.5
+        heir = add_human(self.world, 30, 21, sex=Sex.MALE, father=self.ruler.id, employer=self.other.id)
+
+        self.world.update(0.1)
+
+        self.assertEqual(heir.employer, self.other.id)
+
+        self.territory.store.add(Item.STONE, 40)
+        self.world.update(0.1)
+
+        self.assertEqual(heir.employer, self.ruler.id)
+        self.assertEqual(len(self.world.events.of(Kind.WORKER_BOUGHT)), 1)
+
     def test_a_ruler_who_cannot_pay_leaves_the_mother_where_she_is(self):
         self.ruler.strength = 0.5
         self.other.strength = 1.5

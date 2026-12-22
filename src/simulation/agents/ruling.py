@@ -4,7 +4,7 @@ What rulers do for their land: guards, collecting debts, bread and wheat fields.
 
 from simulation.economy import Item
 from simulation.economy.barter import choose_payment, tradable, trade
-from simulation.economy.credit import balance, creditor, enforceable, overdue, postpone, settle
+from simulation.economy.credit import ally_of, balance, creditor, enforceable, overdue, postpone, settle
 from simulation.economy.prices import value
 from simulation.territory.conflict import guards_of, keeps
 from simulation.world.events import Kind
@@ -69,7 +69,7 @@ class Ruling:
         debtors = {}
 
         for human in overdue(world, territory):
-            if human is not self and human.employer != self.id and enforceable(world, territory, human):
+            if human is not self and human.employer != self.id and not ally_of(world, territory, human) and enforceable(world, territory, human):
                 debtors.setdefault(human.tile, human)
 
         if not debtors:

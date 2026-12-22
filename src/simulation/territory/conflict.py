@@ -9,6 +9,7 @@ and live, against the risk of dying. The rules of society do not stop
 any of it, only the balance of power does.
 '''
 
+from simulation.territory.alliance import allied
 from simulation.world.events import Kind
 
 # Tiles from the ruler within which humans may take a side.
@@ -83,8 +84,10 @@ def stake(world, human, leader, ruler, side):
     to work. Workers keep theirs whoever wins; a ruler's guard keeps
     theirs only by defending, and loses it by standing aside.
     '''
+    # An ally defends the land its heir will have; other rulers stay
+    # out.
     if world.territories.of(human.id) is not None:
-        return 0
+        return HEIR_STAKE if leader is ruler and allied(world, human, ruler) else 0
 
     # The heir defends the land it will inherit.
     if leader is ruler and human.id == ruler.heir:

@@ -20,6 +20,7 @@ land.
 from simulation.economy.barter import choose_payment
 from simulation.economy.credit import DEBT_TERM, WORK_RATE
 from simulation.economy.prices import value
+from simulation.territory.alliance import allied
 from simulation.territory.conflict import guards_of, odds, order
 from simulation.world.events import Kind
 from simulation.agents.human import Human
@@ -160,7 +161,8 @@ def _bring(world, ruler, heir):
     '''
     The heir comes to the ruler's land: a child with its mother, who
     works for the ruler and raises it there; an adult to work for the
-    ruler.
+    ruler. Either is taken from another ruler by force or paid for (see
+    _acquire).
     '''
     if heir.child:
         mother = _get(world, heir.mother)
@@ -176,7 +178,7 @@ def _bring(world, ruler, heir):
 
         return
 
-    if world.territories.of(heir.id) is None and heir.employer != ruler.id:
+    if world.territories.of(heir.id) is None and heir.employer != ruler.id and _acquire(world, ruler, heir):
         heir.employer = ruler.id
         heir.bound = False
         heir.defiant = False
@@ -204,6 +206,10 @@ def _acquire(world, ruler, worker):
     if territory is None:
         return True
 
+    # An ally keeps the heir they share where it is.
+    if allied(world, ruler, owner):
+        return False
+
     mine = [human.fighting_strength() for human in order([ruler] + guards_of(world, ruler))]
     theirs = [human.fighting_strength() for human in order([owner] + guards_of(world, owner))]
 
@@ -230,11 +236,12 @@ def _acquire(world, ruler, worker):
 def inherit(world, territory, ruler):
     '''
     The territory passes to the dead ruler's heir only if it is an adult
-    and armed. Returns True if it did.
+    and armed, even if it already rules land of its own, inherited from
+    its other parent. Returns True if it did.
     '''
     heir = _get(world, ruler.heir)
 
-    if heir is None or not heir.alive or heir.child or not heir.armed or world.territories.of(heir.id) is not None:
+    if heir is None or not heir.alive or heir.child or not heir.armed:
         return False
 
     world.territories.transfer(territory, heir.id)

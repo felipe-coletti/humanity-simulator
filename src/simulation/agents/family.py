@@ -17,11 +17,11 @@ defends better; an heir is the one ally whose interest is the ruler's
 land.
 '''
 
-from simulation.economy.barter import choose_payment
-from simulation.economy.credit import DEBT_TERM, WORK_RATE
-from simulation.economy.prices import value
-from simulation.territory.alliance import allied
-from simulation.territory.conflict import guards_of, odds, order
+from simulation.humanity.economy.barter import choose_payment
+from simulation.humanity.economy.credit import DEBT_TERM, WORK_RATE
+from simulation.humanity.economy.prices import value
+from simulation.humanity.territory.alliance import allied
+from simulation.humanity.territory.conflict import guards_of, odds, order
 from simulation.world.events import Kind
 from simulation.agents.human import Human
 from simulation.agents.common import FOODS, FULL, Sex, STRENGTH_RANGE

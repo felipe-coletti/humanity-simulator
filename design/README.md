@@ -188,9 +188,10 @@ project/
 │   ├── simulation/
 │   │   ├── world/
 │   │   ├── agents/
-│   │   ├── territory/
-│   │   ├── economy/
-│   │   └── institutions/
+│   │   └── humanity/
+│   │       ├── territory/
+│   │       ├── economy/
+│   │       └── institutions/
 │   ├── rendering/
 │   └── interface/
 ├── design/
@@ -208,7 +209,7 @@ There is no scarcity yet: with 12 humans, food and water are plentiful and nobod
 
 ### Gathering and inventories
 
-These are laws of the world: they say what a tile yields, not who is allowed to take it. The numbers are in `src/simulation/world/gathering.py`, `src/simulation/world/resources.py` and `src/simulation/economy/inventory.py`.
+These are laws of the world: they say what a tile yields, not who is allowed to take it. The numbers are in `src/simulation/world/gathering.py`, `src/simulation/world/resources.py` and `src/simulation/humanity/economy/inventory.py`.
 
 | Item | Source | Work | Yield | Renewal |
 | --- | --- | ---: | ---: | --- |
@@ -248,13 +249,13 @@ Each human is born with an ambition from 0 to 1, drawn from the seed and squared
 - A territory ends when its ruler dies, and its tiles are free again. Transferring a territory to someone else is ready for disobedience.
 - **Growth:** when calm, a ruler may decide to grow, with the same chance proportional to ambition. It goes in person, armed, to a free source of its own resource. Land next to its own comes first: it takes the nearest source from which it can grow without a gap, and adds the largest rectangle, up to 10 × 10 around the source, that touches its territory and takes no one else's land. That way it can also close narrow strips between territories. Only without such a source does it add a separate piece, and then only a whole free 10 × 10 square. A territory may end up in separate pieces; its store stays at the first center. It stops growing once no source is left that it can take.
 
-Each territory has a color, shown as a semi-transparent fill and a border; a ruler's outline takes that color. The code is in `src/simulation/territory/`.
+Each territory has a color, shown as a semi-transparent fill and a border; a ruler's outline takes that color. The code is in `src/simulation/humanity/territory/`.
 
 Without barter, claims decided who lived: in some worlds every wheat field ended up inside a wheat territory, and everyone else starved within minutes, the stone, wood and water rulers included. Power does not remove the rulers' material needs (section 3.4). Barter is what keeps them alive.
 
 ### Barter and prices imposed by force
 
-A resource with a ruler is worth 5; one without is worth 1. Prices are the same for everyone, so between rulers their resources are worth the same, as in section 3.3. Products are worth their inputs: bread is wheat plus water, a spear is stone plus wood. The code is in `src/simulation/economy/`.
+A resource with a ruler is worth 5; one without is worth 1. Prices are the same for everyone, so between rulers their resources are worth the same, as in section 3.3. Products are worth their inputs: bread is wheat plus water, a spear is stone plus wood. The code is in `src/simulation/humanity/economy/`.
 
 - **Store:** each territory has a store at its center, marked by a flag. The ruler keeps it stocked with 20 units of their resource (under the institution, 20 times its price, up to 200), takes from it what it needs to eat and drink, and carries 2 stone or wood to pay for what it buys. A ruler with nothing to pay with goes home to take it from the store. Payments go into the store, which has no limit: wealth piles up.
 - **Buying:** a human who cannot gather food or water where it may goes to the nearest store that has some and buys up to its reserve. It pays with the goods that cover the price with the least overpayment, then the fewest units; there is no change. Food is never paid with food, nor water with water, and spears are never offered.
@@ -505,3 +506,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-22 | A territory produces every resource with a source inside it; only those claimed or inherited count as ruled. |
 | 2026-12-22 | Flowers spread up to their starting number; two make a fertilizer, which speeds wheat 1.5 times until the harvest. |
 | 2026-12-22 | No cap on flowers: they spread once a minute, and picking keeps them down; fertilizer lies under its wheat. |
+| 2026-12-22 | Territory, economy and institutions moved into `simulation/humanity/`. |

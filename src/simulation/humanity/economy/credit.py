@@ -13,8 +13,8 @@ could pay working until the debt falls due. The store that sold on
 credit still collects.
 '''
 
-from simulation.economy.items import Item
-from simulation.economy.prices import value
+from simulation.humanity.economy.items import Item
+from simulation.humanity.economy.prices import value
 from simulation.world.events import Kind
 
 # Seconds a debtor has to pay before the ruler collects.
@@ -36,7 +36,7 @@ def enforceable(world, territory, human):
     Whether the ruler of the territory could make the human pay.
     '''
     # Imported here: conflict and credit both depend on humans only.
-    from simulation.territory.conflict import guards_of
+    from simulation.humanity.territory.conflict import guards_of
 
     ruler = next((h for h in world.humans if h.id == territory.owner), None)
 
@@ -94,7 +94,7 @@ def may_owe(world, territory, human, owing=0.0):
     whom the ruler can make pay, within the limit; and to an allied
     ruler, whom force does not make pay.
     '''
-    from simulation.territory.alliance import allied
+    from simulation.humanity.territory.alliance import allied
 
     if human.child or balance(world, territory, human) < 0:
         return False
@@ -117,7 +117,7 @@ def ally_of(world, territory, human):
     Whether the human is an ally of the territory's ruler: its debts are
     not collected by force and are no default.
     '''
-    from simulation.territory.alliance import allied
+    from simulation.humanity.territory.alliance import allied
 
     return allied(world, _owner(world, territory), human)
 

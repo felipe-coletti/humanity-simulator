@@ -5,7 +5,7 @@ from simulation.world.farming import FLOWER_INTERVAL, spread_flowers, use_up_gra
 from simulation.world.pathfinding import NEIGHBORS
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
-from simulation.territory.territory import Territories, refresh_found
+from simulation.humanity.territory.territory import Territories, refresh_found
 
 
 # Seconds of simulated time in each step. The world always advances by
@@ -130,7 +130,7 @@ class World:
     def update(self, dt):
         # Imported here: the world package must not import the economy
         # at load time.
-        from simulation.economy.credit import close, forget, watch_defaults
+        from simulation.humanity.economy.credit import close, forget, watch_defaults
         from simulation.agents.family import inherit, update as families
 
         self.time += dt
@@ -166,7 +166,7 @@ class World:
 
         # Imported here: institutions depend on the economy, which the
         # world package must not import at load time.
-        from simulation.institutions import Institution, should_found
+        from simulation.humanity.institutions import Institution, should_found
 
         if should_found(self):
             founders = tuple(sorted(t.owner for t in self.territories))

@@ -4,7 +4,7 @@ takes. Whether someone is allowed to gather there is a law of society,
 not decided here.
 '''
 
-from simulation.economy.items import Item
+from simulation.humanity.economy.items import Item
 from simulation.world.resources import ResourceKind
 
 

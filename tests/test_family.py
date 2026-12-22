@@ -2,10 +2,10 @@ import unittest
 
 from simulation.agents import Human, Sex
 from simulation.agents.family import CHILDHOOD, heir_of, inherit, worker_price
-from simulation.economy.prices import value
+from simulation.humanity.economy.prices import value
 from simulation.world.events import Kind
-from simulation.economy import Item
-from simulation.territory.conflict import take_sides
+from simulation.humanity.economy import Item
+from simulation.humanity.territory.conflict import take_sides
 from simulation.world import World
 
 

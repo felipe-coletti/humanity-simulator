@@ -4,10 +4,10 @@ Walking, gathering, making and arriving where a goal leads.
 
 import math
 
-from simulation.economy import Item
-from simulation.economy.credit import creditor, settle
-from simulation.economy.prices import value
-from simulation.territory.rules import claimable_source, is_source, may_claim, may_extend, may_gather
+from simulation.humanity.economy import Item
+from simulation.humanity.economy.credit import creditor, settle
+from simulation.humanity.economy.prices import value
+from simulation.humanity.territory.rules import claimable_source, is_source, may_claim, may_extend, may_gather
 from simulation.world.events import Kind
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather

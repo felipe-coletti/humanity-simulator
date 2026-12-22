@@ -6,7 +6,7 @@ wherever they are.
 
 from dataclasses import dataclass
 
-from simulation.economy.items import Item
+from simulation.humanity.economy.items import Item
 
 
 @dataclass(frozen=True)

@@ -9,7 +9,7 @@ and live, against the risk of dying. The rules of society do not stop
 any of it, only the balance of power does.
 '''
 
-from simulation.territory.alliance import allied
+from simulation.humanity.territory.alliance import allied
 from simulation.world.events import Kind
 
 # Tiles from the ruler within which humans may take a side.

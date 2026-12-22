@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from simulation.economy.prices import CLAIMABLE
+from simulation.humanity.economy.prices import CLAIMABLE
 
 
 @dataclass

@@ -5,7 +5,7 @@ of the world, in simulation/world): breaking them is possible, and
 will be part of disobedience.
 '''
 
-from simulation.economy.items import Item
+from simulation.humanity.economy.items import Item
 from simulation.world.gathering import SOURCES
 
 

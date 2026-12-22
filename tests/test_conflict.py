@@ -3,8 +3,8 @@ import unittest
 
 from simulation.agents import Human
 from simulation.agents.common import Goal, SPEAR_BONUS
-from simulation.economy import Item
-from simulation.territory.conflict import fight, keeps, odds
+from simulation.humanity.economy import Item
+from simulation.humanity.territory.conflict import fight, keeps, odds
 from simulation.world import World
 
 

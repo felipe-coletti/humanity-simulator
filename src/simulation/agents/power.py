@@ -2,9 +2,9 @@
 Ambition: claiming land, growing it and challenging rulers.
 '''
 
-from simulation.economy import Item
-from simulation.territory.conflict import fight
-from simulation.territory.rules import attached_source, claimable_source
+from simulation.humanity.economy import Item
+from simulation.humanity.territory.conflict import fight
+from simulation.humanity.territory.rules import attached_source, claimable_source
 from simulation.world.pathfinding import find_path
 from simulation.agents.common import (
     SOURCES,

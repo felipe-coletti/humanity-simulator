@@ -188,9 +188,10 @@ project/
 │   ├── simulation/
 │   │   ├── world/
 │   │   ├── agents/
-│   │   ├── territory/
-│   │   ├── economy/
-│   │   └── institutions/
+│   │   └── humanity/
+│   │       ├── territory/
+│   │       ├── economy/
+│   │       └── institutions/
 │   ├── rendering/
 │   └── interface/
 ├── design/
@@ -208,7 +209,7 @@ Ainda não há escassez: com 12 humanos, comida e água sobram e ninguém morre.
 
 ### Coleta e inventários
 
-São leis do mundo: dizem o que um tile rende, não quem pode pegar. Os números estão em `src/simulation/world/gathering.py`, `src/simulation/world/resources.py` e `src/simulation/economy/inventory.py`.
+São leis do mundo: dizem o que um tile rende, não quem pode pegar. Os números estão em `src/simulation/world/gathering.py`, `src/simulation/world/resources.py` e `src/simulation/humanity/economy/inventory.py`.
 
 | Item | Fonte | Trabalho | Rendimento | Renovação |
 | --- | --- | ---: | ---: | --- |
@@ -248,13 +249,13 @@ Cada humano nasce com uma ambição de 0 a 1, sorteada pela semente e elevada ao
 - Um território acaba quando seu governante morre, e seus tiles ficam livres. A transferência de um território para outro dono está pronta para a desobediência.
 - **Crescimento:** quando está tranquilo, um governante pode decidir crescer, com a mesma chance proporcional à ambição. Ele vai pessoalmente, armado, até uma fonte livre do seu recurso. A terra colada à sua vem primeiro: ele escolhe a fonte mais próxima a partir da qual consegue crescer sem deixar buraco, e anexa o maior retângulo, até 10 × 10 ao redor da fonte, que encoste no seu território e não tome terra de ninguém. Assim ele também consegue fechar faixas estreitas entre territórios. Só sem uma fonte assim ele anexa uma parte separada, e então apenas um quadrado de 10 × 10 inteiro livre. Um território pode acabar em partes separadas; seu estoque continua no primeiro centro. Ele para de crescer quando não resta nenhuma fonte que possa tomar.
 
-Cada território tem uma cor, mostrada como preenchimento semitransparente e contorno; o contorno do governante assume essa cor. O código está em `src/simulation/territory/`.
+Cada território tem uma cor, mostrada como preenchimento semitransparente e contorno; o contorno do governante assume essa cor. O código está em `src/simulation/humanity/territory/`.
 
 Sem escambo, as reivindicações decidiam quem vivia: em alguns mundos, todos os campos de trigo acabavam dentro de territórios de trigo, e todos os outros morriam de fome em poucos minutos, inclusive os governantes da pedra, da madeira e da água. O poder não elimina as necessidades materiais dos governantes (seção 3.4). É o escambo que os mantém vivos.
 
 ### Escambo e preços impostos pela força
 
-Um recurso com governante vale 5; um sem governante vale 1. Os preços são os mesmos para todos, então entre governantes seus recursos valem o mesmo, como na seção 3.3. Produtos valem seus insumos: o pão vale trigo mais água, a lança vale pedra mais madeira. O código está em `src/simulation/economy/`.
+Um recurso com governante vale 5; um sem governante vale 1. Os preços são os mesmos para todos, então entre governantes seus recursos valem o mesmo, como na seção 3.3. Produtos valem seus insumos: o pão vale trigo mais água, a lança vale pedra mais madeira. O código está em `src/simulation/humanity/economy/`.
 
 - **Estoque:** cada território tem um estoque no centro, marcado por uma bandeira. O governante o mantém abastecido com 20 unidades do seu recurso (sob a instituição, 20 vezes o seu preço, até 200), tira dele o que precisa para comer e beber, e carrega 2 pedras ou madeiras para pagar o que compra. Um governante sem nada para pagar volta para buscar no estoque. Os pagamentos entram no estoque, que não tem limite: a riqueza se acumula.
 - **Compra:** um humano que não consegue coletar comida ou água onde pode vai ao estoque mais próximo que tenha e compra até completar a reserva. Paga com os bens que cobrem o preço com o menor excedente e depois com menos unidades; não há troco. Comida nunca é paga com comida, nem água com água, e lanças nunca são oferecidas.
@@ -505,3 +506,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-22 | Um território produz todo recurso com fonte dentro dele; só os reivindicados ou herdados contam como tendo governante. |
 | 2026-12-22 | Flores se espalham até o número inicial; duas viram um adubo, que acelera o trigo 1,5 vez até a colheita. |
 | 2026-12-22 | Sem teto para as flores: elas se espalham uma vez por minuto, e a colheita as contém; o adubo aparece sob o trigo. |
+| 2026-12-22 | Território, economia e instituições movidos para `simulation/humanity/`. |

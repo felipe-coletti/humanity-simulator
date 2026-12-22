@@ -1,7 +1,7 @@
 import pygame
 
-from simulation.economy.credit import accounts_at, debtors
-from simulation.economy.prices import price_list
+from simulation.humanity.economy.credit import accounts_at, debtors
+from simulation.humanity.economy.prices import price_list
 
 from settings import TEXT_COLOR
 

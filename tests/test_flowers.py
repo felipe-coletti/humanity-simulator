@@ -2,7 +2,7 @@ import unittest
 
 from simulation.agents import Human
 from simulation.agents.trading import earning_rate
-from simulation.economy import Item
+from simulation.humanity.economy import Item
 from simulation.world import GROWTH, ResourceKind, World
 from simulation.world.crafting import craft
 from simulation.world.farming import FERTILIZER_GROWTH, GRAVE_GROWTH, plant, spread_flowers
@@ -65,7 +65,7 @@ class FlowerTest(unittest.TestCase):
         self.assertFalse(node.fertilized)
 
     def test_fertilizer_is_worth_its_two_flowers(self):
-        from simulation.economy.prices import value
+        from simulation.humanity.economy.prices import value
 
         self.assertEqual(value(self.world, Item.FERTILIZER), 2 * value(self.world, Item.FLOWER))
         self.assertGreater(earning_rate(self.world, Item.FERTILIZER), 0)

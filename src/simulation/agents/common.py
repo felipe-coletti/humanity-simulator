@@ -5,8 +5,8 @@ and a few rules about stores and food.
 
 from enum import Enum
 
-from simulation.economy import Item
-from simulation.economy.prices import value
+from simulation.humanity.economy import Item
+from simulation.humanity.economy.prices import value
 
 
 # Satiety and hydration go from FULL down to 0. Reaching 0 kills.

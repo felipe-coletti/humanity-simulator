@@ -2,7 +2,7 @@
 Rulers, workers and stores: keep in exchange for work.
 '''
 
-from simulation.economy import Item
+from simulation.humanity.economy import Item
 from simulation.world.pathfinding import find_path
 from simulation.agents.common import (
     FOODS,

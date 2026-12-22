@@ -2,9 +2,9 @@ import unittest
 
 from simulation.agents import Human
 from simulation.agents.common import STOCK_TARGET
-from simulation.economy import UNLIMITED, Inventory, Item
-from simulation.economy.barter import choose_payment, tradable, trade
-from simulation.economy.prices import existing_units
+from simulation.humanity.economy import UNLIMITED, Inventory, Item
+from simulation.humanity.economy.barter import choose_payment, tradable, trade
+from simulation.humanity.economy.prices import existing_units
 from simulation.world import ResourceKind, Terrain, World
 
 

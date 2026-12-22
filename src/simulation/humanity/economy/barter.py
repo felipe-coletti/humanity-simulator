@@ -4,9 +4,9 @@ given back; with one, overpaying leaves credit and, for whom the store
 trusts by force, underpaying leaves debt (see credit).
 '''
 
-from simulation.economy.items import Item
+from simulation.humanity.economy.items import Item
 from simulation.world.events import Kind
-from simulation.economy.prices import value
+from simulation.humanity.economy.prices import value
 
 
 def tradable(world, item, free=False):
@@ -83,7 +83,7 @@ def trade(world, buyer, store, item, exclude=(), free=False, account=None, ruler
     owe, it pays what it has and owes the rest. Returns False, and
     changes nothing, if the store has none or the buyer cannot pay.
     '''
-    from simulation.economy.credit import balance, may_owe, settle
+    from simulation.humanity.economy.credit import balance, may_owe, settle
 
     if not store.has(item) or not (tradable(world, item) or (ruler and item is Item.SPEAR)):
         return False

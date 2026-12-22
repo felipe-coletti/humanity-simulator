@@ -10,7 +10,7 @@ most abundant resource is worth 1, and each other one is worth as many
 units of it as it is rarer. Only quantities count, never owners.
 '''
 
-from simulation.economy.items import Item
+from simulation.humanity.economy.items import Item
 
 
 FORCE_MULTIPLIER = 5

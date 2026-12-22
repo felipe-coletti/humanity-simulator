@@ -1,6 +1,6 @@
 import unittest
 
-from simulation.economy import Inventory, Item
+from simulation.humanity.economy import Inventory, Item
 from simulation.world import GROWTH, ResourceKind, Terrain, World
 from simulation.world.crafting import craft
 from simulation.world.farming import can_plant

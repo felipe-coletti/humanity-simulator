@@ -1,10 +1,10 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.economy import Inventory, Item
-from simulation.economy.barter import trade
-from simulation.economy.credit import DEBT_TERM, WORK_RATE, balance, creditor, enforceable, limit, may_owe, settle, take_over, watch_defaults
-from simulation.economy.prices import value
+from simulation.humanity.economy import Inventory, Item
+from simulation.humanity.economy.barter import trade
+from simulation.humanity.economy.credit import DEBT_TERM, WORK_RATE, balance, creditor, enforceable, limit, may_owe, settle, take_over, watch_defaults
+from simulation.humanity.economy.prices import value
 from simulation.world import World
 
 
@@ -91,7 +91,7 @@ class CreditTest(unittest.TestCase):
         self.assertTrue(self.buyer.bound)
 
     def test_a_paid_debt_frees_the_debtor(self):
-        from simulation.economy.credit import settle
+        from simulation.humanity.economy.credit import settle
 
         self.assertTrue(self.buy())
         self.buyer.employer, self.buyer.bound = self.ruler.id, True

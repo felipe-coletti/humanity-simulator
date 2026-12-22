@@ -5,7 +5,7 @@ split by subject into the classes it inherits from.
 
 from dataclasses import dataclass, field
 
-from simulation.economy import Inventory, Item
+from simulation.humanity.economy import Inventory, Item
 from simulation.world.crafting import can_craft
 from simulation.agents.needs import Needs
 from simulation.agents.trading import Trading

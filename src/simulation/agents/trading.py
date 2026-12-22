@@ -2,11 +2,11 @@
 Buying food and water at the stores, and getting the means to pay.
 '''
 
-from simulation.economy import Item
-from simulation.economy.barter import choose_payment, tradable, trade
-from simulation.economy.credit import balance, may_owe
-from simulation.economy.prices import value
-from simulation.territory.rules import may_buy
+from simulation.humanity.economy import Item
+from simulation.humanity.economy.barter import choose_payment, tradable, trade
+from simulation.humanity.economy.credit import balance, may_owe
+from simulation.humanity.economy.prices import value
+from simulation.humanity.territory.rules import may_buy
 from simulation.world.pathfinding import find_path
 from simulation.world.crafting import RECIPES
 from simulation.world.gathering import GATHER_SECONDS, YIELD

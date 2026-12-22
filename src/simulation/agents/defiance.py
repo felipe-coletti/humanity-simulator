@@ -2,10 +2,10 @@
 Workers breaking the rules: hiding, trading and buying in secret, stealing.
 '''
 
-from simulation.economy import Item
-from simulation.economy.barter import choose_payment, trade
-from simulation.economy.credit import may_owe
-from simulation.economy.prices import value
+from simulation.humanity.economy import Item
+from simulation.humanity.economy.barter import choose_payment, trade
+from simulation.humanity.economy.credit import may_owe
+from simulation.humanity.economy.prices import value
 from simulation.world.events import Kind
 from simulation.world.pathfinding import find_path
 from simulation.agents.common import (

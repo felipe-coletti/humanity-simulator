@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 
-from simulation.economy.inventory import UNLIMITED, Inventory
-from simulation.economy.items import Item
+from simulation.humanity.economy.inventory import UNLIMITED, Inventory
+from simulation.humanity.economy.items import Item
 
 
 # Side of the square claimed around a source, in tiles.

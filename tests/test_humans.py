@@ -2,7 +2,7 @@ import unittest
 
 from simulation.agents import Human
 from simulation.agents.common import FULL, NOURISHMENT, RESERVE, SEEK_THRESHOLD
-from simulation.economy import Item
+from simulation.humanity.economy import Item
 from simulation.world import GROWTH, ResourceKind, Terrain, World, generate_world
 from simulation.world.pathfinding import find_path
 

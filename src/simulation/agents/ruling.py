@@ -2,11 +2,11 @@
 What rulers do for their land: guards, collecting debts, bread and wheat fields.
 '''
 
-from simulation.economy import Item
-from simulation.economy.barter import choose_payment, tradable, trade
-from simulation.economy.credit import ally_of, balance, creditor, enforceable, overdue, postpone, settle
-from simulation.economy.prices import value
-from simulation.territory.conflict import guards_of, keeps
+from simulation.humanity.economy import Item
+from simulation.humanity.economy.barter import choose_payment, tradable, trade
+from simulation.humanity.economy.credit import ally_of, balance, creditor, enforceable, overdue, postpone, settle
+from simulation.humanity.economy.prices import value
+from simulation.humanity.territory.conflict import guards_of, keeps
 from simulation.world.events import Kind
 from simulation.world.crafting import RECIPES
 from simulation.world.farming import can_plant, plant

@@ -2,10 +2,10 @@ import unittest
 
 from simulation.agents import Human, Sex
 from simulation.agents.family import CHILDHOOD
-from simulation.economy import Item
-from simulation.economy.credit import may_owe
-from simulation.territory.alliance import allied
-from simulation.territory.conflict import take_sides
+from simulation.humanity.economy import Item
+from simulation.humanity.economy.credit import may_owe
+from simulation.humanity.territory.alliance import allied
+from simulation.humanity.territory.conflict import take_sides
 from simulation.world import World
 from simulation.world.events import Kind
 
@@ -94,7 +94,7 @@ class AllianceTest(unittest.TestCase):
         self.assertIs(needed(self.world, self.east), Item.STONE)
 
     def test_a_territory_produces_what_lies_inside_it(self):
-        from simulation.territory.territory import refresh_found
+        from simulation.humanity.territory.territory import refresh_found
         from simulation.world import ResourceKind
 
         self.world.add_resource(ResourceKind.TREE, 6, 6, 99)

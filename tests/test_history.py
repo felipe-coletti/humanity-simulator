@@ -21,7 +21,7 @@ class HistoryTest(unittest.TestCase):
 
         history.follow(world)
 
-        self.assertEqual([text for _, text in history.lines], ['First trade, for water.'])
+        self.assertEqual([line.text for line in history.lines], ['First trade, for water.'])
 
     def test_milestones_are_told_every_time(self):
         world = World(10, 10, seed=1)
@@ -39,7 +39,22 @@ class HistoryTest(unittest.TestCase):
         world.record(Kind.DEATH, human=1, child=False)
         history.follow(world)
 
-        self.assertEqual(history.lines[-1][1], 'The ruler of stone (#1) died.')
+        self.assertEqual(history.lines[-1].text, 'The ruler of stone (#1) died.')
+
+    def test_humans_keep_the_territory_they_belonged_to(self):
+        world = World(20, 20, seed=1)
+        from simulation.agents import Human
+
+        ruler, worker, free = Human(0, 2, 2), Human(1, 3, 3, employer=0), Human(2, 4, 4)
+        world.humans += [ruler, worker, free]
+        territory = world.territories.claim(ruler.id, Item.STONE, (5, 5))
+        history = History()
+        world.record(Kind.JOINED, worker=1, ruler=0, bound=False)
+        world.record(Kind.THEFT, human=2, territory=territory.id, item=Item.STONE)
+        history.follow(world)
+
+        self.assertEqual(history.lines[0].territories, {0: territory.id, 1: territory.id})
+        self.assertEqual(history.lines[1].territories, {})
 
     def test_a_long_world_tells_a_history(self):
         world = generate_world(80, 60, 3, 12)
@@ -49,11 +64,11 @@ class HistoryTest(unittest.TestCase):
             world.update(0.1)
             history.follow(world)
 
-        texts = [text for _, text in history.lines]
+        texts = [line.text for line in history.lines]
 
         self.assertTrue(any('claimed land' in text for text in texts))
         self.assertLess(len(texts), len(world.events) / 5)
-        self.assertEqual([time for time, _ in history.lines], sorted(time for time, _ in history.lines))
+        self.assertEqual([line.time for line in history.lines], sorted(line.time for line in history.lines))
 
 
 if __name__ == '__main__':

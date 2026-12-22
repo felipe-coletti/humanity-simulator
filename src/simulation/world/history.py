@@ -4,6 +4,9 @@ society is ordered, and the first time each ordinary thing happens.
 Ordinary events after the first are left to the counters.
 '''
 
+import re
+from dataclasses import dataclass, field
+
 from simulation.world.events import Kind
 
 
@@ -23,6 +26,19 @@ MILESTONES = (
 )
 
 
+@dataclass(frozen=True)
+class Line:
+    time: float
+    text: str
+
+    # Territory each human named in the text belonged to when it was
+    # told, as its ruler or a worker; free humans are left out.
+    territories: dict = field(default_factory=dict)
+
+
+NUMBER = re.compile(r'#(\d+)')
+
+
 def clock(seconds):
     seconds = int(seconds)
     hours, rest = divmod(seconds, 3600)
@@ -33,7 +49,7 @@ def clock(seconds):
 
 class History:
     def __init__(self):
-        # (time, text), oldest first.
+        # Oldest first.
         self.lines = []
         self._read = 0
         self._firsts = set()
@@ -50,7 +66,8 @@ class History:
             text = self.tell(world, event)
 
             if text:
-                self.lines.append((event.time, text[0].upper() + text[1:]))
+                text = text[0].upper() + text[1:]
+                self.lines.append(Line(event.time, text, self._belonging(world, text)))
 
         self._read = len(world.events)
 
@@ -76,6 +93,23 @@ class History:
             return self._first(kind, f'First worker: #{data["worker"]} works for {self.who(world, data["ruler"])} in exchange for food.')
 
         return self._first(kind, FIRSTS.get(kind, lambda world, data: None)(self, world, data))
+
+    @staticmethod
+    def _belonging(world, text):
+        territories = {}
+
+        for number in NUMBER.findall(text):
+            id = int(number)
+            territory = world.territories.of(id)
+            human = next((h for h in world.humans if h.id == id), None)
+
+            if territory is None and human is not None and human.alive and human.employer is not None:
+                territory = world.territories.of(human.employer)
+
+            if territory is not None:
+                territories[id] = territory.id
+
+        return territories
 
     def _first(self, key, text):
         if key in self._firsts or text is None:
@@ -136,7 +170,7 @@ class History:
             self._rulers[id] = ', '.join(item.value for item in territory.items)
             return self._ruler(id)
 
-        human = world.human(id)
+        human = next((h for h in world.humans if h.id == id), None)
 
         if human is not None and human.employer is not None:
             return f'#{id}, worker of #{human.employer}'

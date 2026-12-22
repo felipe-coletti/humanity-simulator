@@ -145,7 +145,7 @@ class Labor:
         if territory is None:
             return False
 
-        if Item.WHEAT not in territory.items and self._go_gather_into(territory, world, Item.WHEAT):
+        if Item.WHEAT not in territory.claimed and self._go_gather_into(territory, world, Item.WHEAT):
             return True
 
         return self._go_gather_into(territory, world)
@@ -219,14 +219,21 @@ class Labor:
         return self._go_gather_into(territory, world)
 
     def _go_gather_into(self, territory, world, item=None):
-        item = item or needed(world, territory)
-        path = find_path(
-            world,
-            self.tile,
-            lambda x, y: (x, y) in territory.tiles and self._may_gather_at(world, x, y, item, for_ruler=True)
-        )
+        '''
+        Walks to gather the item for the territory's store or, with no
+        item given, whichever of its resources the store is shortest of
+        and can be gathered now.
+        '''
+        for item in [item] if item is not None else by_need(world, territory):
+            path = find_path(
+                world,
+                self.tile,
+                lambda x, y: (x, y) in territory.tiles and self._may_gather_at(world, x, y, item, for_ruler=True)
+            )
 
-        if path is None:
+            if path is not None:
+                break
+        else:
             return False
 
         self.goal = Goal.GATHER
@@ -253,9 +260,13 @@ class Labor:
         self._consume()
 
 
+def by_need(world, territory):
+    '''
+    The territory's resources, the one its store is shortest of first,
+    for its stock target.
+    '''
+    return sorted(territory.items, key=lambda item: territory.store.count(item) / stock_target(world, item))
+
+
 def needed(world, territory):
-    '''
-    The resource of the territory its store is shortest of, for its
-    stock target.
-    '''
-    return min(territory.items, key=lambda item: territory.store.count(item) / stock_target(world, item))
+    return by_need(world, territory)[0]

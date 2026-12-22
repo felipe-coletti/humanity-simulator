@@ -5,7 +5,7 @@ from simulation.world.farming import use_up_graves
 from simulation.world.pathfinding import NEIGHBORS
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
-from simulation.territory.territory import Territories
+from simulation.territory.territory import Territories, refresh_found
 
 
 # Seconds of simulated time in each step. The world always advances by
@@ -175,6 +175,11 @@ class World:
 
         watch_defaults(self)
         families(self, dt)
+
+        # Once a second: which resources each territory has inside.
+        if int(self.time) != int(self.time - dt):
+            for territory in self.territories:
+                refresh_found(self, territory)
 
     def bury(self, human):
         '''

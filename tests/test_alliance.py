@@ -93,6 +93,17 @@ class AllianceTest(unittest.TestCase):
 
         self.assertIs(needed(self.world, self.east), Item.STONE)
 
+    def test_a_territory_produces_what_lies_inside_it(self):
+        from simulation.territory.territory import refresh_found
+        from simulation.world import ResourceKind
+
+        self.world.add_resource(ResourceKind.TREE, 6, 6, 99)
+        refresh_found(self.world, self.west)
+
+        self.assertIn(Item.WOOD, self.west.items)
+        self.assertNotIn(Item.WOOD, self.west.claimed)
+        self.assertEqual(self.world.territories.ruled(Item.WOOD), 0)
+
     def test_the_alliance_ends_with_the_heir(self):
         self.heir.die()
         self.world.update(0.1)

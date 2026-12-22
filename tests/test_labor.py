@@ -108,11 +108,22 @@ class LaborTest(unittest.TestCase):
 
     def test_work_goes_to_the_ruler(self):
         worker = add_human(self.world, 5, 6, employer=self.ruler.id)
-        before = self.territory.store.count(Item.WHEAT)
+        store = self.territory.store
+
+        def stocked():
+            # Bread is a wheat and a water, baked by the ruler from the
+            # store.
+            return store.count(Item.WHEAT) + store.count(Item.WATER) + 2 * store.count(Item.BREAD)
+
+        # The ruler first takes its own reserve from the store.
+        self.world.update(0.1)
+        before = stocked()
 
         run(self.world, 20)
 
-        self.assertGreater(self.territory.store.count(Item.WHEAT), before)
+        # The land has wheat and, by the water, water: the worker
+        # gathers both for the store.
+        self.assertGreater(stocked(), before)
         self.assertFalse(worker.inventory.has(Item.WHEAT) and worker.inventory.count(Item.WHEAT) > 2)
 
     def test_the_keep_is_only_the_reserve(self):

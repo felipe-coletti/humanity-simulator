@@ -36,9 +36,24 @@ class Territory:
     # Resources of land joined to it by inheritance, besides its own.
     more_items: tuple = ()
 
+    # Other resources with a source inside it (see refresh_found).
+    found: tuple = ()
+
+    @property
+    def claimed(self):
+        '''
+        The resources it was claimed for, its own and inherited: they
+        make a resource ruled, for prices and the bread monopoly.
+        '''
+        return (self.item, *self.more_items)
+
     @property
     def items(self):
-        return (self.item, *self.more_items)
+        '''
+        Everything it produces: what it was claimed for and any other
+        source inside it.
+        '''
+        return self.claimed + tuple(item for item in self.found if item not in self.claimed)
 
 
 class Territories:
@@ -72,7 +87,7 @@ class Territories:
         '''
         Number of territories claimed for the item.
         '''
-        return sum(item in t.items for t in self._territories)
+        return sum(item in t.claimed for t in self._territories)
 
     def _square(self, center, size):
         cx, cy = center
@@ -263,7 +278,7 @@ class Territories:
         for tile in joined.tiles:
             self._by_tile[tile] = keep
 
-        keep.more_items += tuple(item for item in joined.items if item not in keep.items)
+        keep.more_items += tuple(item for item in joined.claimed if item not in keep.claimed)
 
         for item, units in joined.store.items():
             keep.store.add(item, units)
@@ -278,3 +293,30 @@ class Territories:
 
     def transfer(self, territory, new_owner):
         territory.owner = new_owner
+
+
+# Order in which found resources are listed.
+FOUND_ORDER = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER)
+KIND_ITEMS = {}
+
+
+def refresh_found(world, territory):
+    '''
+    Notes which resources have a source inside the territory: a stone,
+    a tree, wheat, or a tile by the water.
+    '''
+    from simulation.world.gathering import SOURCES
+
+    kinds = {kind: item for item, kind in SOURCES.items() if item is not Item.WATER}
+    present = set()
+
+    for x, y in territory.tiles:
+        node = world.resource_at(x, y)
+
+        if node is not None and node.kind in kinds:
+            present.add(kinds[node.kind])
+
+        if Item.WATER not in present and world.terrain_at(x, y).walkable and world.next_to_water(x, y):
+            present.add(Item.WATER)
+
+    territory.found = tuple(item for item in FOUND_ORDER if item in present)

@@ -123,14 +123,15 @@ class Game:
 
     def _click(self, position):
         '''
-        Focuses on the living human under the cursor, or clears the focus
-        when clicking it again or where there is none.
+        Focuses on the living human under the cursor. Only clicking the
+        human in focus again, or another human, takes the focus off it.
         '''
         tile = self.camera.screen_to_tile(*position)
         humans = [human for human in self.world.humans_at(*tile) if human.alive]
-        clicked = humans[0].id if humans else None
 
-        self.focus = None if clicked == self.focus else clicked
+        if humans:
+            clicked = humans[0].id
+            self.focus = None if clicked == self.focus else clicked
 
     def update(self, dt):
         if self.menu is not None:
@@ -143,9 +144,6 @@ class Game:
         if not self.paused:
             self.world.advance(dt)
             self.history.follow(self.world)
-
-        if self.focus is not None and not self.world.human(self.focus).alive:
-            self.focus = None
             self.rain.update(dt, self.camera)
 
     def draw(self):

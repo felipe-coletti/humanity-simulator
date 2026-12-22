@@ -532,3 +532,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-22 | A história conta toda gravidez e todo nascimento; a caixa do mouse mantém os pais de quem nasceu no mundo. |
 | 2026-12-22 | Um clique põe um humano em foco, com contorno branco. |
 | 2026-12-22 | Só clicar no humano em foco de novo, ou em outro humano, tira o foco dele. |
+| 2026-12-22 | O acasalamento continua sem vínculo de par: qualquer macho alimentado por perto pode ser o pai. Vínculo de par e paternidade escolhida por interesse podem vir depois, como instituição. |

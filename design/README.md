@@ -532,3 +532,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-22 | The history tells every pregnancy and birth; the mouse box keeps the parents of those born in the world. |
 | 2026-12-22 | A click focuses on a human, outlined in white. |
 | 2026-12-22 | Only clicking the human in focus again, or another human, takes the focus off it. |
+| 2026-12-22 | Mating stays without pair bonds: any fed male nearby may be the father. Pair bonds and paternity chosen by interest may come later, as an institution. |

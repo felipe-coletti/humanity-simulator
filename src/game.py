@@ -1,6 +1,7 @@
 import pygame
 
 from interface.hud import HUD
+from interface.menu import Menu
 from interface.observer import Observer
 from rendering.camera import Camera
 from rendering.rain import Rain
@@ -40,9 +41,15 @@ class Game:
         self.rain = Rain(len(self.sprites.rain))
         self.hud = HUD()
 
-        self.new_world(WORLD_SEED)
+        # The game starts at the menu, where the seed is chosen.
+        self.menu = Menu()
+        self.world = None
+
+        if WORLD_SEED is not None:
+            self.new_world(WORLD_SEED)
 
     def new_world(self, seed=None):
+        self.menu = None
         self.world = generate_world(WORLD_WIDTH, WORLD_HEIGHT, seed, HUMAN_COUNT)
         self.observer = Observer(
             self.world.width * TILE_SIZE / 2,
@@ -62,6 +69,15 @@ class Game:
             if event.type == pygame.QUIT:
                 self.running = False
 
+            elif self.menu is not None:
+                if event.type == pygame.KEYDOWN:
+                    action = self.menu.handle_key(event)
+
+                    if action == 'start':
+                        self.new_world(self.menu.chosen_seed)
+                    elif action == 'quit':
+                        self.running = False
+
             elif event.type == pygame.MOUSEWHEEL:
                 self.camera.change_zoom(1 if event.y > 0 else -1)
 
@@ -80,6 +96,9 @@ class Game:
                     self.camera.change_zoom(-1)
 
     def update(self, dt):
+        if self.menu is not None:
+            return
+
         # The observer keeps moving while the world is paused.
         self.observer.update(dt, pygame.key.get_pressed(), self.world)
         self.camera.follow(self.observer.x, self.observer.y, self.world)
@@ -89,6 +108,11 @@ class Game:
             self.rain.update(dt, self.camera)
 
     def draw(self):
+        if self.menu is not None:
+            self.menu.draw(self.screen)
+            pygame.display.flip()
+            return
+
         self.screen.fill(BACKGROUND_COLOR)
 
         self.renderer.draw(

@@ -391,6 +391,8 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 
 A simulação avança em passos fixos de 0,1 segundo, qualquer que seja a velocidade dos quadros: uma semente conta a mesma história em qualquer máquina e a qualquer taxa de quadros. Tudo o que acontece é registrado como um evento, com o momento, o tipo e os ids de quem e do que participou: trocas, vendas fiado, cobranças, calotes, regras quebradas, roubos, reivindicações, lutas, trocas de dono, guardas armados, gravidezes, nascimentos, mortes, heranças e a fundação das instituições e do monopólio do pão. As contagens do HUD, as medições e os testes leem os eventos, e a história do mundo pode ser contada a partir deles. O código está em `src/simulation/world/events.py`.
 
+O jogo abre num menu inicial, preto com texto branco: digite uma semente, ou deixe vazio para uma aleatória, e aperte Enter.
+
 | Controle | Ação |
 | --- | --- |
 | WASD ou setas | Mover o observador (Shift acelera). |
@@ -488,3 +490,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-22 | Humanos nascem de uma fêmea e um macho, crescem seguindo a mãe e assumem a posição dela. O herdeiro de um governante é o filho macho mais velho, ou a filha mais velha sem filho macho; o governante emprega a mãe do herdeiro para criá-lo, arma primeiro o herdeiro crescido, e o território passa ao herdeiro só se ele for adulto e armado. |
 | 2026-12-22 | O governante que não consegue coletar a pedra ou a madeira da lança do herdeiro compra o material, ou uma lança pronta, que os estoques só vendem a governantes. |
 | 2026-12-22 | A simulação avança em passos fixos de 0,1 segundo, para que uma semente conte a mesma história a qualquer taxa de quadros, e o que acontece é registrado como eventos, de onde as contagens são lidas. |
+| 2026-12-22 | O jogo abre num menu inicial onde se escolhe a semente. |

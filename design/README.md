@@ -391,6 +391,8 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 
 The simulation advances in fixed steps of 0.1 seconds, however fast the frames come: a seed tells the same story on any machine and at any frame rate. Everything that happens is recorded as an event, with its time, its kind and the ids of who and what took part: trades, sales on credit, collections, defaults, broken rules, thefts, claims, fights, changes of owner, armed guards, pregnancies, births, deaths, inheritances and the founding of the institutions and of the bread monopoly. The HUD counts, measurements and tests read the events, and a history of the world can be told from them. The code is in `src/simulation/world/events.py`.
 
+The game opens on a start menu, black with white text: type a seed, or leave it empty for a random one, and press Enter.
+
 | Control | Action |
 | --- | --- |
 | WASD or arrows | Move the observer (Shift speeds up). |
@@ -488,3 +490,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-22 | Humans are born of a female and a male, grow up following their mother and take her position. A ruler's heir is its eldest son, or eldest daughter with no son; the ruler employs the heir's mother to raise it, arms the grown heir first, and the territory passes to the heir only if adult and armed. |
 | 2026-12-22 | A ruler that cannot gather the stone or wood for its heir's spear buys it, or a spear ready made, which stores sell only to rulers. |
 | 2026-12-22 | The simulation advances in fixed steps of 0.1 seconds, so a seed tells the same story at any frame rate, and what happens is recorded as events, from which the counts are read. |
+| 2026-12-22 | The game opens on a start menu where the seed is chosen. |

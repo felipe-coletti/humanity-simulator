@@ -132,6 +132,11 @@ class Goal(Enum):
     CHALLENGE = 'challenge'
 
 
+class Sex(Enum):
+    FEMALE = 'female'
+    MALE = 'male'
+
+
 class Facing(Enum):
     DOWN = 0
     LEFT = 1
@@ -235,6 +240,21 @@ class Human:
     # A defiant worker going to steal from another ruler's territory.
     stealing: bool = False
 
+    # Family (see family): parents' ids, when it was born and when it
+    # grows up (None once an adult), who raises it, the father of the
+    # child it carries and when that child is due, when it may become
+    # pregnant again, and a ruler's heir.
+    sex: Sex = Sex.FEMALE
+    mother: int | None = None
+    father: int | None = None
+    born_at: float = 0.0
+    grows_at: float | None = None
+    raised_by: int | None = None
+    pregnant_by: int | None = None
+    due_at: float | None = None
+    fertile_at: float = 0.0
+    heir: int | None = None
+
     @property
     def tile(self):
         return round(self.x), round(self.y)
@@ -317,6 +337,14 @@ class Human:
         return self.inventory.has(Item.SPEAR)
 
     @property
+    def child(self):
+        return self.grows_at is not None
+
+    @property
+    def pregnant(self):
+        return self.pregnant_by is not None
+
+    @property
     def guard(self):
         '''
         An armed human who serves a ruler.
@@ -326,6 +354,10 @@ class Human:
     def fighting_strength(self, armed=None):
         armed = self.armed if armed is None else armed
         condition = 0.5 + 0.5 * min(self.satiety, self.hydration) / FULL
+
+        # A pregnant female, or a child, fights at half strength.
+        if self.child or self.pregnant:
+            condition /= 2
 
         return self.strength * (SPEAR_BONUS if armed else 1) * condition
 
@@ -340,6 +372,10 @@ class Human:
         if self.satiety <= 0 or self.hydration <= 0:
             self.die()
             return
+
+        if self.child:
+            from simulation.agents.family import feed
+            feed(world, self)
 
         self._tend_store(world)
         self._consume()
@@ -511,6 +547,10 @@ class Human:
     def _decide(self, world):
         self.paying = False
         self.stealing = False
+
+        if self.child:
+            self._be_child(world)
+            return
 
         if self._accept_offer(world):
             return
@@ -745,6 +785,34 @@ class Human:
 
         return fight(world, self, rival) is self
 
+    def _be_child(self, world):
+        '''
+        A child follows whoever raises it. With no one, it gathers what
+        it needs, and wanders.
+        '''
+        raiser = next((h for h in world.humans if h.id == self.raised_by), None)
+
+        if raiser is not None and raiser.alive:
+            rx, ry = raiser.tile
+
+            if abs(self.tile[0] - rx) <= 1 and abs(self.tile[1] - ry) <= 1:
+                self._rest(world)
+                return
+
+            path = find_path(world, self.tile, lambda x, y: abs(x - rx) <= 1 and abs(y - ry) <= 1)
+
+            if path:
+                self.goal = Goal.WANDER
+                self.target_item = None
+                self.path = path
+                return
+
+        for attribute in self._missing_needs():
+            if self._go_gather(SOURCES[attribute], world):
+                return
+
+        self._wander(world)
+
     def _escort(self, world):
         '''
         A guard stays near its ruler instead of working.
@@ -853,7 +921,9 @@ class Human:
             debtor.bound = True
             debtor.defiant = False
             debtor.rival = None
+            # Whatever it was doing, it stops.
             debtor.path.clear()
+            debtor.work_time = 0.0
             debtor._rest(world)
 
             # If it runs away, the debt falls due again.
@@ -875,17 +945,21 @@ class Human:
             return False
 
         guards = guards_of(world, self)
-        candidates = [
+        workers = [
             human for human in world.humans
             if human.alive and human.employer == self.id and not human.armed and not human.defiant
-            and keeps(self, guards + [human])
+            and not human.child and not human.pregnant
         ]
+
+        # The heir is armed first, stronger or not.
+        heir = next((human for human in workers if human.id == self.heir), None)
+        candidates = [heir] if heir is not None else [human for human in workers if keeps(self, guards + [human])]
 
         if not candidates:
             return False
 
         if self.inventory.count(Item.SPEAR) > 1:
-            guard = min(candidates, key=lambda human: human.strength)
+            guard = heir or min(candidates, key=lambda human: human.strength)
 
             if guard.inventory.space > 0:
                 self.inventory.remove(Item.SPEAR)
@@ -1567,6 +1641,10 @@ class Human:
         if self.employer is not None:
             return False
 
+        # Pregnant, a female cannot fight for land.
+        if self.pregnant:
+            return False
+
         if not self.aspiring:
             if world.rng.random() >= self.ambition * ASPIRE_CHANCE:
                 return False
@@ -1981,6 +2059,7 @@ def spawn_humans(world, count):
         # Squared: most humans have little ambition, a few have a lot.
         human.ambition = rng.random() ** 2
         human.strength = rng.uniform(*STRENGTH_RANGE)
+        human.sex = rng.choice((Sex.MALE, Sex.FEMALE))
 
         humans.append(human)
 

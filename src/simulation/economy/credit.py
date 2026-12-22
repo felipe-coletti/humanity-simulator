@@ -93,7 +93,8 @@ def may_owe(world, territory, human, owing=0.0):
     whom the ruler can make pay, within the limit.
     '''
     return (
-        balance(world, territory, human) >= 0
+        not human.child
+        and balance(world, territory, human) >= 0
         and owing - max(0.0, balance(world, territory, human)) <= limit(world, territory)
         and world.territories.of(human.id) is None
         and enforceable(world, territory, human)

@@ -14,10 +14,16 @@ FRONT_COLOR = (150, 112, 82)
 WIDTH = 6
 HEIGHT = 10
 
+# A child is drawn smaller.
+CHILD_WIDTH = 4
+CHILD_HEIGHT = 7
 
-def draw_human(canvas, human, camera, sprites, outline=None):
+
+def draw_human(canvas, human, camera, sprites, outline=None, upright=None):
     '''
     outline: color for a ruler or a worker, that of the territory.
+    upright: list that receives where a spear held straight up stands,
+    (x, y) of its foot on the canvas, to be drawn after scaling.
     '''
     outline = outline or OUTLINE_COLOR
 
@@ -33,7 +39,7 @@ def draw_human(canvas, human, camera, sprites, outline=None):
 
         return
 
-    rect = pygame.Rect(0, 0, WIDTH, HEIGHT)
+    rect = pygame.Rect(0, 0, *((CHILD_WIDTH, CHILD_HEIGHT) if human.child else (WIDTH, HEIGHT)))
     rect.midbottom = (center_x, base_y)
     pygame.draw.rect(canvas, BODY_COLOR, rect)
 
@@ -53,6 +59,19 @@ def draw_human(canvas, human, camera, sprites, outline=None):
     # Drawn apart from the body, held on the side away from the viewer
     # when facing up.
     if human.armed:
-        spear = sprites.spear
-        spear_x = rect.right - 4 if human.facing is not Facing.LEFT else rect.left - spear.get_width() + 4
+        if human.facing in (Facing.UP, Facing.DOWN):
+            # Upright, beside the body, facing or turned away from the
+            # viewer.
+            if upright is not None:
+                upright.append((rect.right, base_y))
+
+            return
+
+        spear = sprites.spears[human.facing.name.lower()]
+
+        if human.facing is Facing.LEFT:
+            spear_x = rect.left - spear.get_width() + 4
+        else:
+            spear_x = rect.right - 4
+
         canvas.blit(spear, (spear_x, base_y - spear.get_height()))

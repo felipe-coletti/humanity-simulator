@@ -1,0 +1,174 @@
+import unittest
+
+from simulation.agents import Human, Sex
+from simulation.agents.family import CHILDHOOD, PREGNANCY, heir_of, inherit
+from simulation.economy import Item
+from simulation.territory.conflict import take_sides
+from simulation.world import World
+
+
+def run(world, seconds, step=0.1):
+    for _ in range(round(seconds / step)):
+        world.update(step)
+
+
+def add_human(world, x, y, armed=False, **attributes):
+    human = Human(len(world.humans), x, y, **attributes)
+    world.humans.append(human)
+
+    if armed:
+        human.inventory.add(Item.SPEAR, 1)
+
+    return human
+
+
+def add_child(world, mother, father, born_at, sex, x=None, y=None):
+    child = add_human(
+        world, x if x is not None else mother.x, y if y is not None else mother.y,
+        sex=sex, mother=mother.id, father=father.id, born_at=born_at,
+        grows_at=world.time + CHILDHOOD, raised_by=mother.id,
+    )
+
+    return child
+
+
+class BirthTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(30, 30, seed=1)
+        self.mother = add_human(self.world, 10, 10, sex=Sex.FEMALE, strength=1.0, ambition=0.2)
+        self.father = add_human(self.world, 11, 10, sex=Sex.MALE, strength=1.4, ambition=0.6)
+
+        # Fed with what they carry, so they stay well fed and close.
+        for human in (self.mother, self.father):
+            human.inventory.add(Item.WHEAT, 4)
+            human.inventory.add(Item.WATER, 4)
+
+    def test_a_well_fed_pair_has_a_child_after_the_pregnancy(self):
+        self.world.update(0.1)
+
+        self.assertTrue(self.mother.pregnant)
+        self.assertEqual(self.mother.pregnant_by, self.father.id)
+        self.assertFalse(self.father.pregnant)
+
+        self.mother.due_at = self.world.time
+        self.world.update(0.1)
+
+        child = self.world.humans[-1]
+        self.assertEqual(self.world.births, 1)
+        self.assertTrue(child.child)
+        self.assertEqual((child.mother, child.father, child.raised_by), (self.mother.id, self.father.id, self.mother.id))
+        self.assertAlmostEqual(child.strength, 1.2, delta=0.5)
+        self.assertFalse(self.mother.pregnant)
+
+    def test_the_hungry_have_no_children(self):
+        self.mother.satiety = 50
+        self.mother.inventory.remove(Item.WHEAT, 4)
+        self.world.update(0.1)
+
+        self.assertFalse(self.mother.pregnant)
+
+    def test_two_females_have_no_children(self):
+        self.father.sex = Sex.FEMALE
+        self.world.update(0.1)
+
+        self.assertFalse(self.mother.pregnant or self.father.pregnant)
+
+    def test_a_child_eats_from_whoever_raises_it_and_grows_into_its_place(self):
+        ruler = add_human(self.world, 1, 1, armed=True)
+        self.world.territories.claim(ruler.id, Item.WATER, (25, 25))
+        self.mother.employer = ruler.id
+        child = add_child(self.world, self.mother, self.father, 0, Sex.MALE, 10, 11)
+        child.satiety = 20
+        wheat = self.mother.inventory.count(Item.WHEAT)
+
+        self.world.update(0.1)
+
+        self.assertLess(self.mother.inventory.count(Item.WHEAT), wheat)
+        self.assertGreater(child.satiety, 20)
+
+        child.grows_at = self.world.time
+        self.world.update(0.1)
+
+        self.assertFalse(child.child)
+        self.assertEqual(child.employer, ruler.id)
+
+    def test_children_and_the_pregnant_stay_out_of_fights(self):
+        ruler = add_human(self.world, 20, 20, armed=True)
+        self.world.territories.claim(ruler.id, Item.WATER, (20, 20))
+        challenger = add_human(self.world, 21, 20, armed=True)
+        child = add_child(self.world, self.mother, self.father, 0, Sex.MALE, 20, 21)
+        pregnant = add_human(self.world, 19, 20, armed=True, sex=Sex.FEMALE, pregnant_by=self.father.id, due_at=99)
+
+        attack, defense = take_sides(self.world, challenger, ruler)
+
+        self.assertNotIn(child, attack + defense)
+        self.assertNotIn(pregnant, attack + defense)
+        self.assertFalse(pregnant._pursue_ambition(self.world))
+
+
+class HeirTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(40, 30, seed=1)
+        self.ruler = add_human(self.world, 5, 5, armed=True, sex=Sex.MALE)
+        self.territory = self.world.territories.claim(self.ruler.id, Item.STONE, (5, 5))
+        self.other = add_human(self.world, 30, 20, armed=True, sex=Sex.MALE)
+        self.world.territories.claim(self.other.id, Item.WATER, (30, 20))
+        self.mother = add_human(self.world, 30, 22, sex=Sex.FEMALE, employer=self.other.id)
+
+    def test_the_ruler_takes_the_mother_of_its_heir_to_work_and_raise_it(self):
+        daughter = add_child(self.world, self.mother, self.ruler, 0, Sex.FEMALE)
+
+        self.world.update(0.1)
+
+        self.assertEqual(self.ruler.heir, daughter.id)
+        self.assertEqual(self.mother.employer, self.ruler.id)
+        self.assertEqual(daughter.raised_by, self.mother.id)
+
+    def test_a_son_takes_the_place_of_an_elder_daughter(self):
+        daughter = add_child(self.world, self.mother, self.ruler, 0, Sex.FEMALE)
+        self.world.update(0.1)
+        son = add_child(self.world, self.mother, self.ruler, 5, Sex.MALE)
+        self.world.update(0.1)
+
+        self.assertIs(heir_of(self.world, self.ruler), son)
+        self.assertEqual(self.ruler.heir, son.id)
+        self.assertNotEqual(self.ruler.heir, daughter.id)
+
+    def test_an_adult_armed_heir_inherits(self):
+        heir = add_human(self.world, 6, 6, armed=True, sex=Sex.MALE, father=self.ruler.id, employer=self.ruler.id)
+        worker = add_human(self.world, 7, 7, employer=self.ruler.id)
+        self.world.update(0.1)
+
+        self.ruler.die()
+        self.world.update(0.1)
+
+        self.assertIs(self.world.territories.of(heir.id), self.territory)
+        self.assertIsNone(heir.employer)
+        self.assertEqual(worker.employer, heir.id)
+        self.assertEqual(self.world.inheritances, 1)
+
+    def test_a_child_heir_does_not_inherit(self):
+        heir = add_child(self.world, self.mother, self.ruler, 0, Sex.MALE)
+        self.world.update(0.1)
+
+        self.assertFalse(inherit(self.world, self.territory, self.ruler))
+
+        self.ruler.die()
+        self.world.update(0.1)
+
+        self.assertIsNone(self.world.territories.of(heir.id))
+        self.assertIsNone(self.world.territories.of(self.ruler.id))
+
+    def test_the_heir_is_armed_first(self):
+        heir = add_human(self.world, 6, 6, sex=Sex.MALE, father=self.ruler.id, employer=self.ruler.id, strength=1.5)
+        self.ruler.strength = 0.5
+        self.ruler.inventory.add(Item.SPEAR, 1)
+        self.world.update(0.1)
+
+        self.ruler._arm_guard(self.world)
+
+        self.assertTrue(heir.guard)
+
+
+if __name__ == '__main__':
+    unittest.main()

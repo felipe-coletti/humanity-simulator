@@ -59,6 +59,11 @@ class World:
         # Spears rulers gave to their guards.
         self.guards_armed = 0
 
+        # Pregnancies, births, and territories that passed to an heir.
+        self.pregnancies = 0
+        self.births = 0
+        self.inheritances = 0
+
         # Sales on credit, debts collected by force, and debts fallen
         # due that could not be collected.
         self.credit_sales = 0
@@ -130,6 +135,7 @@ class World:
         # Imported here: the world package must not import the economy
         # at load time.
         from simulation.economy.credit import close, forget, watch_defaults
+        from simulation.agents.family import inherit, update as families
 
         self.time += dt
 
@@ -150,6 +156,9 @@ class World:
         # the bond with their workers.
         for territory in list(self.territories):
             if not self.human(territory.owner).alive:
+                if inherit(self, territory, self.human(territory.owner)):
+                    continue
+
                 self.territories.release(territory)
                 close(self, territory)
 
@@ -167,6 +176,7 @@ class World:
             self.institution = Institution(self.time, founders)
 
         watch_defaults(self)
+        families(self)
 
     def bury(self, human):
         '''

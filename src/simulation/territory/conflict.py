@@ -15,6 +15,9 @@ ALLY_REACH = 5
 # What dying costs, in the same unit as a place to work: 1.
 DEATH_COST = 1
 
+# What a ruler's land is worth to its heir, in the same unit.
+HEIR_STAKE = 3
+
 
 def odds(side, other, member=-1):
     '''
@@ -81,6 +84,10 @@ def stake(world, human, leader, ruler, side):
     if world.territories.of(human.id) is not None:
         return 0
 
+    # The heir defends the land it will inherit.
+    if leader is ruler and human.id == ruler.heir:
+        return HEIR_STAKE
+
     if human.employer is not None:
         if human.employer != ruler.id or not human.armed:
             return 0
@@ -107,6 +114,7 @@ def take_sides(world, challenger, ruler):
         (
             human for human in world.humans
             if human.alive and human is not challenger and human is not ruler
+            and not human.child and not human.pregnant
             and distance(human) <= ALLY_REACH
         ),
         key=distance,

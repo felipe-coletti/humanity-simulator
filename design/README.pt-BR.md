@@ -372,6 +372,21 @@ Em 30 sementes ao longo de 60 minutos houve 545 vendas fiado em 27 mundos e 172 
 
 Com a instituição financeira, nas mesmas 30 sementes houve 9 calotes, e a instituição assumiu o crédito em 6 mundos, entre 845 e 2853 segundos; um mundo sem instituição teve 3 calotes. O limite nunca recusou uma venda: as dívidas ficam pequenas, no máximo cerca de 6. 546 vendas fiado, 165 cobranças, 5566 trocas e 316 sobreviventes: quase nada mais mudou.
 
+### Nascimentos e herdeiros
+
+Metade dos humanos é fêmea, metade macho. Uma fêmea bem alimentada (saciedade e hidratação de pelo menos 70) a até 2 tiles de um macho bem alimentado fica grávida; o filho nasce 120 segundos depois, onde a mãe está, e ela não pode engravidar de novo por 300 segundos. A força e a ambição do filho são a média dos pais com algum acaso.
+
+- **Infância:** por 300 segundos a criança segue quem a cria, a mãe, e come e bebe do que ela carrega. Não trabalha, não troca, não compra fiado e não luta. Se a mãe morre, coleta sozinha o que precisa. Crescida, assume a posição dela: trabalhadora do governante dela, ou livre.
+- **Gravidez:** uma fêmea grávida ou uma criança luta com metade da força, não toma lado e não busca terra. Por isso os filhos machos são preferidos como herdeiros.
+- **O herdeiro:** o filho macho vivo mais velho do governante ou, sem filho macho, a filha viva mais velha, que perde o lugar quando nasce um macho. O governante emprega a mãe do herdeiro: ganha uma trabalhadora e quem cuide da criança. Crescido, o herdeiro passa a trabalhar para o governante e é o primeiro trabalhador que ele arma, como guarda, mais forte que o governante ou não. Numa luta, o herdeiro conta a terra do governante como valendo 3 lugares.
+- **Herança:** quando o governante morre, o território passa ao herdeiro só se ele for adulto e armado; senão, acaba. Os trabalhadores do governante passam com ele.
+
+Nada disso é vínculo: o governante quer um herdeiro porque ele é o único aliado cujo interesse é a terra do governante.
+
+O HUD conta os nascimentos, mostra o sexo, a mãe e o herdeiro de cada humano, e desenha as crianças menores.
+
+Em 4 sementes e 60 minutos houve entre 88 e 174 nascimentos por mundo, e a população foi de 12 para entre 16 e 111. Em execuções mais longas cresce ainda mais rápido, até 328 em 3 horas e 45 minutos num mundo, com a maioria das mortes por sede e fome, inclusive de crianças. Nenhum herdeiro herdou ainda: dos governantes que morreram, a maioria tinha um herdeiro adulto ainda desarmado.
+
 O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteiro, sem interpolação.
 
 | Controle | Ação |
@@ -468,3 +483,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-21 | No primeiro calote a instituição econômica assume também o crédito: uma conta por humano válida em todos os estoques, e ninguém deve mais do que um trabalhador pagaria até a dívida vencer. Sem juros por enquanto. |
 | 2026-12-22 | Um desobediente que não consegue coletar o que o seu governante não produz troca com um desobediente de outro governante, compra em segredo de outro estoque ou, por último, rouba da terra de outro governante, cujo dono ou guardas podem tomar de volta. Só fazer uma lança volta um trabalhador contra o governante. |
 | 2026-12-22 | Governantes de outros recursos plantam trigo sem outro limite além do que podem dispensar (além da reserva e do estoque-alvo do estoque), e os trabalhadores colhem esse trigo para o estoque. |
+| 2026-12-22 | Humanos nascem de uma fêmea e um macho, crescem seguindo a mãe e assumem a posição dela. O herdeiro de um governante é o filho macho mais velho, ou a filha mais velha sem filho macho; o governante emprega a mãe do herdeiro para criá-lo, arma primeiro o herdeiro crescido, e o território passa ao herdeiro só se ele for adulto e armado. |

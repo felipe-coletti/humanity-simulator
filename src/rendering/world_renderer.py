@@ -64,6 +64,7 @@ class WorldRenderer:
                 drawables.append((hy, layer, human))
 
         drawables.sort(key=lambda item: (item[0], item[1]))
+        upright = []
 
         for _, layer, thing in drawables:
             if layer == 0:
@@ -78,7 +79,7 @@ class WorldRenderer:
                     territory = world.territories.of(thing.employer)
 
                 outline = territory_color(territory) if territory else None
-                draw_human(canvas, thing, camera, self.sprites, outline)
+                draw_human(canvas, thing, camera, self.sprites, outline, upright)
 
         self.territories.draw_flags(canvas, world, camera)
 
@@ -94,3 +95,11 @@ class WorldRenderer:
         # can pass the screen by a few pixels: blit clips it.
         pygame.transform.scale(canvas, size, self._scaled)
         screen.blit(self._scaled, (0, 0))
+
+        # Spears held straight up are turned at screen size: see
+        # Sprites.upright_spear.
+        spear = self.sprites.upright_spear(camera.zoom)
+
+        for x, y in upright:
+            rect = spear.get_rect(midbottom=(x * camera.zoom, y * camera.zoom))
+            screen.blit(spear, rect)

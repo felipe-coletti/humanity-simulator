@@ -24,7 +24,8 @@ class HUD:
             f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}'
             f'   territories {len(world.territories)}'
             f'   workers {sum(h.alive and h.employer is not None for h in world.humans)}'
-            f'   trades {world.trades}',
+            f'   trades {world.trades}'
+            f'   births {world.births}',
             self._prices(world),
             self._society(world),
             self._disobedience(world),
@@ -75,7 +76,7 @@ class HUD:
             if human.alive:
                 carrying = ', '.join(f'{item.value} {count}' for item, count in human.inventory.items())
                 lines.append(
-                    f'human {human.id} · satiety {human.satiety:.0f} · '
+                    f'human {human.id} ({HUD._family(human)}) · satiety {human.satiety:.0f} · '
                     f'hydration {human.hydration:.0f} · {human.activity}'
                     f'{HUD._rank(world, human)}'
                 )
@@ -95,6 +96,21 @@ class HUD:
         prices = ' · '.join(f'{item.value} {price:.2f}'.rstrip('0').rstrip('.') for item, price in price_list(world).items())
 
         return f'{source}: {prices}'
+
+    @staticmethod
+    def _family(human):
+        parts = [human.sex.value]
+
+        if human.child:
+            parts.append(f'child of {human.mother}')
+
+        if human.pregnant:
+            parts.append('pregnant')
+
+        if human.heir is not None:
+            parts.append(f'heir {human.heir}')
+
+        return ', '.join(parts)
 
     @staticmethod
     def _disobedience(world):
@@ -144,5 +160,10 @@ class HUD:
             return
 
         x, y = position
-        screen.blit(self.font.render(text, True, SHADOW_COLOR), (x + 1, y + 1))
-        screen.blit(self.font.render(text, True, TEXT_COLOR), (x, y))
+
+        # Converted to the screen's format with per-pixel alpha: on some
+        # systems the rendered text otherwise comes with an opaque
+        # background.
+        for color, offset in ((SHADOW_COLOR, 1), (TEXT_COLOR, 0)):
+            surface = self.font.render(text, True, color).convert_alpha()
+            screen.blit(surface, (x + offset, y + offset))

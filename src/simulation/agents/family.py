@@ -1,0 +1,218 @@
+'''
+Births, childhood and heirs. A well-fed adult female near a well-fed
+adult male becomes pregnant; the child is born some minutes later and
+follows whoever raises it, eating from what they carry, until it grows
+up into their position. Strength and ambition come from the parents,
+with some chance.
+
+A ruler's heir is its eldest living son or, with no son, its eldest
+living daughter, who loses the place when a son is born. The heir and
+its mother are brought to the ruler's land: the mother works for the
+ruler and raises the child there. Grown, the heir is armed as a guard.
+When the ruler dies, the heir takes the territory only if it is an
+adult and armed: land still depends on force.
+
+None of this is a bond: a pregnant female cannot fight, so a son
+defends better; an heir is the one ally whose interest is the ruler's
+land.
+'''
+
+from simulation.agents.human import FOODS, FULL, Human, Sex, STRENGTH_RANGE
+
+# Seconds a pregnancy lasts, a childhood lasts, and a mother waits
+# before she can become pregnant again.
+PREGNANCY = 120
+CHILDHOOD = 300
+BIRTH_GAP = 300
+
+# Satiety and hydration both parents need, and tiles between them.
+WELL_FED = 70
+MATE_REACH = 2
+
+# How far a child's strength and ambition may stray from its parents'.
+TRAIT_SPREAD = 0.1
+
+
+def _get(world, id):
+    return next((human for human in world.humans if human.id == id), None) if id is not None else None
+
+
+def _near(a, b, reach):
+    return abs(a.tile[0] - b.tile[0]) <= reach and abs(a.tile[1] - b.tile[1]) <= reach
+
+
+def _fed(human):
+    return human.satiety >= WELL_FED and human.hydration >= WELL_FED
+
+
+def update(world):
+    _grow(world)
+    _give_birth(world)
+    _mate(world)
+    appoint_heirs(world)
+
+
+def _mate(world):
+    adults = [human for human in world.humans if human.alive and not human.child and _fed(human)]
+    males = [human for human in adults if human.sex is Sex.MALE]
+
+    for female in adults:
+        if female.sex is not Sex.FEMALE or female.pregnant or world.time < female.fertile_at:
+            continue
+
+        father = next((male for male in males if _near(male, female, MATE_REACH)), None)
+
+        if father is not None:
+            female.pregnant_by = father.id
+            female.due_at = world.time + PREGNANCY
+            world.pregnancies += 1
+
+
+def _give_birth(world):
+    rng = world.rng
+
+    for mother in list(world.humans):
+        if not mother.alive or not mother.pregnant or world.time < mother.due_at:
+            continue
+
+        father = _get(world, mother.pregnant_by)
+        parents = [mother] + ([father] if father is not None else [])
+        child = Human(len(world.humans), *mother.tile)
+        child.sex = rng.choice((Sex.MALE, Sex.FEMALE))
+        child.strength = min(STRENGTH_RANGE[1] * 1.5, max(
+            STRENGTH_RANGE[0] / 2,
+            sum(p.strength for p in parents) / len(parents) + rng.gauss(0, TRAIT_SPREAD),
+        ))
+        child.ambition = min(1.0, max(0.0, sum(p.ambition for p in parents) / len(parents) + rng.gauss(0, TRAIT_SPREAD)))
+        child.satiety = child.hydration = FULL / 2
+        child.mother, child.father = mother.id, mother.pregnant_by
+        child.born_at = world.time
+        child.grows_at = world.time + CHILDHOOD
+        child.raised_by = mother.id
+        world.humans.append(child)
+        world.births += 1
+
+        mother.pregnant_by = None
+        mother.due_at = None
+        mother.fertile_at = world.time + BIRTH_GAP
+
+
+def _grow(world):
+    '''
+    Grown, a child takes the position of whoever raised it.
+    '''
+    for child in world.humans:
+        if not child.alive or not child.child or world.time < child.grows_at:
+            continue
+
+        child.grows_at = None
+        raiser = _get(world, child.raised_by)
+        child.raised_by = None
+
+        if raiser is None or not raiser.alive:
+            continue
+
+        if world.territories.of(raiser.id) is not None:
+            child.employer = raiser.id
+        else:
+            child.employer = raiser.employer
+
+
+def heir_of(world, ruler):
+    children = [
+        human for human in world.humans
+        if human.alive and ruler.id in (human.mother, human.father)
+    ]
+    sons = [child for child in children if child.sex is Sex.MALE]
+
+    return min(sons or children, key=lambda child: child.born_at, default=None)
+
+
+def appoint_heirs(world):
+    for territory in world.territories:
+        ruler = _get(world, territory.owner)
+
+        if ruler is None or not ruler.alive:
+            continue
+
+        heir = heir_of(world, ruler)
+
+        if heir is None:
+            ruler.heir = None
+            continue
+
+        # Brought again whenever it is elsewhere: its mother may have
+        # been expelled or changed rulers.
+        ruler.heir = heir.id
+        _bring(world, ruler, heir)
+
+
+def _bring(world, ruler, heir):
+    '''
+    The heir comes to the ruler's land: a child with its mother, who
+    works for the ruler and raises it there; an adult to work for the
+    ruler.
+    '''
+    if heir.child:
+        mother = _get(world, heir.mother)
+
+        if mother is not None and mother.alive and mother is not ruler:
+            if world.territories.of(mother.id) is None and mother.employer != ruler.id:
+                mother.employer = ruler.id
+                mother.bound = False
+                mother.defiant = False
+                mother.rival = None
+        elif mother is None or not mother.alive:
+            heir.raised_by = ruler.id
+
+        return
+
+    if world.territories.of(heir.id) is None and heir.employer != ruler.id:
+        heir.employer = ruler.id
+        heir.bound = False
+        heir.defiant = False
+        heir.rival = None
+
+
+def inherit(world, territory, ruler):
+    '''
+    The territory passes to the dead ruler's heir only if it is an adult
+    and armed. Returns True if it did.
+    '''
+    heir = _get(world, ruler.heir)
+
+    if heir is None or not heir.alive or heir.child or not heir.armed or world.territories.of(heir.id) is not None:
+        return False
+
+    world.territories.transfer(territory, heir.id)
+    heir.employer = None
+    world.inheritances += 1
+
+    for human in world.humans:
+        if human.employer == ruler.id and human is not heir:
+            human.employer = heir.id
+
+    return True
+
+
+def feed(world, child):
+    '''
+    A child eats and drinks from what whoever raises it carries.
+    '''
+    raiser = _get(world, child.raised_by)
+
+    if raiser is None or not raiser.alive:
+        child.raised_by = None
+        return
+
+    if not _near(child, raiser, 2):
+        return
+
+    for attribute, goods in FOODS.items():
+        if getattr(child, attribute) > FULL / 2:
+            continue
+
+        for good in goods:
+            if raiser.inventory.remove(good):
+                child._restore(good)
+                break

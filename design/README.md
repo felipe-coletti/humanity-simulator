@@ -372,6 +372,21 @@ Over 30 seeds and 60 minutes there were 545 sales on credit in 27 worlds and 172
 
 With the financial institution, over the same 30 seeds there were 9 defaults, and the institution took over credit in 6 worlds, between 845 and 2853 seconds; one world without an institution had 3 defaults. The limit never refused a sale: debts stay small, at most about 6. 546 sales on credit, 165 collections, 5566 trades and 316 survivors: almost nothing else changed.
 
+### Births and heirs
+
+Half the humans are female, half male. A well-fed female (satiety and hydration at least 70) within 2 tiles of a well-fed male becomes pregnant; the child is born 120 seconds later, where the mother stands, and she cannot be pregnant again for 300 seconds. The child's strength and ambition are its parents' average with some chance.
+
+- **Childhood:** for 300 seconds the child follows whoever raises it, its mother, and eats and drinks from what she carries. It does not work, trade, buy on credit or fight. If she dies, it gathers what it needs alone. Grown, it takes her position: a worker of her ruler, or free.
+- **Pregnancy:** a pregnant female or a child fights at half strength, does not take sides and does not seek land. That is why sons are preferred as heirs.
+- **The heir:** a ruler's eldest living son or, with no son, its eldest living daughter, who loses the place when a son is born. The ruler employs the heir's mother: it gains a worker and a caretaker for the child. A grown heir is brought to work for the ruler and is the first worker it arms, as a guard, stronger than the ruler or not. In a fight, the heir counts the ruler's land as worth 3 places.
+- **Inheritance:** when the ruler dies, the territory passes to the heir only if the heir is an adult and armed; otherwise it ends. The ruler's workers pass with it.
+
+None of this is a bond: a ruler wants an heir because the heir is the one ally whose interest is the ruler's land.
+
+The HUD counts births, shows each human's sex, mother and heir, and draws children smaller.
+
+Over 4 seeds and 60 minutes there were between 88 and 174 births per world, and the population grew from 12 to between 16 and 111. Over longer runs it grows faster still, up to 328 at 3 hours 45 minutes in one world, with most deaths from thirst and hunger, children included. Heirs did not inherit yet: of the rulers who died, most had an adult heir who was still unarmed.
+
 The world is drawn at the sprites' native size and scaled up by an integer zoom, without interpolation.
 
 | Control | Action |
@@ -468,3 +483,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-21 | At the first default the economic institution also takes over credit: one account per human valid at every store, and no one owes more than a worker would pay until the debt falls due. No interest for now. |
 | 2026-12-22 | A defiant worker that cannot gather what its ruler does not produce trades with a defiant worker of another ruler, buys in secret from another store or, last, steals from another ruler's land, whose owner or guards may take it back. Only making a spear turns a worker on its ruler. |
 | 2026-12-22 | Rulers of other resources plant wheat with no limit but what they can spare (beyond their reserve and their store's stock target), and their workers harvest it into the store. |
+| 2026-12-22 | Humans are born of a female and a male, grow up following their mother and take her position. A ruler's heir is its eldest son, or eldest daughter with no son; the ruler employs the heir's mother to raise it, arms the grown heir first, and the territory passes to the heir only if adult and armed. |

@@ -55,8 +55,28 @@ class Sprites:
         # Facing down, left, right and up.
         self.player = load_strip('characters', 'player.png', frames=4)
         self.rain = load_strip('effects', 'rain.png', frames=4)
-        self.spear = load_image('items', 'spear.png')
+        # The sprite points up and to the right; held to the side the
+        # holder faces, and straight up when it faces or turns away from
+        # the viewer.
+        spear = load_image('items', 'spear.png')
+        self.spears = {
+            'right': spear,
+            'left': pygame.transform.rotate(spear, 90),
+        }
+        self.spear = spear
+        self._upright_spears = {}
         self.grave = load_image('objects', 'grave.png')
+
+    def upright_spear(self, zoom):
+        '''
+        The spear standing straight: enlarged first and then turned, so
+        the rotation works on screen pixels and keeps the art's shape.
+        '''
+        if zoom not in self._upright_spears:
+            size = (self.spear.get_width() * zoom, self.spear.get_height() * zoom)
+            self._upright_spears[zoom] = pygame.transform.rotate(pygame.transform.scale(self.spear, size), 45)
+
+        return self._upright_spears[zoom]
 
     @staticmethod
     def _stages(kind):

@@ -8,6 +8,8 @@ from simulation.economy.credit import balance, may_owe
 from simulation.economy.prices import value
 from simulation.territory.rules import may_buy
 from simulation.world.pathfinding import find_path
+from simulation.world.crafting import RECIPES
+from simulation.world.gathering import GATHER_SECONDS, YIELD
 from simulation.agents.common import (
     FOODS,
     RESERVE,
@@ -132,10 +134,20 @@ class Trading:
         if self.inventory.space <= 0:
             return False
 
-        # Only free sources can be gathered, so whatever is gathered here
-        # was free.
-        for item in EARN_ORDER:
-            if item not in exclude and self._go_gather(item, world):
+        # Whatever pays most for each second of work first: a gathered
+        # resource, or fertilizer made from two flowers. Only free
+        # sources can be gathered, so whatever is gathered here was free.
+        options = [item for item in EARN_ORDER + (Item.FERTILIZER,) if item not in exclude]
+        options.sort(key=lambda item: -earning_rate(world, item))
+
+        for item in options:
+            if item is Item.FERTILIZER:
+                if self.inventory.count(Item.FLOWER) >= 2:
+                    return self.start_crafting(Item.FERTILIZER)
+
+                if self._go_gather(Item.FLOWER, world):
+                    return True
+            elif self._go_gather(item, world):
                 return True
 
         return False
@@ -182,3 +194,16 @@ class Trading:
         for good, units in payment.items():
             moved = self.inventory.add(good, units)
             territory.store.remove(good, moved)
+
+
+def earning_rate(world, item):
+    '''
+    What a second of work earns, gathering the item or, for fertilizer,
+    gathering two flowers and making it.
+    '''
+    if item is Item.FERTILIZER:
+        seconds = RECIPES[Item.FERTILIZER].inputs[Item.FLOWER] * GATHER_SECONDS[Item.FLOWER] + RECIPES[Item.FERTILIZER].seconds
+
+        return value(world, Item.FERTILIZER) / seconds
+
+    return value(world, item) * YIELD[item] / GATHER_SECONDS[item]

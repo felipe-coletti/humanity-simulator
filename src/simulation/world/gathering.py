@@ -13,7 +13,8 @@ GATHER_SECONDS = {
     Item.WATER: 1.0,
     Item.WHEAT: 2.0,
     Item.STONE: 3.0,
-    Item.WOOD: 4.0
+    Item.WOOD: 4.0,
+    Item.FLOWER: 1.0
 }
 
 # Units one gathering yields.
@@ -21,7 +22,8 @@ YIELD = {
     Item.WATER: 2,
     Item.WHEAT: 2,
     Item.STONE: 1,
-    Item.WOOD: 3
+    Item.WOOD: 3,
+    Item.FLOWER: 1
 }
 
 # Resource each item comes from. Water comes from the terrain instead:
@@ -29,7 +31,8 @@ YIELD = {
 SOURCES = {
     Item.WHEAT: ResourceKind.WHEAT,
     Item.STONE: ResourceKind.STONE,
-    Item.WOOD: ResourceKind.TREE
+    Item.WOOD: ResourceKind.TREE,
+    Item.FLOWER: ResourceKind.FLOWER
 }
 
 
@@ -58,6 +61,9 @@ def gather(world, x, y, item):
         if node.growth is not None:
             node.stage = 0
             node.growth_time = 0.0
+
+            # Fertilizer lasts until the harvest.
+            node.growth_rate = 1.0
 
         if node.remaining is not None:
             node.remaining -= 1

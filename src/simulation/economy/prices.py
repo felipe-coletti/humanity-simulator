@@ -15,12 +15,16 @@ from simulation.economy.items import Item
 
 FORCE_MULTIPLIER = 5
 
-RAW = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER)
+RAW = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER, Item.FLOWER)
+
+# Resources a territory is claimed for.
+CLAIMABLE = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER)
 
 # Products are worth what goes into them.
 PRODUCTS = {
     Item.BREAD: (Item.WHEAT, Item.WATER),
-    Item.SPEAR: (Item.STONE, Item.WOOD)
+    Item.SPEAR: (Item.STONE, Item.WOOD),
+    Item.FERTILIZER: (Item.FLOWER, Item.FLOWER)
 }
 
 

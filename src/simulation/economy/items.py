@@ -8,3 +8,5 @@ class Item(Enum):
     WATER = 'water'
     BREAD = 'bread'
     SPEAR = 'spear'
+    FLOWER = 'flower'
+    FERTILIZER = 'fertilizer'

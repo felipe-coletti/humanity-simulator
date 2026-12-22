@@ -17,7 +17,8 @@ class Recipe:
 
 RECIPES = {
     Item.SPEAR: Recipe(inputs={Item.STONE: 1, Item.WOOD: 1}, seconds=5.0),
-    Item.BREAD: Recipe(inputs={Item.WHEAT: 1, Item.WATER: 1}, seconds=3.0)
+    Item.BREAD: Recipe(inputs={Item.WHEAT: 1, Item.WATER: 1}, seconds=3.0),
+    Item.FERTILIZER: Recipe(inputs={Item.FLOWER: 2}, seconds=3.0)
 }
 
 

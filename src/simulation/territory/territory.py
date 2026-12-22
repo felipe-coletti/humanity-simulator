@@ -296,7 +296,7 @@ class Territories:
 
 
 # Order in which found resources are listed.
-FOUND_ORDER = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER)
+FOUND_ORDER = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER, Item.FLOWER)
 KIND_ITEMS = {}
 
 
@@ -318,5 +318,10 @@ def refresh_found(world, territory):
 
         if Item.WATER not in present and world.terrain_at(x, y).walkable and world.next_to_water(x, y):
             present.add(Item.WATER)
+
+    # Flowers are worth gathering only where wheat is planted: for
+    # fertilizer.
+    if Item.WHEAT in territory.claimed or not world.territories.ruled(Item.WHEAT):
+        present.discard(Item.FLOWER)
 
     territory.found = tuple(item for item in FOUND_ORDER if item in present)

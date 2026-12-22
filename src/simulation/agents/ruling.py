@@ -317,6 +317,11 @@ class Ruling:
             territory.store.remove(Item.WHEAT)
             self.inventory.add(Item.WHEAT, 1)
 
+        # Fertilizer first: made from two flowers, taken from the store
+        # or, with flowers in its land, gathered for it.
+        if not self.inventory.has(Item.FERTILIZER) and self._get_fertilizer(world, territory):
+            return True
+
         def plantable(x, y):
             return (x, y) in territory.tiles and can_plant(world, x, y)
 
@@ -336,6 +341,33 @@ class Ruling:
             self._arrive(world)
 
         return True
+
+    def _get_fertilizer(self, world, territory):
+        '''
+        Makes fertilizer from two flowers carried, or takes it, or the
+        flowers, from the store when at home, or gathers flowers in its
+        land into the store. Returns True if it set out to do any of it.
+        '''
+        flowers = RECIPES[Item.FERTILIZER].inputs[Item.FLOWER]
+
+        if self.inventory.count(Item.FLOWER) >= flowers:
+            return self.start_crafting(Item.FERTILIZER)
+
+        if self._at_home(world) and self.inventory.space > 0:
+            if territory.store.remove(Item.FERTILIZER):
+                self.inventory.add(Item.FERTILIZER, 1)
+                return False
+
+            missing = flowers - self.inventory.count(Item.FLOWER)
+
+            if self.inventory.space >= missing and territory.store.remove(Item.FLOWER, missing):
+                self.inventory.add(Item.FLOWER, missing)
+                return self.start_crafting(Item.FERTILIZER)
+
+        if Item.FLOWER in territory.items and self.inventory.space > 0:
+            return self._go_gather_into(territory, world, Item.FLOWER)
+
+        return False
 
     def _go_buy_seeds(self, world):
         '''
@@ -443,7 +475,8 @@ class Ruling:
 
         self.inventory.remove(Item.WHEAT)
         self.seeds = max(0, self.seeds - 1)
-        node = plant(world, x, y)
+        fertilized = self.inventory.remove(Item.FERTILIZER)
+        node = plant(world, x, y, fertilized)
 
         # A ruler of something else grows their own wheat: the wheat
         # rulers react by trading only bread.

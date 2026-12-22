@@ -1,7 +1,7 @@
 import random
 
 from simulation.world.events import Events, Kind
-from simulation.world.farming import use_up_graves
+from simulation.world.farming import spread_flowers, use_up_graves
 from simulation.world.pathfinding import NEIGHBORS
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
@@ -43,6 +43,8 @@ class World:
 
         # The first economic institution, once founded.
         self.institution = None
+        # Flowers never spread beyond how many the world began with.
+        self.flowers = 0
         self.price_cache = {}
 
         # Debtors whose debt fell due and could not be collected.
@@ -176,8 +178,11 @@ class World:
         watch_defaults(self)
         families(self, dt)
 
-        # Once a second: which resources each territory has inside.
+        # Once a second: flowers spread, and each territory notes which
+        # resources it has inside.
         if int(self.time) != int(self.time - dt):
+            spread_flowers(self, 1.0)
+
             for territory in self.territories:
                 refresh_found(self, territory)
 

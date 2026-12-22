@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from simulation.economy.prices import RAW
+from simulation.economy.prices import CLAIMABLE
 
 
 @dataclass
@@ -23,4 +23,4 @@ def should_found(world):
     The rulers found it once all four fundamental resources are ruled.
     Once founded, it lasts, even if a ruler dies.
     '''
-    return world.institution is None and all(world.territories.ruled(item) for item in RAW)
+    return world.institution is None and all(world.territories.ruled(item) for item in CLAIMABLE)

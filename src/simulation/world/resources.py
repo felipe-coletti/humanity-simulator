@@ -6,6 +6,7 @@ class ResourceKind(Enum):
     STONE = 'stone'
     TREE = 'tree'
     WHEAT = 'wheat'
+    FLOWER = 'flower'
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,8 @@ GROWTH = {
 # Finite resources: units a deposit holds when it appears. Resources
 # not listed here never run out.
 DEPOSITS = {
-    ResourceKind.STONE: 8
+    ResourceKind.STONE: 8,
+    ResourceKind.FLOWER: 1
 }
 
 

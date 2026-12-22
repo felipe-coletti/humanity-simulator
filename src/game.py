@@ -28,7 +28,13 @@ ZOOM_OUT_KEYS = (pygame.K_MINUS, pygame.K_KP_MINUS)
 
 class Game:
     def __init__(self):
-        self.screen = pygame.display.set_mode(SCREEN_SIZE)
+        self.window = pygame.display.set_mode(SCREEN_SIZE)
+
+        # Everything is drawn on this opaque frame and copied to the
+        # window once: on some systems the window keeps its own alpha,
+        # and text or sprites blitted onto it straight lose their
+        # transparency.
+        self.screen = pygame.Surface(self.window.get_size())
         pygame.display.set_caption(SCREEN_TITLE)
 
         self.clock = pygame.time.Clock()
@@ -110,7 +116,7 @@ class Game:
     def draw(self):
         if self.menu is not None:
             self.menu.draw(self.screen)
-            pygame.display.flip()
+            self._present()
             return
 
         self.screen.fill(BACKGROUND_COLOR)
@@ -135,4 +141,8 @@ class Game:
             pygame.mouse.get_pos()
         )
 
+        self._present()
+
+    def _present(self):
+        self.window.blit(self.screen, (0, 0))
         pygame.display.flip()

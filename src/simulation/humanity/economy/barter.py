@@ -6,7 +6,7 @@ trusts by force, underpaying leaves debt (see credit).
 
 from simulation.humanity.economy.items import Item
 from simulation.world.events import Kind
-from simulation.humanity.economy.prices import value
+from simulation.humanity.economy.prices import force_value, scarcity_value, value
 
 
 def tradable(world, item, free=False):
@@ -119,9 +119,12 @@ def trade(world, buyer, store, item, exclude=(), free=False, account=None, ruler
     between_rulers = account is not None and buyer_id != seller and world.territories.of(buyer_id) is not None
     world.record(Kind.TRADE, item=item, buyer=buyer_id, seller=seller, between_rulers=between_rulers)
 
-    # Prices imposed by force now fall on the rulers themselves.
-    if between_rulers and world.rulers_traded is None:
-        world.rulers_traded = world.time
+    # Prices imposed by force fall on the rulers themselves: what the
+    # buyer paid beyond the item's worth by scarcity is its loss (gain,
+    # if negative).
+    if between_rulers and world.institution is None:
+        loss = force_value(world, item) - scarcity_value(world, item)
+        world.ruler_losses[buyer_id] = world.ruler_losses.get(buyer_id, 0.0) + loss
 
     if account:
         paid = sum(value(world, good) * units for good, units in payment.items())

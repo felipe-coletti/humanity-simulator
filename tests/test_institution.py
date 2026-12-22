@@ -5,6 +5,7 @@ from simulation.agents.common import STOCK_CAP, STOCK_TARGET, stock_target
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.prices import FORCE_MULTIPLIER, value
 from simulation.humanity.institutions import Institution, founders
+from simulation.humanity.institutions.institution import LOSS_LIMIT
 from simulation.humanity.territory import may_buy
 from simulation.world import World
 
@@ -44,7 +45,8 @@ class InstitutionTest(unittest.TestCase):
         for territory in self.world.territories:
             territory.store.add(territory.item, amounts[territory.item])
 
-        self.world.rulers_traded = 0.0
+        # The wood ruler has lost enough buying from other rulers.
+        self.world.ruler_losses = {self.rulers[1].id: LOSS_LIMIT}
 
     def test_not_founded_while_the_losers_are_stronger(self):
         self.stock({Item.STONE: 5, Item.WOOD: 30, Item.WHEAT: 60, Item.WATER: 5})
@@ -79,11 +81,27 @@ class InstitutionTest(unittest.TestCase):
         self.assertIsNotNone(self.world.institution)
         self.assertEqual(self.world.institution.founders, (self.rulers[0].id, self.rulers[3].id))
 
-    def test_not_founded_before_rulers_buy_from_each_other(self):
+    def test_not_founded_before_a_ruler_has_lost_enough(self):
         self.stock({Item.STONE: 5, Item.WOOD: 30, Item.WHEAT: 60, Item.WATER: 5})
-        self.world.rulers_traded = None
+        self.world.ruler_losses = {self.rulers[1].id: LOSS_LIMIT - 1}
 
         self.assertIsNone(founders(self.world))
+
+    def test_a_ruler_loses_buying_dear_from_another(self):
+        from simulation.humanity.economy.barter import trade
+        from simulation.humanity.economy.prices import scarcity_value
+
+        self.stock({Item.STONE: 5, Item.WOOD: 30, Item.WHEAT: 60, Item.WATER: 5})
+        self.world.ruler_losses = {}
+        wood = self.world.territories.of(self.rulers[1].id)
+        buyer = self.rulers[0]
+        buyer.inventory.add(Item.STONE, 2)
+        worth = scarcity_value(self.world, Item.WOOD)
+
+        # Wood is plentiful: by force it costs 5, by scarcity less.
+        self.assertTrue(trade(self.world, buyer.inventory, wood.store, Item.WOOD, account=(wood, buyer), ruler=True))
+        self.assertAlmostEqual(self.world.ruler_losses[buyer.id], FORCE_MULTIPLIER - worth, delta=0.5)
+        self.assertGreater(self.world.ruler_losses[buyer.id], 0)
 
     def test_not_founded_with_fewer_than_three_rulers(self):
         self.stock({Item.STONE: 5, Item.WOOD: 30, Item.WHEAT: 60, Item.WATER: 5})

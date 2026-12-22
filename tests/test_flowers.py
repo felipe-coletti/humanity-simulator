@@ -23,17 +23,17 @@ class FlowerTest(unittest.TestCase):
         self.assertIsNone(self.world.resource_at(3, 3))
 
     def test_flowers_spread_only_from_flowers(self):
-        spread_flowers(self.world, 1000)
+        for _ in range(100):
+            spread_flowers(self.world)
+
         self.assertEqual(self.flowers(), 0)
 
         self.world.add_resource(ResourceKind.FLOWER, 10, 10)
-        self.world.flowers = 5
 
-        for _ in range(5000):
-            spread_flowers(self.world, 1.0)
+        for _ in range(100):
+            spread_flowers(self.world)
 
-        # They come back, but never beyond what the world began with.
-        self.assertEqual(self.flowers(), 5)
+        self.assertGreater(self.flowers(), 1)
 
     def test_two_flowers_make_fertilizer(self):
         human = Human(0, 1, 1)
@@ -62,6 +62,7 @@ class FlowerTest(unittest.TestCase):
         gather(self.world, 2, 2, Item.WHEAT)
 
         self.assertEqual(node.growth_rate, 1.0)
+        self.assertFalse(node.fertilized)
 
     def test_fertilizer_is_worth_its_two_flowers(self):
         from simulation.economy.prices import value

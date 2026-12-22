@@ -68,6 +68,12 @@ class WorldRenderer:
 
         for _, layer, thing in drawables:
             if layer == 0:
+                # Fertilizer lies on the ground, under its wheat.
+                if thing.fertilized:
+                    ground = self.sprites.fertilizer
+                    px, py = tile_anchor(ground, thing.x, thing.y)
+                    canvas.blit(ground, (px - camera.x, py - camera.y))
+
                 sprite = self.sprites.resource(thing)
                 px, py = tile_anchor(sprite, thing.x, thing.y)
                 canvas.blit(sprite, (px - camera.x, py - camera.y))

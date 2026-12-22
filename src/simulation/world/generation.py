@@ -33,7 +33,6 @@ def generate_world(width, height, seed=None, humans=0):
     _scatter(world, rng, ResourceKind.STONE, clusters=max(2, area // 1600), radius=(2, 3), density=0.6)
     _scatter(world, rng, ResourceKind.WHEAT, clusters=max(2, area // 1600), radius=(2, 4), density=0.7, near_water=True)
     _scatter(world, rng, ResourceKind.FLOWER, clusters=max(3, area // 1200), radius=(2, 3), density=0.5)
-    world.flowers = sum(node.kind is ResourceKind.FLOWER for node in world.resources.values())
 
     # Imported here: agents depend on the world package, so a top-level
     # import would be circular.

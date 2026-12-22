@@ -51,6 +51,9 @@ class ResourceNode:
     # How many times faster than normal it grows.
     growth_rate: float = 1.0
 
+    # Planted with fertilizer, until its harvest.
+    fertilized: bool = False
+
     def __post_init__(self):
         if self.remaining is None:
             self.remaining = DEPOSITS.get(self.kind)

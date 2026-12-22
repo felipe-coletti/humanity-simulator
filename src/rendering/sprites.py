@@ -48,7 +48,7 @@ class Sprites:
 
         # One frame per growth stage.
         self.resources = {
-            kind: self._resource_frames(kind)
+            kind: load_strip('resources', f'{kind.value}.png', frames=self._stages(kind))
             for kind in ResourceKind
         }
 
@@ -66,6 +66,7 @@ class Sprites:
         self.spear = spear
         self._upright_spears = {}
         self.grave = load_image('objects', 'grave.png')
+        self.fertilizer = load_image('items', 'fertilizer.png')
 
     def upright_spear(self, zoom):
         '''
@@ -77,24 +78,6 @@ class Sprites:
             self._upright_spears[zoom] = pygame.transform.rotate(pygame.transform.scale(self.spear, size), 45)
 
         return self._upright_spears[zoom]
-
-    def _resource_frames(self, kind):
-        path = SPRITES_DIR / 'resources' / f'{kind.value}.png'
-
-        if path.exists():
-            return load_strip('resources', f'{kind.value}.png', frames=self._stages(kind))
-
-        # Placeholder until the sprite exists: a small flower.
-        surface = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
-        center = (TILE_SIZE // 2, TILE_SIZE - 6)
-        pygame.draw.line(surface, (60, 110, 50), (center[0], center[1] + 1), (center[0], TILE_SIZE - 2))
-
-        for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2)):
-            pygame.draw.circle(surface, (225, 120, 160), (center[0] + dx, center[1] + dy), 1)
-
-        surface.set_at(center, (245, 210, 80))
-
-        return [surface] * self._stages(kind)
 
     @staticmethod
     def _stages(kind):

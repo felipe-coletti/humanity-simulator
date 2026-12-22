@@ -17,10 +17,11 @@ GRAVE_GROWTH = 2.0
 # is harvested.
 FERTILIZER_GROWTH = 1.5
 
-# Chance per second that a flower sows another on a free tile next to
-# it, while there are fewer than the world began with (world.flowers).
-# With no flowers left, none come back.
-FLOWER_SPREAD = 0.005
+# Every FLOWER_INTERVAL seconds, each flower has FLOWER_SPREAD chance
+# to sow another on a free grass tile next to it. With no flowers left,
+# none come back.
+FLOWER_INTERVAL = 60
+FLOWER_SPREAD = 0.1
 
 
 def can_plant(world, x, y):
@@ -42,6 +43,7 @@ def plant(world, x, y, fertilized=False):
     node = world.add_resource(ResourceKind.WHEAT, x, y, stage=0)
 
     if fertilized:
+        node.fertilized = True
         node.growth_rate = FERTILIZER_GROWTH
 
     if (x, y) in world.graves:
@@ -63,20 +65,16 @@ def use_up_graves(world):
             node.growth_rate = 1.0
 
 
-def spread_flowers(world, seconds):
+def spread_flowers(world):
     '''
     Flowers sow themselves on free grass next to them.
     '''
     from simulation.world.pathfinding import NEIGHBORS
 
     flowers = [node for node in world.resources.values() if node.kind is ResourceKind.FLOWER]
-    room = world.flowers - len(flowers)
 
     for node in flowers:
-        if room <= 0:
-            return
-
-        if world.rng.random() >= FLOWER_SPREAD * seconds:
+        if world.rng.random() >= FLOWER_SPREAD:
             continue
 
         dx, dy = world.rng.choice(NEIGHBORS)
@@ -84,4 +82,3 @@ def spread_flowers(world, seconds):
 
         if world.in_bounds(x, y) and world.terrain_at(x, y) is Terrain.GRASS and world.resource_at(x, y) is None:
             world.add_resource(ResourceKind.FLOWER, x, y)
-            room -= 1

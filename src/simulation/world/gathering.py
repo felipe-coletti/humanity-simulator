@@ -64,6 +64,7 @@ def gather(world, x, y, item):
 
             # Fertilizer lasts until the harvest.
             node.growth_rate = 1.0
+            node.fertilized = False
 
         if node.remaining is not None:
             node.remaining -= 1

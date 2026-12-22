@@ -7,6 +7,9 @@ from settings import TILE_SIZE, WATER_FRAME_MS
 from simulation.world import Terrain
 
 
+
+FOCUS_COLOR = (255, 255, 255)
+
 class WorldRenderer:
     def __init__(self, sprites):
         self.sprites = sprites
@@ -20,7 +23,7 @@ class WorldRenderer:
 
         return self._canvas
 
-    def draw(self, screen, world, camera, time_ms, overlays=()):
+    def draw(self, screen, world, camera, time_ms, overlays=(), focus=None):
         '''
         Draws the visible part of the world at native size, then scales
         it to the screen with nearest neighbor.
@@ -96,6 +99,11 @@ class WorldRenderer:
                     territory = world.territories.of(thing.employer)
 
                 outline = territory_color(territory) if territory else None
+
+                # The human the player clicked on stands out in white.
+                if thing.id == focus:
+                    outline = FOCUS_COLOR
+
                 draw_human(canvas, thing, camera, self.sprites, outline, upright)
 
         self.territories.draw_flags(canvas, world, camera)

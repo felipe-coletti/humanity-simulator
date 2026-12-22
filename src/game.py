@@ -63,6 +63,9 @@ class Game:
         self.menu = None
         self.world = generate_world(WORLD_WIDTH, WORLD_HEIGHT, seed, HUMAN_COUNT)
         self.history = History()
+
+        # Id of the human the player clicked on, outlined in white.
+        self.focus = None
         self.observer = Observer(
             self.world.width * TILE_SIZE / 2,
             self.world.height * TILE_SIZE / 2
@@ -90,6 +93,9 @@ class Game:
                     elif action == 'quit':
                         self.running = False
 
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                self._click(event.pos)
+
             elif event.type == pygame.MOUSEWHEEL:
                 # With the history open, the wheel scrolls it.
                 if self.history_panel.open:
@@ -115,6 +121,17 @@ class Game:
                 elif event.key in ZOOM_OUT_KEYS:
                     self.camera.change_zoom(-1)
 
+    def _click(self, position):
+        '''
+        Focuses on the living human under the cursor, or clears the focus
+        when clicking it again or where there is none.
+        '''
+        tile = self.camera.screen_to_tile(*position)
+        humans = [human for human in self.world.humans_at(*tile) if human.alive]
+        clicked = humans[0].id if humans else None
+
+        self.focus = None if clicked == self.focus else clicked
+
     def update(self, dt):
         if self.menu is not None:
             return
@@ -126,6 +143,9 @@ class Game:
         if not self.paused:
             self.world.advance(dt)
             self.history.follow(self.world)
+
+        if self.focus is not None and not self.world.human(self.focus).alive:
+            self.focus = None
             self.rain.update(dt, self.camera)
 
     def draw(self):
@@ -144,7 +164,8 @@ class Game:
             overlays=(
                 lambda canvas, camera: self.rain.draw(canvas, self.sprites.rain, camera),
                 lambda canvas, camera: self.observer.draw(canvas, self.sprites.player, camera)
-            )
+            ),
+            focus=self.focus
         )
 
         mouse = pygame.mouse.get_pos()

@@ -283,6 +283,20 @@ class FatherTest(unittest.TestCase):
         self.assertGreater(fathers.count(strong), 850)
         self.assertGreater(fathers.count(weak), 30)
 
+    def test_low_ambition_mates_with_the_first_male_nearby(self):
+        from simulation.agents.family import _choose_father
+        world = World(10, 10, seed=1)
+        first, strong = Human(0, 1, 1), Human(1, 1, 1)
+        first.strength, first.ambition = 0.5, 0.1
+        strong.strength, strong.ambition = 1.5, 1.0
+        woman = Human(2, 1, 1)
+        woman.ambition = 0.3
+
+        self.assertEqual({_choose_father(world, [first, strong], woman).id for _ in range(50)}, {0})
+
+        woman.ambition = 0.7
+        self.assertIn(1, {_choose_father(world, [first, strong], woman).id for _ in range(50)})
+
     def test_with_no_ambition_any_may_father(self):
         from simulation.agents.family import _choose_father
         world = World(10, 10, seed=1)

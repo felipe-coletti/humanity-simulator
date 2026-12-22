@@ -39,6 +39,10 @@ MATE_REACH = 2
 # Chance per second that a well-fed pair near each other conceives.
 CONCEPTION_RATE = 0.02
 
+# Ambition from which a female's mate is drawn by strength times
+# ambition; below it, she mates with the first male nearby.
+AMBITIOUS_CHOICE = 0.5
+
 # How far a child's strength and ambition may stray from its parents'.
 TRAIT_SPREAD = 0.1
 
@@ -73,17 +77,22 @@ def _mate(world, dt):
         nearby = [male for male in males if _near(male, female, MATE_REACH)]
 
         if nearby and world.rng.random() < CONCEPTION_RATE * dt:
-            father = _choose_father(world, nearby)
+            father = _choose_father(world, nearby, female)
             female.pregnant_by = father.id
             female.due_at = world.time + PREGNANCY
             world.record(Kind.PREGNANCY, mother=female.id, father=father.id)
 
 
-def _choose_father(world, nearby):
+def _choose_father(world, nearby, female=None):
     '''
-    Among the males nearby, the chance of each is its strength times its
-    ambition; with no ambition among them, any of them.
+    A female of low ambition mates with the first male nearby, in the
+    order humans came into the world. Otherwise, the chance of each is
+    its strength times its ambition; with no ambition among them, any of
+    them.
     '''
+    if female is not None and female.ambition < AMBITIOUS_CHOICE:
+        return nearby[0]
+
     weights = [male.strength * male.ambition for male in nearby]
 
     if sum(weights) <= 0:

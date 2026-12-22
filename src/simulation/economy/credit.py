@@ -15,6 +15,7 @@ credit still collects.
 
 from simulation.economy.items import Item
 from simulation.economy.prices import value
+from simulation.world.events import Kind
 
 # Seconds a debtor has to pay before the ruler collects.
 DEBT_TERM = 180
@@ -179,7 +180,7 @@ def watch_defaults(world):
         for human in overdue(world, territory):
             if human.id not in world.defaulted and not enforceable(world, territory, human):
                 world.defaulted.add(human.id)
-                world.defaults += 1
+                world.record(Kind.DEFAULT, territory=territory.id, debtor=human.id)
 
                 if world.institution is not None and world.financial is None:
                     take_over(world)
@@ -196,6 +197,7 @@ def take_over(world):
     The institution merges every store's accounts into one per human.
     '''
     world.financial = world.time
+    world.record(Kind.FINANCIAL)
 
     for territory in world.territories:
         for id, owed in territory.ledger.items():

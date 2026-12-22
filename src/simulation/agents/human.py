@@ -8,6 +8,7 @@ from simulation.economy.credit import balance, creditor, enforceable, may_owe, o
 from simulation.economy.prices import value
 from simulation.territory.conflict import fight, guards_of, keeps
 from simulation.territory.rules import attached_source, claimable_source, is_source, may_buy, may_claim, may_extend, may_gather
+from simulation.world.events import Kind
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.farming import can_plant, plant
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
@@ -917,7 +918,7 @@ class Human:
             if tradable(world, item, free=True):
                 taken += value(world, item) * units
 
-        world.collections += 1
+        world.record(Kind.COLLECTION, territory=territory.id, debtor=debtor.id)
         settle(world, territory, debtor, taken)
 
         if balance(world, territory, debtor) < 0:
@@ -968,7 +969,7 @@ class Human:
             if guard.inventory.space > 0:
                 self.inventory.remove(Item.SPEAR)
                 guard.inventory.add(Item.SPEAR, 1)
-                world.guards_armed += 1
+                world.record(Kind.GUARD_ARMED, ruler=self.id, guard=guard.id)
 
             return False
 
@@ -1035,7 +1036,7 @@ class Human:
         if not trade(world, self.inventory, territory.store, item, ARMS + (Item.SPEAR,), account=(territory, self), ruler=True):
             return False
 
-        world.arms_bought += 1
+        world.record(Kind.ARMS_BOUGHT, ruler=self.id, territory=territory.id, item=item)
 
         return True
 
@@ -1089,7 +1090,7 @@ class Human:
             if self._risk(world):
                 return False
 
-            world.broken_rules += 1
+            world.record(Kind.RULE_BROKEN, human=self.id, rule='spear')
 
             return self.start_crafting(Item.SPEAR)
 
@@ -1167,7 +1168,7 @@ class Human:
         if territory is None or self.tile != territory.center or item is None:
             return False
 
-        world.broken_rules += 1
+        world.record(Kind.RULE_BROKEN, human=self.id, rule='secret buy')
 
         if self._risk(world):
             return False
@@ -1175,7 +1176,7 @@ class Human:
         if not trade(world, self.inventory, territory.store, item, self._keep(), account=(territory, self)):
             return False
 
-        world.secret_buys += 1
+        world.record(Kind.SECRET_BUY, human=self.id, territory=territory.id, item=item)
 
         return True
 
@@ -1215,7 +1216,7 @@ class Human:
 
         self.employer = None
         self.defiant = False
-        world.caught += 1
+        world.record(Kind.CAUGHT, human=self.id, ruler=ruler.id)
 
         return True
 
@@ -1286,7 +1287,8 @@ class Human:
         if sum(payment.values()) - 1 > partner.inventory.space:
             return False
 
-        world.broken_rules += 2
+        world.record(Kind.RULE_BROKEN, human=self.id, rule='secret trade')
+        world.record(Kind.RULE_BROKEN, human=partner.id, rule='secret trade')
         caught = self._risk(world)
         caught = partner._risk(world) or caught
 
@@ -1299,8 +1301,8 @@ class Human:
 
         partner.inventory.remove(item)
         self.inventory.add(item, 1)
-        world.trades += 1
-        world.secret_trades += 1
+        world.record(Kind.TRADE, buyer=self.id, seller=partner.id, item=item)
+        world.record(Kind.SECRET_TRADE, buyer=self.id, seller=partner.id, item=item)
 
         return True
 
@@ -1462,7 +1464,7 @@ class Human:
         seller.inventory.remove(Item.WHEAT)
         self.inventory.add(Item.WHEAT, 1)
         self.seeds += 1
-        world.trades += 1
+        world.record(Kind.TRADE, buyer=self.id, seller=seller.id, item=Item.WHEAT)
 
         return True
 
@@ -1816,6 +1818,7 @@ class Human:
 
         if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None:
             world.bread_monopoly = world.time
+            world.record(Kind.BREAD_MONOPOLY, ruler=self.id)
 
         return node
 
@@ -1940,8 +1943,11 @@ class Human:
             self._grow(world, x, y)
         elif self.goal is Goal.CLAIM and not self.expanding and claimable_source(world, x, y, self.target_item, self.id):
             if may_claim(world, self):
-                world.territories.claim(self.id, self.target_item, (x, y))
+                territory = world.territories.claim(self.id, self.target_item, (x, y))
                 self.aspiring = False
+
+                if territory is not None:
+                    world.record(Kind.CLAIM, ruler=self.id, territory=territory.id, item=self.target_item)
 
         # The target was gone (someone else harvested it first): a short
         # rest, then the human decides again.
@@ -1982,7 +1988,7 @@ class Human:
             if self.defiant and item in ARMS and gained and self.inventory.space > 0:
                 self.inventory.add(item, 1)
                 gained -= 1
-                world.broken_rules += 1
+                world.record(Kind.RULE_BROKEN, human=self.id, rule='hidden')
                 self._risk(world)
 
             # Lost if the territory ended meanwhile.
@@ -1997,18 +2003,18 @@ class Human:
             return
 
         if defying and gained:
-            world.broken_rules += 1
+            world.record(Kind.RULE_BROKEN, human=self.id, rule='gathered')
             land = world.territories.at(x, y)
 
             # Stolen: the owner of the land, or its guards, may see it
             # and take it back.
             if land is not None and land.owner != self.employer:
-                world.thefts += 1
+                world.record(Kind.THEFT, human=self.id, territory=land.id, item=item)
                 owner = next((h for h in world.humans if h.id == land.owner), None)
 
                 if self._watched(world, owner):
                     land.store.add(item, gained)
-                    world.thieves_caught += 1
+                    world.record(Kind.THIEF_CAUGHT, human=self.id, owner=land.owner)
                     self._rest(world)
                     return
 

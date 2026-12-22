@@ -17,6 +17,7 @@ defends better; an heir is the one ally whose interest is the ruler's
 land.
 '''
 
+from simulation.world.events import Kind
 from simulation.agents.human import FOODS, FULL, Human, Sex, STRENGTH_RANGE
 
 # Seconds a pregnancy lasts, a childhood lasts, and a mother waits
@@ -65,7 +66,7 @@ def _mate(world):
         if father is not None:
             female.pregnant_by = father.id
             female.due_at = world.time + PREGNANCY
-            world.pregnancies += 1
+            world.record(Kind.PREGNANCY, mother=female.id, father=father.id)
 
 
 def _give_birth(world):
@@ -90,7 +91,7 @@ def _give_birth(world):
         child.grows_at = world.time + CHILDHOOD
         child.raised_by = mother.id
         world.humans.append(child)
-        world.births += 1
+        world.record(Kind.BIRTH, child=child.id, mother=mother.id, father=child.father)
 
         mother.pregnant_by = None
         mother.due_at = None
@@ -186,7 +187,7 @@ def inherit(world, territory, ruler):
 
     world.territories.transfer(territory, heir.id)
     heir.employer = None
-    world.inheritances += 1
+    world.record(Kind.INHERITANCE, territory=territory.id, ruler=ruler.id, heir=heir.id)
 
     for human in world.humans:
         if human.employer == ruler.id and human is not heir:

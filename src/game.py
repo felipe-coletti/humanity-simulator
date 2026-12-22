@@ -85,7 +85,7 @@ class Game:
         self.camera.follow(self.observer.x, self.observer.y, self.world)
 
         if not self.paused:
-            self.world.update(dt)
+            self.world.advance(dt)
             self.rain.update(dt, self.camera)
 
     def draw(self):

@@ -9,6 +9,8 @@ and live, against the risk of dying. The rules of society do not stop
 any of it, only the balance of power does.
 '''
 
+from simulation.world.events import Kind
+
 # Tiles from the ruler within which humans may take a side.
 ALLY_REACH = 5
 
@@ -156,7 +158,7 @@ def fight(world, challenger, ruler):
     territory = world.territories.of(ruler.id)
     attack, defense = take_sides(world, challenger, ruler)
     deserters = [guard for guard in guards_of(world, ruler) if guard not in attack and guard not in defense]
-    world.conflicts += 1
+    world.record(Kind.CONFLICT, challenger=challenger.id, ruler=ruler.id)
 
     a, d = order(attack), order(defense)
     i = j = 0
@@ -179,7 +181,7 @@ def fight(world, challenger, ruler):
 
     if winner is challenger and territory is not None and world.territories.of(challenger.id) is None:
         world.territories.transfer(territory, challenger.id)
-        world.owners_changed += 1
+        world.record(Kind.OWNER_CHANGED, territory=territory.id, before=ruler.id, after=challenger.id)
 
         for human in world.humans:
             if human.employer == ruler.id and not human.armed:

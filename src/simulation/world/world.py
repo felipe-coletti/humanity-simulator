@@ -1,10 +1,17 @@
 import random
 
+from simulation.world.events import Events, Kind
 from simulation.world.farming import use_up_graves
 from simulation.world.pathfinding import NEIGHBORS
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
 from simulation.territory.territory import Territories
+
+
+# Seconds of simulated time in each step. The world always advances by
+# whole steps, however fast the frames come, so a seed tells the same
+# story on any machine.
+STEP = 0.1
 
 
 class World:
@@ -22,56 +29,23 @@ class World:
         # so a seed replays the same story.
         self.rng = random.Random(seed)
 
-        # Seconds of simulated time.
+        # Seconds of simulated time, and real time not yet simulated.
         self.time = 0.0
+        self._pending = 0.0
 
         self.terrain = [[Terrain.GRASS] * width for _ in range(height)]
         self.resources = {}
         self.humans = []
         self.territories = Territories(width, height)
 
-        # Trades made since the world began.
-        self.trades = 0
+        # Everything that happens, in order: see events.
+        self.events = Events()
 
         # The first economic institution, once founded.
         self.institution = None
         self.price_cache = {}
 
-        # Rules of society broken, and how many times a ruler caught a
-        # worker breaking them.
-        self.broken_rules = 0
-        self.caught = 0
-
-        # Ways a defiant worker gets what its ruler does not produce:
-        # trading with other defiant workers, buying from other rulers'
-        # stores, and stealing from their land (and how often the owner
-        # saw it).
-        self.secret_trades = 0
-        self.secret_buys = 0
-        self.thefts = 0
-        self.thieves_caught = 0
-
-        # Fights over territory, and how many gave a territory a new
-        # owner.
-        self.conflicts = 0
-        self.owners_changed = 0
-
-        # Spears rulers gave to their guards.
-        self.guards_armed = 0
-
-        # Stone or wood rulers bought to make a guard's spear.
-        self.arms_bought = 0
-
-        # Pregnancies, births, and territories that passed to an heir.
-        self.pregnancies = 0
-        self.births = 0
-        self.inheritances = 0
-
-        # Sales on credit, debts collected by force, and debts fallen
-        # due that could not be collected.
-        self.credit_sales = 0
-        self.collections = 0
-        self.defaults = 0
+        # Debtors whose debt fell due and could not be collected.
         self.defaulted = set()
 
         # Time the institution took over credit, and from then on one
@@ -89,6 +63,9 @@ class World:
         # Tile of each grave: the id of the human buried there. One
         # grave per tile.
         self.graves = {}
+
+    def record(self, kind, **data):
+        return self.events.record(self.time, kind, **data)
 
     def in_bounds(self, x, y):
         return 0 <= x < self.width and 0 <= y < self.height
@@ -134,6 +111,22 @@ class World:
     def remove_resource(self, x, y):
         return self.resources.pop((x, y), None)
 
+    def advance(self, seconds):
+        '''
+        Simulates the elapsed time in whole steps; what is left of a
+        step waits for the next call. Returns the steps taken.
+        '''
+        self._pending += seconds
+        steps = 0
+
+        # A little slack so that 0.1 + 0.1 + 0.1 counts as three steps.
+        while self._pending >= STEP - 1e-9:
+            self._pending -= STEP
+            self.update(STEP)
+            steps += 1
+
+        return steps
+
     def update(self, dt):
         # Imported here: the world package must not import the economy
         # at load time.
@@ -149,6 +142,7 @@ class World:
             human.update(dt, self)
 
             if not human.alive and not human.buried:
+                self.record(Kind.DEATH, human=human.id, child=human.child)
                 self.bury(human)
 
                 forget(self, human)
@@ -177,6 +171,7 @@ class World:
         if should_found(self):
             founders = tuple(sorted(t.owner for t in self.territories))
             self.institution = Institution(self.time, founders)
+            self.record(Kind.INSTITUTION, founders=founders)
 
         watch_defaults(self)
         families(self)
@@ -213,3 +208,29 @@ class World:
 
     def humans_at(self, x, y):
         return [human for human in self.humans if human.tile == (x, y)]
+
+
+# How many events of each kind have happened, by the names the HUD and
+# the measurements use.
+COUNTS = {
+    'trades': Kind.TRADE,
+    'broken_rules': Kind.RULE_BROKEN,
+    'caught': Kind.CAUGHT,
+    'secret_trades': Kind.SECRET_TRADE,
+    'secret_buys': Kind.SECRET_BUY,
+    'thefts': Kind.THEFT,
+    'thieves_caught': Kind.THIEF_CAUGHT,
+    'conflicts': Kind.CONFLICT,
+    'owners_changed': Kind.OWNER_CHANGED,
+    'guards_armed': Kind.GUARD_ARMED,
+    'arms_bought': Kind.ARMS_BOUGHT,
+    'pregnancies': Kind.PREGNANCY,
+    'births': Kind.BIRTH,
+    'inheritances': Kind.INHERITANCE,
+    'credit_sales': Kind.CREDIT_SALE,
+    'collections': Kind.COLLECTION,
+    'defaults': Kind.DEFAULT,
+}
+
+for _name, _kind in COUNTS.items():
+    setattr(World, _name, property(lambda self, kind=_kind: self.events.count(kind)))

@@ -5,6 +5,7 @@ trusts by force, underpaying leaves debt (see credit).
 '''
 
 from simulation.economy.items import Item
+from simulation.world.events import Kind
 from simulation.economy.prices import value
 
 
@@ -105,7 +106,7 @@ def trade(world, buyer, store, item, exclude=(), free=False, account=None, ruler
         if not may_owe(world, *account, owing=owing):
             return False
 
-        world.credit_sales += 1
+        world.record(Kind.CREDIT_SALE, territory=account[0].id, human=account[1].id, item=item, owing=owing)
 
     for good, units in payment.items():
         buyer.remove(good, units)
@@ -113,7 +114,7 @@ def trade(world, buyer, store, item, exclude=(), free=False, account=None, ruler
 
     store.remove(item)
     buyer.add(item, 1)
-    world.trades += 1
+    world.record(Kind.TRADE, item=item, buyer=account[1].id if account else None)
 
     if account:
         paid = sum(value(world, good) * units for good, units in payment.items())

@@ -543,3 +543,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-22 | A instituição é construída com 45 madeiras, divididas entre os fundadores pelo que ganham; os preços só vêm da escassez depois de construída. |
 | 2026-12-22 | Sem trabalhador nem guarda que o estoque possa sustentar, o fundador leva a própria parte da madeira da instituição. |
 | 2026-12-22 | Uma fêmea com ambição abaixo de 0,5 acasala com o primeiro macho por perto; a partir de 0,5, o pai é sorteado por força vezes ambição. |
+| 2026-12-22 | A concepção ainda não tem regra de consanguinidade. |

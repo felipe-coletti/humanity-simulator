@@ -543,3 +543,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-22 | The institution is built with 45 wood, split among its founders by what they gain; prices come from scarcity only once it is built. |
 | 2026-12-22 | With no worker or guard its store can keep, a founder carries its own part of the institution's wood. |
 | 2026-12-22 | A female with ambition below 0.5 mates with the first male nearby; from 0.5 up, the father is drawn by strength times ambition. |
+| 2026-12-22 | Conception has no inbreeding rule yet. |

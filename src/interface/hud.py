@@ -131,7 +131,7 @@ class HUD:
                 rows.append(_title('Human ', _number(world, human.id), (' dead', TEXT_COLOR)))
                 continue
 
-            rows.append(_title('Human ', _number(world, human.id), (f' {HUD._family(human)}', TEXT_COLOR)))
+            rows.append(_title('Human ', _number(world, human.id), *HUD._family(world, human)))
             rows.append(HUD._rank(world, human))
             rows.append(_row(human.activity))
             rows.append(_row(f'satiety {human.satiety:.0f} · hydration {human.hydration:.0f}'))
@@ -153,19 +153,22 @@ class HUD:
         return f'{source}: {prices}'
 
     @staticmethod
-    def _family(human):
-        parts = [human.sex.value]
+    def _family(world, human):
+        '''
+        Sex, mother, pregnancy and heir, as colored pieces.
+        '''
+        pieces = [(f' {human.sex.value}', TEXT_COLOR)]
 
         if human.child:
-            parts.append(f'child of {human.mother}')
+            pieces += [(', child of ', TEXT_COLOR), _number(world, human.mother)]
 
         if human.pregnant:
-            parts.append('pregnant')
+            pieces.append((', pregnant', TEXT_COLOR))
 
         if human.heir is not None:
-            parts.append(f'heir {human.heir}')
+            pieces += [(', heir ', TEXT_COLOR), _number(world, human.heir)]
 
-        return ', '.join(parts)
+        return pieces
 
     @staticmethod
     def _disobedience(world):

@@ -1,5 +1,6 @@
 import pygame
 
+from interface.history_panel import HistoryPanel
 from interface.hud import HUD
 from interface.menu import Menu
 from interface.observer import Observer
@@ -20,6 +21,7 @@ from settings import (
     WORLD_WIDTH
 )
 from simulation.world import generate_world
+from simulation.world.history import History
 
 
 ZOOM_IN_KEYS = (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS)
@@ -46,6 +48,7 @@ class Game:
         self.camera = Camera(self.screen.get_size())
         self.rain = Rain(len(self.sprites.rain))
         self.hud = HUD()
+        self.history_panel = HistoryPanel()
 
         # The game starts at the menu, where the seed is chosen.
         self.menu = Menu()
@@ -57,6 +60,7 @@ class Game:
     def new_world(self, seed=None):
         self.menu = None
         self.world = generate_world(WORLD_WIDTH, WORLD_HEIGHT, seed, HUMAN_COUNT)
+        self.history = History()
         self.observer = Observer(
             self.world.width * TILE_SIZE / 2,
             self.world.height * TILE_SIZE / 2
@@ -85,13 +89,19 @@ class Game:
                         self.running = False
 
             elif event.type == pygame.MOUSEWHEEL:
-                self.camera.change_zoom(1 if event.y > 0 else -1)
+                # With the history open, the wheel scrolls it.
+                if self.history_panel.open:
+                    self.history_panel.scroll_by(event.y)
+                else:
+                    self.camera.change_zoom(1 if event.y > 0 else -1)
 
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
                 elif event.key == pygame.K_SPACE:
                     self.paused = not self.paused
+                elif event.key == pygame.K_h:
+                    self.history_panel.toggle()
                 elif event.key == pygame.K_r:
                     self.rain.toggle()
                 elif event.key == pygame.K_n:
@@ -111,6 +121,7 @@ class Game:
 
         if not self.paused:
             self.world.advance(dt)
+            self.history.follow(self.world)
             self.rain.update(dt, self.camera)
 
     def draw(self):
@@ -140,6 +151,8 @@ class Game:
             self.rain.active,
             pygame.mouse.get_pos()
         )
+
+        self.history_panel.draw(self.screen, self.history)
 
         self._present()
 

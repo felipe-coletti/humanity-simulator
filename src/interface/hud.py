@@ -12,7 +12,7 @@ LINE_HEIGHT = 18
 
 PAUSED = 'Paused'
 
-CONTROLS = 'WASD move · Shift fast · wheel/+- zoom · Space pause · R rain · N new world · Esc quit'
+CONTROLS = 'WASD move · Shift fast · wheel/+- zoom · Space pause · H history · R rain · N new world · Esc quit'
 
 
 class HUD:

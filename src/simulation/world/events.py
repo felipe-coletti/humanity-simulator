@@ -33,6 +33,7 @@ class Kind(Enum):
     GUARD_ARMED = 'guard armed'
     WORKER_BOUGHT = 'worker bought'
     WORKER_TAKEN = 'worker taken'
+    JOINED = 'joined'
 
     # Life.
     PREGNANCY = 'pregnancy'

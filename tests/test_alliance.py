@@ -104,6 +104,18 @@ class AllianceTest(unittest.TestCase):
         self.assertNotIn(Item.WOOD, self.west.claimed)
         self.assertEqual(self.world.territories.ruled(Item.WOOD), 0)
 
+    def test_rulers_whose_heirs_are_of_one_line_are_allies(self):
+        # The heir's own child becomes another ruler's heir.
+        grandchild = add_human(self.world, 30, 20, mother=self.heir.id)
+        self.father.heir = self.heir.id
+        self.mother.heir = grandchild.id
+
+        self.assertTrue(allied(self.world, self.father, self.mother))
+        self.assertTrue(allied(self.world, self.mother, self.father))
+
+        grandchild.die()
+        self.assertFalse(allied(self.world, self.father, self.mother))
+
     def test_the_alliance_ends_with_the_heir(self):
         self.heir.die()
         self.world.update(0.1)

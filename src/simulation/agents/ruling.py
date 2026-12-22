@@ -130,6 +130,7 @@ class Ruling:
         if balance(world, territory, debtor) < 0:
             debtor.employer = self.id
             debtor.bound = True
+            world.record(Kind.JOINED, worker=debtor.id, ruler=self.id, bound=True)
             debtor.defiant = False
             debtor.rival = None
             # Whatever it was doing, it stops.

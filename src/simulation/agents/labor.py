@@ -2,6 +2,7 @@
 Rulers, workers and stores: keep in exchange for work.
 '''
 
+from simulation.world.events import Kind
 from simulation.humanity.economy import Item
 from simulation.world.pathfinding import find_path
 from simulation.agents.common import (
@@ -255,6 +256,7 @@ class Labor:
 
         # The ruler accepts anyone: workers add to their wealth.
         self.employer = territory.owner
+        world.record(Kind.JOINED, worker=self.id, ruler=territory.owner, bound=False)
         self.hardship = 0.0
         self._take_from(territory.store)
         self._consume()

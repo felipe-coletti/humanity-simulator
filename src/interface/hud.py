@@ -166,7 +166,15 @@ class HUD:
         pieces = [(f' {human.sex.value}', TEXT_COLOR)]
 
         if human.child:
-            pieces += [(', child of ', TEXT_COLOR), _number(world, human.mother)]
+            pieces.append((', child', TEXT_COLOR))
+
+        # Those born in the world keep their parents.
+        if human.mother is not None:
+            relation = 'son' if human.sex.value == 'male' else 'daughter'
+            pieces += [(f', {relation} of ', TEXT_COLOR), _number(world, human.mother)]
+
+            if human.father is not None:
+                pieces += [(' and ', TEXT_COLOR), _number(world, human.father)]
 
         if human.pregnant:
             pieces.append((', pregnant', TEXT_COLOR))

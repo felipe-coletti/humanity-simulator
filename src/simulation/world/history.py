@@ -24,7 +24,9 @@ MILESTONES = (
     Kind.DEFAULT,
     Kind.WORKER_BOUGHT,
     Kind.WORKER_TAKEN,
-    Kind.BUILT
+    Kind.BUILT,
+    Kind.PREGNANCY,
+    Kind.BIRTH
 )
 
 
@@ -169,6 +171,13 @@ class History:
         if kind is Kind.WORKER_BOUGHT:
             return f'{self.who(world, data["by"])} bought #{data["worker"]} from #{data["owner"]}.'
 
+        if kind is Kind.PREGNANCY:
+            return f'#{data["mother"]} is pregnant by #{data["father"]}.'
+
+        if kind is Kind.BIRTH:
+            father = f' and #{data["father"]}' if data['father'] is not None else ''
+            return f'#{data["child"]} was born to #{data["mother"]}{father}.'
+
         if kind is Kind.BUILT:
             return f'{self.who(world, data["ruler"])} built its store.'
 
@@ -210,6 +219,4 @@ FIRSTS = {
     Kind.THIEF_CAUGHT: lambda history, world, data: f'First thief caught: #{data["human"]}.',
     Kind.ARMS_BOUGHT: lambda history, world, data: f'A ruler bought arms for the first time: {history.who(world, data["ruler"])}.',
     Kind.GUARD_ARMED: lambda history, world, data: f'First armed guard: #{data["guard"]}, for {history.who(world, data["ruler"])}.',
-    Kind.PREGNANCY: lambda history, world, data: f'First pregnancy: #{data["mother"]}.',
-    Kind.BIRTH: lambda history, world, data: f'First birth: #{data["child"]}, child of #{data["mother"]}.'
 }

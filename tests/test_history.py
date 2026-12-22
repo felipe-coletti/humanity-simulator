@@ -56,6 +56,21 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(history.lines[0].territories, {0: territory.id, 1: territory.id})
         self.assertEqual(history.lines[1].territories, {})
 
+    def test_every_pregnancy_and_birth_is_told(self):
+        world = World(10, 10, seed=1)
+        history = History()
+
+        for child in (5, 6):
+            world.record(Kind.PREGNANCY, mother=1, father=2)
+            world.record(Kind.BIRTH, child=child, mother=1, father=2)
+
+        history.follow(world)
+
+        self.assertEqual([line.text for line in history.lines], [
+            '#1 is pregnant by #2.', '#5 was born to #1 and #2.',
+            '#1 is pregnant by #2.', '#6 was born to #1 and #2.'
+        ])
+
     def test_a_long_world_tells_a_history(self):
         world = generate_world(80, 60, 3, 12)
         history = History()

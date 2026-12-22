@@ -70,11 +70,13 @@ def choose_payment(world, inventory, price, exclude=(), free=False):
     return best[1] if best else None
 
 
-def trade(world, buyer, store, item, exclude=(), free=False, account=None):
+def trade(world, buyer, store, item, exclude=(), free=False, account=None, ruler=False):
     '''
     The buyer takes one unit of the item from the store and pays its
     price from its own inventory, never with the item itself nor with
-    anything in exclude; free says whether the buyer is a free human.
+    anything in exclude; free says whether the buyer is a free human,
+    ruler whether it is a ruler, the only buyer a store sells a spear
+    to.
     With an account, (territory, human), credit at the store pays
     first, overpaying adds to it and, if the buyer cannot pay and may
     owe, it pays what it has and owes the rest. Returns False, and
@@ -82,7 +84,7 @@ def trade(world, buyer, store, item, exclude=(), free=False, account=None):
     '''
     from simulation.economy.credit import balance, may_owe, settle
 
-    if not store.has(item) or not tradable(world, item):
+    if not store.has(item) or not (tradable(world, item) or (ruler and item is Item.SPEAR)):
         return False
 
     price = value(world, item)

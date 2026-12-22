@@ -59,6 +59,9 @@ class World:
         # Spears rulers gave to their guards.
         self.guards_armed = 0
 
+        # Stone or wood rulers bought to make a guard's spear.
+        self.arms_bought = 0
+
         # Pregnancies, births, and territories that passed to an heir.
         self.pregnancies = 0
         self.births = 0

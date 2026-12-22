@@ -129,6 +129,7 @@ class Goal(Enum):
     ESCORT = 'escort'
     COLLECT = 'collect'
     SMUGGLE = 'smuggle'
+    ARM = 'arm'
     CHALLENGE = 'challenge'
 
 
@@ -302,6 +303,9 @@ class Human:
 
         if self.goal is Goal.SMUGGLE:
             return f'going to buy {self.target_item.value} in secret'
+
+        if self.goal is Goal.ARM:
+            return f'going to buy {self.target_item.value} for a spear'
 
         if self.goal is Goal.GATHER and self.stealing:
             return f'going to steal {self.target_item.value}'
@@ -974,9 +978,66 @@ class Human:
 
         for item in ARMS:
             if not self.inventory.has(item):
-                return self._go_gather(item, world)
+                return self._go_gather(item, world) or self._go_buy_arms(world, item)
 
         return self.start_crafting(Item.SPEAR)
+
+    def _go_buy_arms(self, world, item):
+        '''
+        A ruler who cannot gather the stone or wood for a guard's spear
+        buys it at the nearest store that sells it or, if none does, a
+        spear ready made. It fetches the payment from its own store if
+        what it carries is not enough.
+        '''
+        exclude = ARMS + (Item.SPEAR,)
+
+        for wanted in (item, Item.SPEAR):
+            stores = {
+                territory.center: territory
+                for territory in world.territories
+                if territory.owner != self.id and territory.store.has(wanted)
+            }
+
+            if stores:
+                item = wanted
+                break
+        else:
+            return False
+
+        price = value(world, item)
+
+        if choose_payment(world, self.inventory, price, exclude=exclude) is None:
+            return self._go_fetch_payment(world, price, exclude)
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in stores)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.ARM
+        self.target_item = item
+        self.trade_with = stores[path[-1] if path else self.tile].id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _buy_arms(self, world):
+        territory = world.territories.get(self.trade_with)
+        item = self.target_item
+        self.trade_with = None
+
+        if territory is None or self.tile != territory.center or item is None:
+            return False
+
+        if not trade(world, self.inventory, territory.store, item, ARMS + (Item.SPEAR,), account=(territory, self), ruler=True):
+            return False
+
+        world.arms_bought += 1
+
+        return True
 
     def _defies_at(self, world, x, y):
         '''
@@ -1848,6 +1909,9 @@ class Human:
 
         if self.goal is Goal.SMUGGLE:
             self._buy_in_secret(world)
+
+        if self.goal is Goal.ARM:
+            self._buy_arms(world)
 
         if self.goal is Goal.COLLECT and not self._seize(world):
             # The debtor walked away: follow them.

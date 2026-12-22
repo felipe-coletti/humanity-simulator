@@ -169,6 +169,42 @@ class HeirTest(unittest.TestCase):
 
         self.assertTrue(heir.guard)
 
+    def test_the_ruler_buys_the_stone_it_cannot_gather(self):
+        heir = add_human(self.world, 6, 6, sex=Sex.MALE, father=self.ruler.id, employer=self.ruler.id)
+        self.ruler.inventory.remove(Item.SPEAR)
+        self.ruler.inventory.add(Item.SPEAR, 1)
+        self.ruler.inventory.add(Item.WOOD, 1)
+        self.ruler.inventory.add(Item.WATER, 4)
+        self.territory.store.remove(Item.STONE, self.territory.store.count(Item.STONE))
+        seller = self.world.territories.of(self.other.id)
+        seller.store.add(Item.STONE, 2)
+        self.world.update(0.1)
+
+        for _ in range(3000):
+            self.world.update(0.1)
+
+            if heir.guard:
+                break
+
+        self.assertEqual(self.world.arms_bought, 1)
+        self.assertTrue(heir.guard)
+
+    def test_with_no_stone_for_sale_the_ruler_buys_a_spear(self):
+        heir = add_human(self.world, 6, 6, sex=Sex.MALE, father=self.ruler.id, employer=self.ruler.id)
+        self.ruler.inventory.add(Item.WOOD, 1)
+        self.ruler.inventory.add(Item.WATER, 4)
+        self.territory.store.remove(Item.STONE, self.territory.store.count(Item.STONE))
+        self.world.territories.of(self.other.id).store.add(Item.SPEAR, 1)
+
+        for _ in range(3000):
+            self.world.update(0.1)
+
+            if heir.guard:
+                break
+
+        self.assertEqual(self.world.arms_bought, 1)
+        self.assertTrue(heir.guard)
+
 
 if __name__ == '__main__':
     unittest.main()

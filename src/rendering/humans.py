@@ -2,7 +2,7 @@ import pygame
 
 from settings import TILE_SIZE
 from rendering.sprites import tile_anchor
-from simulation.agents.human import Facing
+from simulation.agents.common import Facing
 
 
 # Placeholder until human.png exists: a rectangle with a darker band on

@@ -10,6 +10,8 @@ SHADOW_COLOR = (0, 0, 0)
 MARGIN = 8
 LINE_HEIGHT = 18
 
+PAUSED = 'Paused'
+
 CONTROLS = 'WASD move · Shift fast · wheel/+- zoom · Space pause · R rain · N new world · Esc quit'
 
 
@@ -19,7 +21,7 @@ class HUD:
 
     def draw(self, screen, world, camera, paused, rain, mouse_pos):
         lines = [
-            f'seed {world.seed}   time {world.time:.0f}s{"   PAUSED" if paused else ""}'
+            f'seed {world.seed}   time {world.time:.0f}s'
             f'{"   rain" if rain else ""}   zoom {camera.zoom}x'
             f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}'
             f'   territories {len(world.territories)}'
@@ -37,6 +39,10 @@ class HUD:
             self._text(screen, line, (MARGIN, MARGIN + i * LINE_HEIGHT))
 
         self._text(screen, CONTROLS, (MARGIN, screen.get_height() - MARGIN - LINE_HEIGHT))
+
+        if paused:
+            width = self.font.size(PAUSED)[0]
+            self._text(screen, PAUSED, (screen.get_width() - MARGIN - width, MARGIN))
 
     @staticmethod
     def _describe_tile(world, x, y):

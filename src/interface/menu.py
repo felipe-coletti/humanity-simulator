@@ -1,10 +1,12 @@
 import pygame
 
-from settings import SCREEN_TITLE, TEXT_COLOR
+from settings import SCREEN_TITLE
 
 
-MENU_BACKGROUND = (0, 0, 0)
-HINT_COLOR = (150, 150, 145)
+# White and black, like the observer.
+MENU_BACKGROUND = (255, 255, 255)
+MENU_TEXT_COLOR = (0, 0, 0)
+HINT_COLOR = (110, 110, 110)
 
 # Digits a seed may have.
 SEED_DIGITS = 9
@@ -50,8 +52,8 @@ class Menu:
         # A cursor that blinks after the digits.
         cursor = '_' if pygame.time.get_ticks() // 500 % 2 == 0 else ' '
         lines = (
-            (self.title_font, SCREEN_TITLE, TEXT_COLOR, -70),
-            (self.font, f'seed: {self.seed or ""}{cursor}', TEXT_COLOR, 0),
+            (self.title_font, SCREEN_TITLE, MENU_TEXT_COLOR, -70),
+            (self.font, f'seed: {self.seed or ""}{cursor}', MENU_TEXT_COLOR, 0),
             (self.small_font, 'type a seed, or leave it empty for a random one', HINT_COLOR, 40),
             (self.small_font, 'Enter start · Esc quit', HINT_COLOR, 66),
         )

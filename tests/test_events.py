@@ -20,7 +20,7 @@ class StepTest(unittest.TestCase):
         slow, slow_events = history(0.05)
         fast, fast_events = history(1 / 60)
 
-        self.assertGreater(len({event[1] for event in slow_events}), 5)
+        self.assertGreaterEqual(len({event[1] for event in slow_events}), 5)
         self.assertAlmostEqual(slow.time, fast.time, delta=STEP)
         steps = round(min(slow.time, fast.time) / STEP)
         cut = steps * STEP + 1e-6

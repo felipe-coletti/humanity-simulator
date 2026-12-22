@@ -96,7 +96,7 @@ A hierarquia surge dessas relações, sem que os humanos precisem começar com c
 
 ## 5. Primeira instituição econômica
 
-Os governantes que ganhariam com preços por escassez estabelecem a primeira instituição econômica, quando são fortes o bastante para impô-la aos que perderiam.
+Enquanto um governante ainda consegue impor preços aos outros, não há necessidade de instituição. Quando os preços impostos pela força passam a recair sobre os próprios governantes e o poder entre eles se equilibra, os governantes que ganhariam com preços por escassez estabelecem a primeira instituição econômica, se forem fortes o bastante para impô-la aos que perderiam. A escassez é um critério "imparcial" que interessa aos fundadores mais fortes.
 
 Sua função é determinar os valores dos recursos com base na escassez, substituindo os preços arbitrários definidos pela força.
 
@@ -286,9 +286,9 @@ Com recrutamento, nas mesmas 30 sementes, surgiram trabalhadores em 28, 76 human
 
 ### Instituição econômica
 
-Uma vez por segundo, cada governante vivo compara sua parte na riqueza dos governantes, o estoque e o que carrega, pelos preços por força e pelos preços por escassez. Aqueles cuja parte cresce com a escassez são os fundadores; fundam a instituição quando, somados governantes e guardas armados, venceriam aqueles cuja parte diminui, com chance acima de 0,5, como numa luta. Humanos livres e trabalhadores não contam. Ela sobrevive aos fundadores.
+Uma vez por segundo, os governantes verificam três condições juntas: há pelo menos 3 governantes vivos; um governante já comprou no estoque de outro, então os preços por força recaem sobre os próprios governantes; e nenhum governante, com seus guardas armados, venceria todos os outros juntos com chance acima de 0,5, como numa luta. Então cada governante compara sua parte na riqueza dos governantes, o estoque e o que carrega, pelos preços por força e pelos preços por escassez. Aqueles cuja parte cresce com a escassez são os fundadores; fundam a instituição quando, somados governantes e guardas armados, venceriam aqueles cuja parte diminui, de novo com chance acima de 0,5. Humanos livres e trabalhadores não contam. Ela sobrevive aos fundadores.
 
-Antes, era fundada no momento em que cada um dos quatro recursos brutos tinha um governante, com todos os governantes como fundadores, inclusive os que perdiam com ela. Em 8 sementes e 60 minutos, agora é fundada entre 117 e 483 segundos (antes, 218 a 761), em 7 mundos com só 2 governantes e 1 fundador: com dois governantes, um sempre ganha parte com a escassez, e basta que seja o mais forte. No mundo com 5 governantes, foram 3 fundadores. As trocas foram de 1534 para 1294, os sobreviventes de 146 para 157, os trabalhadores de 48 para 57 e os nascimentos de 94 para 109.
+Antes, era fundada no momento em que cada um dos quatro recursos brutos tinha um governante, com todos os governantes como fundadores. Em 8 sementes e 60 minutos, foi fundada em 5 mundos, entre 631 e 1404 segundos (antes, nos 8, entre 218 e 761), por 2 a 5 dos 4 a 10 governantes daquele momento, em geral menos de um minuto depois da primeira compra entre governantes. Em 2 mundos nenhum governante comprou de outro; em 1 compraram, mas o poder nunca se equilibrou a favor dos que ganhavam. As trocas foram de 1534 para 1435, os sobreviventes de 146 para 193, os trabalhadores de 48 para 68 e os nascimentos de 94 para 109.
 
 - **Escassez:** o preço de um recurso bruto vem de quantas unidades dele existem no mundo, somando todos os estoques e os inventários de todos os humanos vivos. O recurso mais abundante custa 1; cada outro custa a quantidade do mais abundante dividida pela sua. Um recurso sem unidades conta como 1.
 - **Produtos:** o pão e a lança custam a soma dos insumos (trigo + água; pedra + madeira).
@@ -510,3 +510,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-22 | Sem teto para as flores: elas se espalham uma vez por minuto, e a colheita as contém; o adubo aparece sob o trigo. |
 | 2026-12-22 | Território, economia e instituições movidos para `simulation/humanity/`. |
 | 2026-12-22 | A instituição econômica é fundada pelos governantes que ganham parte da riqueza com preços por escassez, quando são mais fortes que os que perdem. |
+| 2026-12-22 | A instituição exige equilíbrio de poder: pelo menos 3 governantes, uma compra entre governantes e nenhum governante capaz de vencer todos os outros. |

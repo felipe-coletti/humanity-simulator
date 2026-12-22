@@ -28,15 +28,25 @@ def wealth(world, ruler, territory, price):
     return sum(price(world, item) * amount for item, amount in goods)
 
 
+# Fewest living rulers for a balance of power.
+MIN_RULERS = 3
+
+
 def founders(world):
     '''
-    Each ruler compares its share of the rulers' wealth at prices by
+    Rulers need no institution while one of them can still impose prices
+    on the rest. It may come once there are at least MIN_RULERS, a ruler
+    has bought at another ruler's store, so prices by force fall on the
+    rulers themselves, and no ruler with its guards would beat all the
+    others together.
+
+    Then each ruler compares its share of the rulers' wealth at prices by
     force and at prices by scarcity. Those whose share grows with
     scarcity found the institution, once their rulers and armed guards
     together would beat those whose share shrinks (a chance above 0.5,
     as in a fight). Returns the founders' ids, or None.
     '''
-    if world.institution is not None:
+    if world.institution is not None or world.rulers_traded is None:
         return None
 
     rulers = []
@@ -50,8 +60,16 @@ def founders(world):
     by_force = [wealth(world, ruler, territory, force_value) for ruler, territory in rulers]
     by_scarcity = [wealth(world, ruler, territory, scarcity_value) for ruler, territory in rulers]
 
-    if len(rulers) < 2 or sum(by_force) <= 0 or sum(by_scarcity) <= 0:
+    if len(rulers) < MIN_RULERS or sum(by_force) <= 0 or sum(by_scarcity) <= 0:
         return None
+
+    everyone = [ruler for ruler, _ in rulers]
+
+    for ruler in everyone:
+        others = [other for other in everyone if other is not ruler]
+
+        if odds(side(world, [ruler]), side(world, others))[0] > 0.5:
+            return None
 
     gainers, losers = [], []
 

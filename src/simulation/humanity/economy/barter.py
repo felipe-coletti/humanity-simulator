@@ -114,7 +114,14 @@ def trade(world, buyer, store, item, exclude=(), free=False, account=None, ruler
 
     store.remove(item)
     buyer.add(item, 1)
-    world.record(Kind.TRADE, item=item, buyer=account[1].id if account else None)
+    seller = account[0].owner if account else None
+    buyer_id = account[1].id if account else None
+    between_rulers = account is not None and buyer_id != seller and world.territories.of(buyer_id) is not None
+    world.record(Kind.TRADE, item=item, buyer=buyer_id, seller=seller, between_rulers=between_rulers)
+
+    # Prices imposed by force now fall on the rulers themselves.
+    if between_rulers and world.rulers_traded is None:
+        world.rulers_traded = world.time
 
     if account:
         paid = sum(value(world, good) * units for good, units in payment.items())

@@ -44,6 +44,8 @@ class InstitutionTest(unittest.TestCase):
         for territory in self.world.territories:
             territory.store.add(territory.item, amounts[territory.item])
 
+        self.world.rulers_traded = 0.0
+
     def test_not_founded_while_the_losers_are_stronger(self):
         self.stock({Item.STONE: 5, Item.WOOD: 30, Item.WHEAT: 60, Item.WATER: 5})
 
@@ -63,14 +65,43 @@ class InstitutionTest(unittest.TestCase):
         # stone and water rulers gain; wood and wheat lose.
         self.stock({Item.STONE: 5, Item.WOOD: 30, Item.WHEAT: 60, Item.WATER: 5})
 
-        for i in range(3):
-            guard = add_human(self.world, 40, 40 + i, employer=self.rulers[3].id)
+        # Every ruler armed; the stone and water rulers keep a guard
+        # each, yet neither alone would beat the other three.
+        for ruler in self.rulers:
+            ruler.inventory.add(Item.SPEAR, 1)
+
+        for i, ruler in enumerate((self.rulers[0], self.rulers[3])):
+            guard = add_human(self.world, 40, 40 + i, employer=ruler.id)
             guard.inventory.add(Item.SPEAR, 1)
 
         self.advance(1.1)
 
         self.assertIsNotNone(self.world.institution)
         self.assertEqual(self.world.institution.founders, (self.rulers[0].id, self.rulers[3].id))
+
+    def test_not_founded_before_rulers_buy_from_each_other(self):
+        self.stock({Item.STONE: 5, Item.WOOD: 30, Item.WHEAT: 60, Item.WATER: 5})
+        self.world.rulers_traded = None
+
+        self.assertIsNone(founders(self.world))
+
+    def test_not_founded_with_fewer_than_three_rulers(self):
+        self.stock({Item.STONE: 5, Item.WOOD: 30, Item.WHEAT: 60, Item.WATER: 5})
+
+        for ruler in self.rulers[:2]:
+            ruler.die()
+
+        self.assertIsNone(founders(self.world))
+
+    def test_not_founded_while_one_ruler_dominates(self):
+        self.stock({Item.STONE: 5, Item.WOOD: 30, Item.WHEAT: 60, Item.WATER: 5})
+
+        # The water ruler alone would beat the other three.
+        for i in range(6):
+            guard = add_human(self.world, 40, 40 + i, employer=self.rulers[3].id)
+            guard.inventory.add(Item.SPEAR, 1)
+
+        self.assertIsNone(founders(self.world))
 
     def test_nobody_founds_it_when_nobody_gains(self):
         self.stock({Item.STONE: 10, Item.WOOD: 10, Item.WHEAT: 10, Item.WATER: 10})

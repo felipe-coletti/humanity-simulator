@@ -43,6 +43,8 @@ class World:
 
         # The first economic institution, once founded.
         self.institution = None
+        # When a ruler first bought at another ruler's store.
+        self.rulers_traded = None
         self.price_cache = {}
 
         # Debtors whose debt fell due and could not be collected.

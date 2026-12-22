@@ -32,14 +32,14 @@ class HistoryTest(unittest.TestCase):
 
         self.assertEqual(len(history.lines), 2)
 
-    def test_a_ruler_is_named_by_its_land_even_after_losing_it(self):
+    def test_a_ruler_is_told_as_one_even_after_losing_its_land(self):
         world = World(10, 10, seed=1)
         history = History()
         world.record(Kind.CLAIM, ruler=1, territory=0, item=Item.STONE)
         world.record(Kind.DEATH, human=1, child=False)
         history.follow(world)
 
-        self.assertEqual(history.lines[-1].text, 'The ruler of stone (#1) died.')
+        self.assertEqual(history.lines[-1].text, 'Ruler #1 died.')
 
     def test_humans_keep_the_territory_they_belonged_to(self):
         world = World(20, 20, seed=1)

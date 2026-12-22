@@ -7,6 +7,7 @@ Ordinary events after the first are left to the counters.
 import re
 from dataclasses import dataclass, field
 
+from simulation.humanity.economy.items import Item
 from simulation.world.events import Kind
 
 
@@ -54,9 +55,9 @@ class History:
         self._read = 0
         self._firsts = set()
 
-        # What each ruler rules, as last told: a dead ruler may no
-        # longer have its land when its death is told.
-        self._rulers = {}
+        # Humans told as rulers: a dead ruler may no longer have its land
+        # when its death is told.
+        self._rulers = set()
 
     def follow(self, world):
         '''
@@ -79,7 +80,8 @@ class History:
 
         if kind is Kind.DEATH:
             if data['human'] in self._rulers:
-                return f'{self._ruler(data["human"])} died.'
+                self._rulers.discard(data['human'])
+                return f'Ruler #{data["human"]} died.'
 
             return self._first(kind, f'First death: {self.who(world, data["human"])}.')
 
@@ -121,32 +123,41 @@ class History:
 
     def _milestone(self, world, kind, data):
         if kind is Kind.CLAIM:
-            self._rulers[data['ruler']] = data['item'].value
+            self._rulers.add(data['ruler'])
             return f'#{data["ruler"]} claimed land for {data["item"].value}.'
 
         if kind is Kind.CONFLICT:
             return f'#{data["challenger"]} challenged {self.who(world, data["ruler"])}.'
 
         if kind is Kind.OWNER_CHANGED:
-            items = self._rulers.pop(data['before'], None) or self._items(world, data['territory'])
-            self._rulers[data['after']] = items
-            return f'#{data["after"]} took the land of {items} from #{data["before"]}.'
+            self._rulers.discard(data['before'])
+            self._rulers.add(data['after'])
+            return f'#{data["after"]} took the land of ruler #{data["before"]}.'
 
         if kind is Kind.INHERITANCE:
-            items = self._rulers.pop(data['ruler'], None) or self._items(world, data['territory'])
-            self._rulers[data['heir']] = self._items(world, data['territory']) or items
-            return f'#{data["heir"]} inherited the land of {items} from #{data["ruler"]}.'
+            self._rulers.discard(data['ruler'])
+            self._rulers.add(data['heir'])
+            return f'#{data["heir"]} inherited the land of ruler #{data["ruler"]}.'
 
         if kind is Kind.UNIFIED:
-            self._rulers[data['ruler']] = self._items(world, data['territory']) or self._rulers.get(data['ruler'], '')
-            return f'#{data["ruler"]} joined its lands into one, of {self._rulers[data["ruler"]]}.'
+            return f'Ruler #{data["ruler"]} joined its lands into one.'
 
         if kind is Kind.BREAD_MONOPOLY:
-            return f'{self.who(world, data["ruler"])} planted its own wheat: the wheat rulers now trade only bread.'
+            # Those who claimed the wheat are the ones who try to keep it.
+            claimed = sorted(t.owner for t in world.territories if Item.WHEAT in t.claimed)
+            names = ' and '.join(f'#{id}' for id in claimed)
+
+            if len(claimed) == 1:
+                holders = f'ruler {names}, who claimed the wheat, now trades'
+            else:
+                holders = f'rulers {names}, who claimed the wheat, now trade'
+
+            return f'{self.who(world, data["ruler"])} planted its own wheat: {holders} only bread.'
 
         if kind is Kind.INSTITUTION:
-            founders = ', '.join(self.who(world, id) for id in data['founders'])
-            return f'Prices now come from scarcity: {founders} founded the economic institution.'
+            founders = [f'#{id}' for id in data['founders']]
+            names = ' and '.join([', '.join(founders[:-1]), founders[-1]] if len(founders) > 1 else founders)
+            return f'Prices now come from scarcity: ruler{"s" if len(founders) > 1 else ""} {names} founded the economic institution.'
 
         if kind is Kind.FINANCIAL:
             return 'The economic institution took over credit.'
@@ -167,8 +178,8 @@ class History:
         territory = world.territories.of(id)
 
         if territory is not None:
-            self._rulers[id] = ', '.join(item.value for item in territory.items)
-            return self._ruler(id)
+            self._rulers.add(id)
+            return f'ruler #{id}'
 
         human = next((h for h in world.humans if h.id == id), None)
 
@@ -176,15 +187,6 @@ class History:
             return f'#{id}, worker of #{human.employer}'
 
         return f'#{id}'
-
-    def _ruler(self, id):
-        return f'the ruler of {self._rulers[id]} (#{id})'
-
-    @staticmethod
-    def _items(world, territory_id):
-        territory = world.territories.get(territory_id)
-
-        return ', '.join(item.value for item in territory.items) if territory else ''
 
     def _owner(self, world, territory_id):
         territory = world.territories.get(territory_id)

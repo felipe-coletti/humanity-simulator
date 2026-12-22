@@ -59,10 +59,6 @@ STOCK_TARGET = 20
 # Under the institution the target grows with the price, up to this.
 STOCK_CAP = 200
 
-# Wheat plants a ruler of something else keeps in their territory, so as
-# not to depend on whoever rules wheat.
-FIELD_SIZE = 4
-
 # Tiles from a seller within which a buyer of seeds can trade with them.
 SEED_REACH = 2
 
@@ -640,13 +636,17 @@ class Human:
 
     def _work(self, world):
         '''
-        A worker gathers their ruler's resource inside the territory;
-        all of it goes to the ruler's store.
+        A worker gathers their ruler's resource inside the territory,
+        and harvests the wheat planted there; all of it goes to the
+        ruler's store.
         '''
         territory = self._employer_territory(world)
 
         if territory is None:
             return False
+
+        if territory.item is not Item.WHEAT and self._go_gather_into(territory, world, Item.WHEAT):
+            return True
 
         return self._go_gather_into(territory, world)
 
@@ -1206,7 +1206,8 @@ class Human:
         '''
         A ruler of something other than wheat, while someone rules
         wheat, plants wheat in their own territory, on graves first
-        (wheat grows faster there), with wheat from the store.
+        (wheat grows faster there), with the wheat it can spare: beyond
+        its own reserve, or beyond what its store keeps.
         '''
         territory = self._own_territory(world)
 
@@ -1218,9 +1219,6 @@ class Human:
             if node.kind is ResourceKind.WHEAT and (x, y) in territory.tiles
         )
 
-        if field >= FIELD_SIZE:
-            return False
-
         has_seed = self.seeds > 0 and self.inventory.has(Item.WHEAT)
         has_spare = self.inventory.has(Item.WHEAT) and self._supply('satiety') > RESERVE['satiety']
 
@@ -1228,10 +1226,10 @@ class Human:
             if self.inventory.space <= 0:
                 return False
 
-            if not territory.store.has(Item.WHEAT):
+            if territory.store.count(Item.WHEAT) <= stock_target(world, Item.WHEAT):
                 # With no wheat of their own and none free to gather,
                 # they buy seeds from the free.
-                if field == 0 and self._gather_path(Item.WHEAT, world) is None:
+                if field == 0 and not territory.store.has(Item.WHEAT) and self._gather_path(Item.WHEAT, world) is None:
                     return self._go_buy_seeds(world)
 
                 return False
@@ -1405,8 +1403,8 @@ class Human:
 
         return self._go_gather_into(territory, world)
 
-    def _go_gather_into(self, territory, world):
-        item = territory.item
+    def _go_gather_into(self, territory, world, item=None):
+        item = item or territory.item
         path = find_path(
             world,
             self.tile,

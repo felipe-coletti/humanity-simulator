@@ -159,5 +159,24 @@ class LaborTest(unittest.TestCase):
         self.assertIsNone(self.world.territories.of(worker.id))
 
 
+class HarvestTest(unittest.TestCase):
+    def test_workers_harvest_wheat_planted_in_their_rulers_land(self):
+        world = World(20, 20, seed=1)
+        ruler = add_human(world, 1, 1)
+        ruler.inventory.add(Item.SPEAR, 1)
+        territory = world.territories.claim(ruler.id, Item.STONE, (10, 10))
+        world.add_resource(ResourceKind.WHEAT, 8, 10, GROWTH[ResourceKind.WHEAT].stages - 1)
+        worker = add_human(world, 10, 10, employer=ruler.id)
+
+        self.assertTrue(worker._work(world))
+        self.assertIs(worker.target_item, Item.WHEAT)
+
+        run(world, 5)
+
+        # Harvested into the store; the worker may take its keep from it.
+        self.assertEqual(world.resource_at(8, 10).stage, 0)
+        self.assertEqual(territory.store.count(Item.WHEAT) + worker.inventory.count(Item.WHEAT), 2)
+
+
 if __name__ == '__main__':
     unittest.main()

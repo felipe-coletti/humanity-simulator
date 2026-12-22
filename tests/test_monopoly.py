@@ -1,6 +1,7 @@
 import unittest
 
 from simulation.agents import Human
+from simulation.agents.human import STOCK_TARGET
 from simulation.economy import UNLIMITED, Inventory, Item
 from simulation.economy.barter import choose_payment, tradable, trade
 from simulation.economy.prices import existing_units
@@ -111,12 +112,20 @@ class PlantingTest(unittest.TestCase):
     def test_a_rival_ruler_plants_on_a_grave_and_starts_the_monopoly(self):
         self.world.graves[(3, 8)] = 99
 
+        # More than the store keeps: wheat it can spare.
+        self.territory.store.add(Item.WHEAT, STOCK_TARGET)
+
         run(self.world, 10)
 
         node = self.world.resource_at(3, 8)
         self.assertIsNotNone(node)
         self.assertIs(node.kind, ResourceKind.WHEAT)
         self.assertIsNotNone(self.world.bread_monopoly)
+
+    def test_a_rival_keeps_the_wheat_its_store_keeps(self):
+        run(self.world, 10)
+
+        self.assertFalse(self.world.resources)
 
     def test_the_wheat_ruler_planting_starts_nothing(self):
         self.wheat_ruler.inventory.add(Item.WHEAT, 1)

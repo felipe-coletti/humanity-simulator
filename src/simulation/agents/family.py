@@ -261,6 +261,10 @@ def inherit(world, territory, ruler):
     own = world.territories.of(heir.id)
     world.territories.transfer(territory, heir.id)
     heir.employer = None
+
+    # A founder's part of the institution's wood passes with its land.
+    from simulation.humanity.institutions.building import inherit_part
+    inherit_part(world, ruler.id, heir.id)
     world.record(Kind.INHERITANCE, territory=territory.id, ruler=ruler.id, heir=heir.id)
 
     # Land inherited from both parents becomes one territory.

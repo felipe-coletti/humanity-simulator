@@ -32,7 +32,8 @@ class InstitutionTest(unittest.TestCase):
             self.world.territories.claim(ruler.id, item, center)
 
     def found(self):
-        self.world.institution = Institution(self.world.time, ())
+        # Founded and built: prices come from scarcity.
+        self.world.institution = Institution(self.world.time, (), site=(0, 0))
         self.world.price_cache.clear()
 
     def advance(self, seconds):

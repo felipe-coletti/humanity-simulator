@@ -21,6 +21,7 @@ MILESTONES = (
     Kind.BREAD_MONOPOLY,
     Kind.INSTITUTION,
     Kind.FINANCIAL,
+    Kind.INSTITUTION_BUILT,
     Kind.DEFAULT,
     Kind.WORKER_BOUGHT,
     Kind.WORKER_TAKEN,
@@ -160,7 +161,12 @@ class History:
         if kind is Kind.INSTITUTION:
             founders = [f'#{id}' for id in data['founders']]
             names = ' and '.join([', '.join(founders[:-1]), founders[-1]] if len(founders) > 1 else founders)
-            return f'Prices now come from scarcity: ruler{"s" if len(founders) > 1 else ""} {names} founded the economic institution.'
+            return f'Ruler{"s" if len(founders) > 1 else ""} {names} founded the economic institution, to set prices by scarcity once it is built.'
+
+        if kind is Kind.INSTITUTION_BUILT:
+            founders = [f'#{id}' for id in data['founders']]
+            names = ' and '.join([', '.join(founders[:-1]), founders[-1]] if len(founders) > 1 else founders)
+            return f'The institution of ruler{"s" if len(founders) > 1 else ""} {names} was built: prices now come from scarcity.'
 
         if kind is Kind.FINANCIAL:
             return 'The economic institution took over credit.'

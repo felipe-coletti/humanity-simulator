@@ -5,6 +5,7 @@ from simulation.humanity.economy import Inventory, Item
 from simulation.humanity.economy.barter import trade
 from simulation.humanity.economy.credit import DEBT_TERM, WORK_RATE, balance, creditor, enforceable, limit, may_owe, settle, take_over, watch_defaults
 from simulation.humanity.economy.prices import value
+from simulation.humanity.institutions import Institution
 from simulation.world import World
 
 
@@ -120,7 +121,7 @@ class FinancialTest(unittest.TestCase):
         self.b = self.world.territories.claim(self.other.id, Item.WHEAT, (30, 10))
         self.b.store.add(Item.WHEAT, 5)
         self.buyer = add_human(self.world, 10, 10)
-        self.world.institution = object()
+        self.world.institution = Institution(0.0, (), site=(0, 0))
 
     def buy(self, territory):
         return trade(self.world, self.buyer.inventory, territory.store, Item.WHEAT, account=(territory, self.buyer))
@@ -132,6 +133,12 @@ class FinancialTest(unittest.TestCase):
         # Stronger now than the ruler can handle.
         self.buyer.strength = 10
         watch_defaults(self.world)
+
+    def test_an_unbuilt_institution_does_not_take_over(self):
+        self.world.institution.site = None
+        self.default()
+
+        self.assertIsNone(self.world.financial)
 
     def test_the_first_default_makes_the_institution_take_over(self):
         self.default()

@@ -14,7 +14,7 @@ credit still collects.
 '''
 
 from simulation.humanity.economy.items import Item
-from simulation.humanity.economy.prices import value
+from simulation.humanity.economy.prices import regulated, value
 from simulation.world.events import Kind
 
 # Seconds a debtor has to pay before the ruler collects.
@@ -202,7 +202,7 @@ def watch_defaults(world):
                 world.defaulted.add(human.id)
                 world.record(Kind.DEFAULT, territory=territory.id, debtor=human.id)
 
-                if world.institution is not None and world.financial is None:
+                if regulated(world) and world.financial is None:
                     take_over(world)
 
     # A debtor who pays may default again on a later debt.

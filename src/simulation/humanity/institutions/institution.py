@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from simulation.humanity.economy.prices import force_value, scarcity_value
 from simulation.humanity.territory.conflict import guards_of, odds
@@ -17,6 +17,36 @@ class Institution:
 
     # Rulers who founded it.
     founders: tuple
+
+    # Wood each founder still owes for the building, by ruler id; whoever
+    # inherits a founder's land inherits its part.
+    owed: dict = field(default_factory=dict)
+
+    # How much each founder gained by the change, splitting the cost.
+    gains: dict = field(default_factory=dict)
+
+    # Wood brought to the work, where it is piled, and the building's
+    # top-left tile once built.
+    wood: int = 0
+    pile: tuple = None
+    site: tuple = None
+
+    @property
+    def built(self):
+        return self.site is not None
+
+    @property
+    def door(self):
+        '''
+        Where the institution is used: below its middle once built, the
+        pile before.
+        '''
+        if self.site is None:
+            return self.pile
+
+        from simulation.humanity.territory.buildings import INSTITUTION_DOOR
+
+        return self.site[0] + INSTITUTION_DOOR[0], self.site[1] + INSTITUTION_DOOR[1]
 
 
 def wealth(world, ruler, territory, price):
@@ -92,6 +122,26 @@ def founders(world):
         return None
 
     return tuple(sorted(ruler.id for ruler in gainers))
+
+
+def gains_of(world, ids):
+    '''
+    How much each ruler's share of the rulers' wealth grows from prices
+    by force to prices by scarcity.
+    '''
+    rulers = [
+        (world.human(territory.owner), territory) for territory in world.territories
+        if world.human(territory.owner) is not None and world.human(territory.owner).alive
+    ]
+    by_force = [wealth(world, ruler, territory, force_value) for ruler, territory in rulers]
+    by_scarcity = [wealth(world, ruler, territory, scarcity_value) for ruler, territory in rulers]
+    forced_total, scarce_total = sum(by_force) or 1, sum(by_scarcity) or 1
+
+    return {
+        ruler.id: max(0.0, scarce / scarce_total - forced / forced_total)
+        for (ruler, _), forced, scarce in zip(rulers, by_force, by_scarcity)
+        if ruler.id in ids
+    }
 
 
 def side(world, rulers):

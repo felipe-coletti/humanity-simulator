@@ -6,7 +6,7 @@ and a few rules about stores and food.
 from enum import Enum
 
 from simulation.humanity.economy import Item
-from simulation.humanity.economy.prices import value
+from simulation.humanity.economy.prices import regulated, value
 
 
 # Satiety and hydration go from FULL down to 0. Reaching 0 kills.
@@ -127,6 +127,7 @@ class Goal(Enum):
     SMUGGLE = 'smuggle'
     ARM = 'arm'
     CHALLENGE = 'challenge'
+    RAISE = 'raise'
 
 
 class Sex(Enum):
@@ -146,7 +147,7 @@ def stock_target(world, item):
     How much of their resource a ruler keeps in store. Under the
     institution, a dearer resource is worth stocking more of.
     '''
-    if world.institution is None:
+    if not regulated(world):
         return STOCK_TARGET
 
     return min(STOCK_CAP, STOCK_TARGET * value(world, item))

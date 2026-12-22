@@ -68,6 +68,8 @@ class Sprites:
         self.grave = load_image('objects', 'grave.png')
         self.fertilizer = load_image('items', 'fertilizer.png')
         self.store = self._store()
+        self.institution = self._institution()
+        self.wood_pile = self._wood_pile()
 
     def upright_spear(self, zoom):
         '''
@@ -104,6 +106,47 @@ class Sprites:
         pygame.draw.rect(surface, outline, (2, 13, size - 4, size - 13), 1)
         pygame.draw.rect(surface, (70, 44, 28), (4, size - 11, 8, 11))
         pygame.draw.rect(surface, outline, (4, size - 11, 8, 11), 1)
+
+        return surface
+
+    @staticmethod
+    def _wood_pile():
+        '''
+        Logs piled for the institution's work.
+        '''
+        surface = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
+
+        for x, y in ((1, 10), (8, 10), (4, 5)):
+            pygame.draw.rect(surface, (128, 84, 48), (x, y, 7, 5))
+            pygame.draw.rect(surface, (52, 34, 22), (x, y, 7, 5), 1)
+            pygame.draw.rect(surface, (196, 160, 110), (x + 1, y + 1, 2, 3))
+
+        return surface
+
+    @staticmethod
+    def _institution():
+        '''
+        The institution's building, 3x3 tiles; drawn here until it has
+        a sprite of its own.
+        '''
+        if (SPRITES_DIR / 'objects' / 'institution.png').exists():
+            return load_image('objects', 'institution.png')
+
+        size = 3 * TILE_SIZE
+        surface = pygame.Surface((size, size), pygame.SRCALPHA)
+        outline = (40, 36, 40)
+
+        # Stone walls, a pediment above, columns, a door in the middle.
+        pygame.draw.rect(surface, (176, 170, 160), (3, 18, size - 6, size - 18))
+        pygame.draw.polygon(surface, (150, 140, 130), ((0, 18), (size // 2, 3), (size - 1, 18)))
+        pygame.draw.polygon(surface, outline, ((0, 18), (size // 2, 3), (size - 1, 18)), 1)
+
+        for x in (7, 15, 31, 39):
+            pygame.draw.rect(surface, (206, 200, 190), (x, 20, 3, size - 22))
+
+        pygame.draw.rect(surface, outline, (3, 18, size - 6, size - 18), 1)
+        pygame.draw.rect(surface, (70, 60, 56), (size // 2 - 5, size - 13, 10, 13))
+        pygame.draw.rect(surface, outline, (size // 2 - 5, size - 13, 10, 13), 1)
 
         return surface
 

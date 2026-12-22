@@ -231,7 +231,7 @@ class Territories:
         Adds free tiles to a territory. Returns False, adding nothing,
         if any of them belongs to someone.
         '''
-        if any(tile in self._by_tile for tile in tiles):
+        if any(tile in self._by_tile or tile in self.built for tile in tiles):
             return False
 
         self._take(territory, set(tiles))
@@ -239,7 +239,7 @@ class Territories:
         return True
 
     def _free_square(self, center, size):
-        return {tile for tile in self._square(center, size) if tile not in self._by_tile}
+        return {tile for tile in self._square(center, size) if tile not in self._by_tile and tile not in self.built}
 
     def _take(self, territory, tiles):
         territory.tiles |= tiles
@@ -283,6 +283,16 @@ class Territories:
 
         self.built |= footprint(territory.site)
         self.blocked |= footprint(territory.site, STORE_BLOCKED)
+
+    def raise_institution(self, site):
+        '''
+        The institution's tiles stand outside every territory and can no
+        longer be claimed.
+        '''
+        from simulation.humanity.territory.buildings import INSTITUTION_BLOCKED, INSTITUTION_TILES, footprint
+
+        self.built |= footprint(site, INSTITUTION_TILES)
+        self.blocked |= footprint(site, INSTITUTION_BLOCKED)
 
     def pull_down(self, territory):
         '''

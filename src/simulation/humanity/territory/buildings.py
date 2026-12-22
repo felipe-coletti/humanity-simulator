@@ -20,6 +20,16 @@ STORE_TILES = ((0, 0), (1, 0), (0, 1), (1, 1))
 STORE_BLOCKED = ((0, 1), (1, 1))
 STORE_DOOR = (0, 2)
 
+# Wood the institution's building costs, in proportion to its area
+# against a store's: 20 x 9 / 4.
+INSTITUTION_COST = 45
+
+# Its 3x3 tiles: the two rows below block the way, the one above can be
+# walked through, and its door is below the middle.
+INSTITUTION_TILES = tuple((x, y) for y in range(3) for x in range(3))
+INSTITUTION_BLOCKED = tuple((x, y) for y in (1, 2) for x in range(3))
+INSTITUTION_DOOR = (1, 3)
+
 
 def room(territory):
     '''

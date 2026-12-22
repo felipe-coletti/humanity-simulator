@@ -25,8 +25,15 @@ PRODUCTS = {
 }
 
 
+def regulated(world):
+    '''
+    Prices come from scarcity once the institution's building stands.
+    '''
+    return world.institution is not None and world.institution.built
+
+
 def value(world, item):
-    if world.institution is not None:
+    if regulated(world):
         return scarcity_value(world, item)
 
     return force_value(world, item)

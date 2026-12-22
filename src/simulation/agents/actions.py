@@ -185,6 +185,9 @@ class Actions:
             if self._go_buy_seeds(world):
                 return
 
+        if self.goal is Goal.RAISE:
+            self._deliver_wood(world)
+
         if self.goal is Goal.HOME and self.fetch_payment is not None:
             self._fetch_payment(world)
 

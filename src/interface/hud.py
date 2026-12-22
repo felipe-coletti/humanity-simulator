@@ -4,7 +4,7 @@ from simulation.humanity.economy.credit import accounts_at, debtors
 from simulation.humanity.economy.prices import price_list
 
 from rendering.territories import COLORS
-from simulation.humanity.territory.buildings import STORE_COST, STORE_LIMIT
+from simulation.humanity.territory.buildings import INSTITUTION_COST, STORE_COST, STORE_LIMIT
 from simulation.world.history import clock
 
 from settings import TEXT_COLOR
@@ -155,6 +155,8 @@ class HUD:
     def _prices(world):
         if world.institution is None:
             source = 'prices by force'
+        elif not world.institution.built:
+            source = 'prices by force, institution unbuilt'
         else:
             source = f'prices by scarcity, institution since {clock(world.institution.founded_at)}'
 
@@ -264,10 +266,18 @@ def info_sections(world, camera, rain):
     alive = [h for h in world.humans if h.alive]
     items = HUD._prices(world).split(': ', 1)[1]
 
-    if world.institution is None:
+    institution = world.institution
+
+    if institution is None:
         source = ['by force']
+    elif not institution.built:
+        owed = ', '.join(f'#{id} {units}' for id, units in sorted(institution.owed.items()) if units)
+        source = [
+            'by force', f'institution founded {clock(institution.founded_at)}',
+            f'building: wood {institution.wood} of {INSTITUTION_COST}', f'owed: {owed or "none"}'
+        ]
     else:
-        source = ['by scarcity', f'institution since {clock(world.institution.founded_at)}']
+        source = ['by scarcity', f'institution since {clock(institution.founded_at)}']
 
     return [
         ('World', [

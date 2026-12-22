@@ -48,6 +48,7 @@ class Kind(Enum):
     # Institutions and the bread monopoly.
     INSTITUTION = 'institution'
     FINANCIAL = 'financial institution'
+    INSTITUTION_BUILT = 'institution built'
     BREAD_MONOPOLY = 'bread monopoly'
 
 

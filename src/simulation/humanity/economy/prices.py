@@ -17,9 +17,6 @@ FORCE_MULTIPLIER = 5
 
 RAW = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER, Item.FLOWER)
 
-# Resources a territory is claimed for.
-CLAIMABLE = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER)
-
 # Products are worth what goes into them.
 PRODUCTS = {
     Item.BREAD: (Item.WHEAT, Item.WATER),
@@ -29,13 +26,24 @@ PRODUCTS = {
 
 
 def value(world, item):
-    if item in PRODUCTS:
-        return sum(value(world, input) for input in PRODUCTS[item])
-
     if world.institution is not None:
-        return scarcity_prices(world)[item]
+        return scarcity_value(world, item)
+
+    return force_value(world, item)
+
+
+def force_value(world, item):
+    if item in PRODUCTS:
+        return sum(force_value(world, input) for input in PRODUCTS[item])
 
     return FORCE_MULTIPLIER if world.territories.ruled(item) else 1
+
+
+def scarcity_value(world, item):
+    if item in PRODUCTS:
+        return sum(scarcity_value(world, input) for input in PRODUCTS[item])
+
+    return scarcity_prices(world)[item]
 
 
 def existing_units(world):

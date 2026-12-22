@@ -166,12 +166,15 @@ class World:
 
         # Imported here: institutions depend on the economy, which the
         # world package must not import at load time.
-        from simulation.humanity.institutions import Institution, should_found
+        from simulation.humanity.institutions import Institution, founders
 
-        if should_found(self):
-            founders = tuple(sorted(t.owner for t in self.territories))
-            self.institution = Institution(self.time, founders)
-            self.record(Kind.INSTITUTION, founders=founders)
+        # Once a second, the rulers who would gain from prices by
+        # scarcity see whether they are strong enough to impose them.
+        found = founders(self) if int(self.time) != int(self.time - dt) else None
+
+        if found:
+            self.institution = Institution(self.time, found)
+            self.record(Kind.INSTITUTION, founders=found)
 
         watch_defaults(self)
         families(self, dt)

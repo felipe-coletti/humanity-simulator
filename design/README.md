@@ -96,7 +96,7 @@ Hierarchy arises from these relations, without humans having to start out in pre
 
 ## 5. First economic institution
 
-Once the four fundamental resources are under the control of rulers, they establish the first economic institution.
+The rulers who would gain from prices by scarcity establish the first economic institution, once they are strong enough to impose it on those who would lose.
 
 Its role is to set the value of resources based on scarcity, replacing the arbitrary prices set by force.
 
@@ -286,7 +286,9 @@ With recruitment, in the same 30 seeds, workers appeared in 28, 76 humans in all
 
 ### Economic institution
 
-The institution is founded the moment each of the four raw resources (stone, wood, wheat and water) has a ruler. Its founders are the rulers of that moment, and it outlives them.
+Once a second, each living ruler compares its share of the rulers' wealth, its store and what it carries, at prices by force and at prices by scarcity. Those whose share grows with scarcity are the founders; they found the institution once their rulers and armed guards together would beat those whose share shrinks, with a chance above 0.5, as in a fight. Free humans and workers do not count. It outlives its founders.
+
+Before, it was founded the moment each of the four raw resources had a ruler, with every ruler as a founder, including those who lost by it. Over 8 seeds and 60 minutes, it is now founded between 117 and 483 seconds (before, 218 to 761), in 7 worlds with only 2 rulers and 1 founder: with two rulers, one always gains a share by scarcity, and it is enough that it is the stronger one. In the world with 5 rulers there were 3 founders. Trades went from 1534 to 1294, survivors from 146 to 157, workers from 48 to 57 and births from 94 to 109.
 
 - **Scarcity:** the price of a raw resource comes from how many units of it exist in the world, counting every store and every living human's inventory. The most abundant resource costs 1; each other costs the most abundant count divided by its own count. A resource with no units counts as 1.
 - **Products:** bread and the spear cost the sum of their inputs (wheat + water; stone + wood).
@@ -507,3 +509,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-22 | Flowers spread up to their starting number; two make a fertilizer, which speeds wheat 1.5 times until the harvest. |
 | 2026-12-22 | No cap on flowers: they spread once a minute, and picking keeps them down; fertilizer lies under its wheat. |
 | 2026-12-22 | Territory, economy and institutions moved into `simulation/humanity/`. |
+| 2026-12-22 | The economic institution is founded by the rulers who gain a share of wealth from prices by scarcity, once they are stronger than those who lose. |

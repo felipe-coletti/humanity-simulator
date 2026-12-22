@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.human import STOCK_TARGET
+from simulation.agents.common import STOCK_TARGET
 from simulation.economy import UNLIMITED, Inventory, Item
 from simulation.economy.barter import choose_payment, tradable, trade
 from simulation.economy.prices import existing_units
@@ -185,7 +185,7 @@ class SeedsTest(unittest.TestCase):
         self.assertEqual(self.ruler._seed_payment(self.world, seller), {Item.BREAD: 1})
 
     def test_richer_foods(self):
-        from simulation.agents.human import richer_than
+        from simulation.agents.common import richer_than
 
         self.assertEqual(richer_than(Item.WHEAT), [Item.BREAD])
         self.assertEqual(richer_than(Item.BREAD), [])

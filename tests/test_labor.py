@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.human import HARDSHIP_LIMIT, HARDSHIP_WINDOW, SEEK_THRESHOLD, offers_keep
+from simulation.agents.common import HARDSHIP_LIMIT, HARDSHIP_WINDOW, SEEK_THRESHOLD, offers_keep
 from simulation.economy import Inventory, Item
 from simulation.territory import may_gather
 from simulation.world import GROWTH, ResourceKind, Terrain, World

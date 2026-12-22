@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.human import SEEK_THRESHOLD
+from simulation.agents.common import SEEK_THRESHOLD
 from simulation.economy import Inventory, Item
 from simulation.economy.barter import choose_payment, trade
 from simulation.economy.prices import FORCE_MULTIPLIER, value

@@ -204,7 +204,7 @@ O mundo é gerado a partir de uma semente: a mesma semente sempre produz o mesmo
 
 Por enquanto, os humanos apenas sobrevivem. Saciedade e hidratação começam em 100 e caem com o tempo; chegar a 0 mata. Em 55 ou menos, o humano come trigo ou bebe água do inventário; se não tiver, vai coletar, pelo caminho mais curto, contornando a água. Quando nada é urgente, mantém uma reserva de 2 águas e 2 trigos; fora isso, vagueia e descansa. Toda escolha aleatória vem da semente do mundo, então a mesma semente repete a mesma história.
 
-Ainda não há escassez: com 12 humanos, comida e água sobram e ninguém morre. A pressão virá dos territórios reivindicados. Os números estão em `src/simulation/agents/human.py`.
+Ainda não há escassez: com 12 humanos, comida e água sobram e ninguém morre. A pressão virá dos territórios reivindicados. Os números estão em `src/simulation/agents/common.py`; o humano está em `human.py` e o seu comportamento é dividido por assunto nos módulos ao lado: necessidades (needs), trocas (trading), trabalho (labor), governo (ruling), poder (power), desobediência (defiance), ações (actions) e família (family).
 
 ### Coleta e inventários
 
@@ -391,7 +391,7 @@ O mundo é desenhado no tamanho nativo dos sprites e ampliado por um zoom inteir
 
 A simulação avança em passos fixos de 0,1 segundo, qualquer que seja a velocidade dos quadros: uma semente conta a mesma história em qualquer máquina e a qualquer taxa de quadros. Tudo o que acontece é registrado como um evento, com o momento, o tipo e os ids de quem e do que participou: trocas, vendas fiado, cobranças, calotes, regras quebradas, roubos, reivindicações, lutas, trocas de dono, guardas armados, gravidezes, nascimentos, mortes, heranças e a fundação das instituições e do monopólio do pão. As contagens do HUD, as medições e os testes leem os eventos, e a história do mundo pode ser contada a partir deles. O código está em `src/simulation/world/events.py`.
 
-O jogo abre num menu inicial, preto com texto branco: digite uma semente, ou deixe vazio para uma aleatória, e aperte Enter.
+O jogo abre num menu inicial, branco com texto preto como o observador: digite uma semente, ou deixe vazio para uma aleatória, e aperte Enter.
 
 | Controle | Ação |
 | --- | --- |

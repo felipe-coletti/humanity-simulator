@@ -204,7 +204,7 @@ The world is generated from a seed: the same seed always produces the same world
 
 For now humans only survive. Satiety and hydration start at 100 and fall over time; reaching 0 kills. At 55 or below, the human eats wheat or drinks water from its inventory; if it has none, it goes gather some, walking the shortest path around water. When nothing is urgent, it keeps a reserve of 2 water and 2 wheat, and otherwise wanders and rests. Every random choice comes from the world's seed, so the same seed replays the same story.
 
-There is no scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/human.py`.
+There is no scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/common.py`; a human is in `human.py` and its behavior is split by subject into the modules beside it: needs, trading, labor, ruling, power, defiance, actions and family.
 
 ### Gathering and inventories
 
@@ -391,7 +391,7 @@ The world is drawn at the sprites' native size and scaled up by an integer zoom,
 
 The simulation advances in fixed steps of 0.1 seconds, however fast the frames come: a seed tells the same story on any machine and at any frame rate. Everything that happens is recorded as an event, with its time, its kind and the ids of who and what took part: trades, sales on credit, collections, defaults, broken rules, thefts, claims, fights, changes of owner, armed guards, pregnancies, births, deaths, inheritances and the founding of the institutions and of the bread monopoly. The HUD counts, measurements and tests read the events, and a history of the world can be told from them. The code is in `src/simulation/world/events.py`.
 
-The game opens on a start menu, black with white text: type a seed, or leave it empty for a random one, and press Enter.
+The game opens on a start menu, white with black text like the observer: type a seed, or leave it empty for a random one, and press Enter.
 
 | Control | Action |
 | --- | --- |

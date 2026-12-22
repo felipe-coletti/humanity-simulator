@@ -18,7 +18,8 @@ land.
 '''
 
 from simulation.world.events import Kind
-from simulation.agents.human import FOODS, FULL, Human, Sex, STRENGTH_RANGE
+from simulation.agents.human import Human
+from simulation.agents.common import FOODS, FULL, Sex, STRENGTH_RANGE
 
 # Seconds a pregnancy lasts, a childhood lasts, and a mother waits
 # before she can become pregnant again.

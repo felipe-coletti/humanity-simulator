@@ -1,0 +1,457 @@
+'''
+What rulers do for their land: guards, collecting debts, bread and wheat fields.
+'''
+
+from simulation.economy import Item
+from simulation.economy.barter import choose_payment, tradable, trade
+from simulation.economy.credit import balance, creditor, enforceable, overdue, postpone, settle
+from simulation.economy.prices import value
+from simulation.territory.conflict import guards_of, keeps
+from simulation.world.events import Kind
+from simulation.world.crafting import RECIPES
+from simulation.world.farming import can_plant, plant
+from simulation.world.pathfinding import find_path
+from simulation.world.resources import ResourceKind
+from simulation.agents.common import (
+    RESERVE,
+    SEED_REACH,
+    ARMS,
+    ESCORT_DISTANCE,
+    Goal,
+    stock_target,
+    richer_than,
+)
+
+
+class Ruling:
+    def _escort(self, world):
+        '''
+        A guard stays near its ruler instead of working.
+        '''
+        if not self.guard:
+            return False
+
+        ruler = world.human(self.employer)
+        rx, ry = ruler.tile
+
+        def near(x, y, reach):
+            return abs(x - rx) <= reach and abs(y - ry) <= reach
+
+        if near(*self.tile, ESCORT_DISTANCE):
+            self._rest(world)
+            return True
+
+        path = find_path(world, self.tile, lambda x, y: near(x, y, 1))
+
+        if path is None:
+            return False
+
+        self.goal = Goal.ESCORT
+        self.target_item = None
+        self.path = path
+
+        if not path:
+            self._rest(world)
+
+        return True
+
+    def _go_collect(self, world):
+        '''
+        A ruler walks to the nearest debtor whose debt has fallen due
+        and whom it can still make pay.
+        '''
+        territory = self._own_territory(world)
+
+        if territory is None:
+            self.collect_from = None
+            return False
+
+        debtors = {}
+
+        for human in overdue(world, territory):
+            if human is not self and human.employer != self.id and enforceable(world, territory, human):
+                debtors.setdefault(human.tile, human)
+
+        if not debtors:
+            self.collect_from = None
+            return False
+
+        near = {
+            (x + dx, y + dy): human
+            for (x, y), human in debtors.items()
+            for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+        }
+        path = find_path(world, self.tile, lambda x, y: (x, y) in near)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.COLLECT
+        self.target_item = None
+        self.collect_from = near[path[-1] if path else self.tile].id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _seize(self, world):
+        '''
+        Takes everything the debtor carries into the store. What is
+        still owed, the debtor pays in work. Returns False if the
+        debtor is out of reach.
+        '''
+        territory = self._own_territory(world)
+        debtor = next((h for h in world.humans if h.id == self.collect_from), None)
+        self.collect_from = None
+
+        if territory is None or debtor is None or not debtor.alive or creditor(world, territory, debtor) is not territory:
+            return True
+
+        if abs(debtor.x - self.x) > 1.5 or abs(debtor.y - self.y) > 1.5:
+            return False
+
+        if not enforceable(world, territory, debtor):
+            return True
+
+        taken = 0.0
+
+        for item, units in list(debtor.inventory.items()):
+            debtor.inventory.remove(item, units)
+            territory.store.add(item, units)
+
+            if tradable(world, item, free=True):
+                taken += value(world, item) * units
+
+        world.record(Kind.COLLECTION, territory=territory.id, debtor=debtor.id)
+        settle(world, territory, debtor, taken)
+
+        if balance(world, territory, debtor) < 0:
+            debtor.employer = self.id
+            debtor.bound = True
+            debtor.defiant = False
+            debtor.rival = None
+            # Whatever it was doing, it stops.
+            debtor.path.clear()
+            debtor.work_time = 0.0
+            debtor._rest(world)
+
+            # If it runs away, the debt falls due again.
+            postpone(world, territory, debtor)
+
+        self._rest(world)
+
+        return True
+
+    def _arm_guard(self, world):
+        '''
+        A ruler arms the weakest of its workers whom it would still
+        beat together with its other guards, with a spear made from
+        stone and wood of its store, or gathered.
+        '''
+        territory = self._own_territory(world)
+
+        if territory is None or not self.armed:
+            return False
+
+        guards = guards_of(world, self)
+        workers = [
+            human for human in world.humans
+            if human.alive and human.employer == self.id and not human.armed and not human.defiant
+            and not human.child and not human.pregnant
+        ]
+
+        # The heir is armed first, stronger or not.
+        heir = next((human for human in workers if human.id == self.heir), None)
+        candidates = [heir] if heir is not None else [human for human in workers if keeps(self, guards + [human])]
+
+        if not candidates:
+            return False
+
+        if self.inventory.count(Item.SPEAR) > 1:
+            guard = heir or min(candidates, key=lambda human: human.strength)
+
+            if guard.inventory.space > 0:
+                self.inventory.remove(Item.SPEAR)
+                guard.inventory.add(Item.SPEAR, 1)
+                world.record(Kind.GUARD_ARMED, ruler=self.id, guard=guard.id)
+
+            return False
+
+        for item in ARMS:
+            if not self.inventory.has(item) and self.inventory.space > 0 and territory.store.remove(item):
+                self.inventory.add(item, 1)
+
+        for item in ARMS:
+            if not self.inventory.has(item):
+                return self._go_gather(item, world) or self._go_buy_arms(world, item)
+
+        return self.start_crafting(Item.SPEAR)
+
+    def _go_buy_arms(self, world, item):
+        '''
+        A ruler who cannot gather the stone or wood for a guard's spear
+        buys it at the nearest store that sells it or, if none does, a
+        spear ready made. It fetches the payment from its own store if
+        what it carries is not enough.
+        '''
+        exclude = ARMS + (Item.SPEAR,)
+
+        for wanted in (item, Item.SPEAR):
+            stores = {
+                territory.center: territory
+                for territory in world.territories
+                if territory.owner != self.id and territory.store.has(wanted)
+            }
+
+            if stores:
+                item = wanted
+                break
+        else:
+            return False
+
+        price = value(world, item)
+
+        if choose_payment(world, self.inventory, price, exclude=exclude) is None:
+            return self._go_fetch_payment(world, price, exclude)
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in stores)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.ARM
+        self.target_item = item
+        self.trade_with = stores[path[-1] if path else self.tile].id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _buy_arms(self, world):
+        territory = world.territories.get(self.trade_with)
+        item = self.target_item
+        self.trade_with = None
+
+        if territory is None or self.tile != territory.center or item is None:
+            return False
+
+        if not trade(world, self.inventory, territory.store, item, ARMS + (Item.SPEAR,), account=(territory, self), ruler=True):
+            return False
+
+        world.record(Kind.ARMS_BOUGHT, ruler=self.id, territory=territory.id, item=item)
+
+        return True
+
+    def _bake_for_store(self, world):
+        '''
+        Under the bread monopoly, a ruler and their workers turn the
+        store's wheat into bread, the only food it sells, fetching water
+        for it when the store has none.
+        '''
+        if world.bread_monopoly is None:
+            return False
+
+        territory = self._own_territory(world) or self._employer_territory(world)
+
+        if territory is None:
+            return False
+
+        store = territory.store
+
+        if not store.has(Item.WHEAT) or store.count(Item.BREAD) >= stock_target(world, Item.BREAD):
+            return False
+
+        if not store.has(Item.WATER):
+            return self._go_gather_for(territory, Item.WATER, world)
+
+        if self.tile not in territory.tiles:
+            return self._go_into(territory, world)
+
+        self.path.clear()
+        self.goal = Goal.CRAFT
+        self.target_item = Item.BREAD
+        self.bake_for = territory.id
+        self.work_time = RECIPES[Item.BREAD].seconds
+
+        return True
+
+    def _plant(self, world):
+        '''
+        A ruler of something other than wheat, while someone rules
+        wheat, plants wheat in their own territory, on graves first
+        (wheat grows faster there), with the wheat it can spare: beyond
+        its own reserve, or beyond what its store keeps.
+        '''
+        territory = self._own_territory(world)
+
+        if territory is None or territory.item is Item.WHEAT or not world.territories.ruled(Item.WHEAT):
+            return False
+
+        field = sum(
+            1 for (x, y), node in world.resources.items()
+            if node.kind is ResourceKind.WHEAT and (x, y) in territory.tiles
+        )
+
+        has_seed = self.seeds > 0 and self.inventory.has(Item.WHEAT)
+        has_spare = self.inventory.has(Item.WHEAT) and self._supply('satiety') > RESERVE['satiety']
+
+        if not has_seed and not has_spare:
+            if self.inventory.space <= 0:
+                return False
+
+            if territory.store.count(Item.WHEAT) <= stock_target(world, Item.WHEAT):
+                # With no wheat of their own and none free to gather,
+                # they buy seeds from the free.
+                if field == 0 and not territory.store.has(Item.WHEAT) and self._gather_path(Item.WHEAT, world) is None:
+                    return self._go_buy_seeds(world)
+
+                return False
+
+            if not self._at_home(world):
+                return self._go_into(territory, world)
+
+            territory.store.remove(Item.WHEAT)
+            self.inventory.add(Item.WHEAT, 1)
+
+        def plantable(x, y):
+            return (x, y) in territory.tiles and can_plant(world, x, y)
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in world.graves and plantable(x, y))
+
+        if path is None:
+            path = find_path(world, self.tile, plantable)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.PLANT
+        self.target_item = Item.WHEAT
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _go_buy_seeds(self, world):
+        '''
+        Walks to the nearest free human who would sell wheat, paying from
+        what it carries or, without enough, fetching the payment from
+        its store first.
+        '''
+        price = value(world, Item.WHEAT)
+        has_richer = any(self.inventory.has(item) for item in richer_than(Item.WHEAT))
+
+        if not has_richer and choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None:
+            return self._go_fetch_payment(world, price, (Item.WHEAT,))
+
+        sellers = {}
+
+        for human in world.humans:
+            if human is not self and human.alive and human._free(world) and self._seed_payment(world, human):
+                sellers.setdefault(human.tile, human)
+
+        if not sellers:
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in sellers)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.SEEDS
+        self.target_item = Item.WHEAT
+        self.trade_with = sellers[path[-1] if path else self.tile].id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _buy_seeds(self, world):
+        '''
+        Buys one wheat from the seller, if it is still near and still
+        has some to spare. Returns True if it bought, False if it could
+        not, and None if the seller walked away.
+        '''
+        seller = next((h for h in world.humans if h.id == self.trade_with), None)
+        self.trade_with = None
+
+        if seller is None or not seller.alive or not seller._free(world):
+            return False
+
+        payment = self._seed_payment(world, seller)
+
+        if payment is None:
+            return False
+
+        if abs(seller.x - self.x) > SEED_REACH or abs(seller.y - self.y) > SEED_REACH:
+            return None
+
+        # The seller must be able to carry what it is paid.
+        if payment is None or sum(payment.values()) - 1 > seller.inventory.space:
+            return False
+
+        for good, units in payment.items():
+            self.inventory.remove(good, units)
+            seller.inventory.add(good, units)
+
+        seller.inventory.remove(Item.WHEAT)
+        self.inventory.add(Item.WHEAT, 1)
+        self.seeds += 1
+        world.record(Kind.TRADE, buyer=self.id, seller=seller.id, item=Item.WHEAT)
+
+        return True
+
+    def _seed_payment(self, world, seller):
+        '''
+        What the seller accepts for one wheat: any fair payment for
+        wheat beyond their food reserve, and, for wheat from the
+        reserve, only a food that feeds more than wheat.
+        '''
+        if seller.spare_wheat() > 0:
+            return choose_payment(world, self.inventory, value(world, Item.WHEAT), exclude=(Item.WHEAT,))
+
+        if not seller.inventory.has(Item.WHEAT):
+            return None
+
+        food = next((item for item in richer_than(Item.WHEAT) if self.inventory.has(item)), None)
+
+        return {food: 1} if food is not None else None
+
+    def spare_wheat(self):
+        '''
+        Wheat beyond the food reserve: what a free human sells as seed.
+        '''
+        return min(self.inventory.count(Item.WHEAT), self._supply('satiety') - RESERVE['satiety'])
+
+    def plant_wheat(self, world):
+        '''
+        Plants one wheat from the inventory on the human's tile. Returns
+        the new plant, or None if there is no wheat or the tile cannot
+        be planted.
+        '''
+        x, y = self.tile
+
+        if not self.inventory.has(Item.WHEAT) or not can_plant(world, x, y):
+            return None
+
+        self.inventory.remove(Item.WHEAT)
+        self.seeds = max(0, self.seeds - 1)
+        node = plant(world, x, y)
+
+        # A ruler of something else grows their own wheat: the wheat
+        # rulers react by trading only bread.
+        territory = self._own_territory(world)
+        rival = territory is not None and territory.item is not Item.WHEAT
+
+        if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None:
+            world.bread_monopoly = world.time
+            world.record(Kind.BREAD_MONOPOLY, ruler=self.id)
+
+        return node

@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.human import STOCK_CAP, STOCK_TARGET, stock_target
+from simulation.agents.common import STOCK_CAP, STOCK_TARGET, stock_target
 from simulation.economy import Item
 from simulation.economy.prices import FORCE_MULTIPLIER, value
 from simulation.territory import may_buy

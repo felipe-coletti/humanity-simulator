@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.human import SEEK_THRESHOLD
+from simulation.agents.common import SEEK_THRESHOLD
 from simulation.economy import Item
 from simulation.territory import CLAIM_SIZE, Territories, may_claim, may_gather
 from simulation.world import GROWTH, ResourceKind, Terrain, World

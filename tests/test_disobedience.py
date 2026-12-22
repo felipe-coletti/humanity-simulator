@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.human import RULER_SIGHT, Goal
+from simulation.agents.common import RULER_SIGHT, Goal
 from simulation.economy import Item
 from simulation.world import GROWTH, ResourceKind, World
 

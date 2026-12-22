@@ -132,6 +132,7 @@ class Goal(Enum):
     SECRET = 'secret'
     ESCORT = 'escort'
     COLLECT = 'collect'
+    SMUGGLE = 'smuggle'
     CHALLENGE = 'challenge'
 
 
@@ -235,6 +236,9 @@ class Human:
     # A debtor this ruler is going to collect from.
     collect_from: int | None = None
 
+    # A defiant worker going to steal from another ruler's territory.
+    stealing: bool = False
+
     @property
     def tile(self):
         return round(self.x), round(self.y)
@@ -279,6 +283,12 @@ class Human:
 
         if self.goal is Goal.COLLECT:
             return f'going to collect a debt from human {self.collect_from}'
+
+        if self.goal is Goal.SMUGGLE:
+            return f'going to buy {self.target_item.value} in secret'
+
+        if self.goal is Goal.GATHER and self.stealing:
+            return f'going to steal {self.target_item.value}'
 
         if self.goal is Goal.ESCORT:
             return f'escorting human {self.employer}'
@@ -414,7 +424,11 @@ class Human:
         goods = FOODS[attribute]
 
         if attribute == 'satiety' and world.bread_monopoly is not None and self._free(world):
-            return tuple(good for good in goods if good is not Item.WHEAT)
+            goods = tuple(good for good in goods if good is not Item.WHEAT)
+
+        # A defiant worker keeps the stone and wood for its spear.
+        if self.defiant:
+            goods = (*goods, *self._keep())
 
         return goods
 
@@ -500,6 +514,7 @@ class Human:
 
     def _decide(self, world):
         self.paying = False
+        self.stealing = False
 
         if self._accept_offer(world):
             return
@@ -891,14 +906,18 @@ class Human:
 
     def _defies_at(self, world, x, y):
         '''
-        A defiant worker gathers for itself in its ruler's territory.
+        A defiant worker gathers for itself in its ruler's territory and,
+        when it sets out to steal, in any other.
         '''
         if not self.defiant or self.employer is None:
             return False
 
         territory = world.territories.at(x, y)
 
-        return territory is not None and territory.owner == self.employer
+        if territory is None or territory.owner == self.id:
+            return False
+
+        return territory.owner == self.employer or self.stealing
 
     def _defy(self, world):
         '''
@@ -943,15 +962,98 @@ class Human:
         territory = self._employer_territory(world)
         produced = territory.item if territory is not None else None
 
-        for item in missing:
-            if item is not produced and self._go_gather(item, world):
-                return True
+        wanted = [item for item in missing if item is not produced]
 
-        for item in missing:
-            if item is not produced and self._go_trade_in_secret(world, item):
-                return True
+        # Free first; then from another defiant worker, from another
+        # ruler's store, and last stolen from another ruler's land.
+        for attempt in (self._go_gather, self._go_trade_in_secret, self._go_buy_in_secret, self._go_steal):
+            for item in wanted:
+                if attempt(item, world) if attempt == self._go_gather else attempt(world, item):
+                    return True
 
         return False
+
+    def _go_steal(self, world, item):
+        self.stealing = True
+
+        if self._go_gather(item, world):
+            return True
+
+        self.stealing = False
+
+        return False
+
+    def _keep(self):
+        '''
+        What a defiant worker never pays with: the stone or wood it has
+        only one of, for its spear.
+        '''
+        return tuple(item for item in ARMS if self.inventory.count(item) <= 1)
+
+    def _go_buy_in_secret(self, world, item):
+        '''
+        Walks to the nearest store of another ruler that sells the
+        missing stone or wood, to buy it although workers may not.
+        '''
+        stores = {
+            territory.center: territory
+            for territory in world.territories
+            if territory.owner not in (self.id, self.employer)
+            and territory.store.has(item)
+            and (
+                choose_payment(world, self.inventory, value(world, item), exclude=(item, *self._keep())) is not None
+                or may_owe(world, territory, self, owing=value(world, item))
+            )
+        }
+
+        if not stores:
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) in stores)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.SMUGGLE
+        self.target_item = item
+        self.trade_with = stores[path[-1] if path else self.tile].id
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _buy_in_secret(self, world):
+        territory = world.territories.get(self.trade_with)
+        item = self.target_item
+        self.trade_with = None
+
+        if territory is None or self.tile != territory.center or item is None:
+            return False
+
+        world.broken_rules += 1
+
+        if self._risk(world):
+            return False
+
+        if not trade(world, self.inventory, territory.store, item, self._keep(), account=(territory, self)):
+            return False
+
+        world.secret_buys += 1
+
+        return True
+
+    def _watched(self, world, ruler):
+        '''
+        Whether the ruler, or one of its guards, sees this human.
+        '''
+        if ruler is None or not ruler.alive:
+            return False
+
+        watchers = [ruler] + [h for h in world.humans if h.alive and h.guard and h.employer == ruler.id]
+
+        return any(abs(h.x - self.x) <= RULER_SIGHT and abs(h.y - self.y) <= RULER_SIGHT for h in watchers)
 
     def _risk(self, world):
         '''
@@ -964,13 +1066,7 @@ class Human:
 
         ruler = next((h for h in world.humans if h.id == self.employer), None)
 
-        if ruler is None or not ruler.alive:
-            return False
-
-        # The ruler and its guards keep watch.
-        watchers = [ruler] + [h for h in world.humans if h.alive and h.guard and h.employer == ruler.id]
-
-        if not any(abs(h.x - self.x) <= RULER_SIGHT and abs(h.y - self.y) <= RULER_SIGHT for h in watchers):
+        if not self._watched(world, ruler):
             return False
 
         territory = world.territories.of(ruler.id)
@@ -1030,7 +1126,7 @@ class Human:
             and human.employer is not None
             and human.employer != self.employer
             and human.inventory.has(item)
-            and choose_payment(world, self.inventory, value(world, item), exclude=(item,)) is not None
+            and choose_payment(world, self.inventory, value(world, item), exclude=(item, *self._keep())) is not None
         )
 
     def _trade_in_secret(self, world):
@@ -1050,7 +1146,7 @@ class Human:
         if abs(partner.x - self.x) > SEED_REACH or abs(partner.y - self.y) > SEED_REACH:
             return None
 
-        payment = choose_payment(world, self.inventory, value(world, item), exclude=(item,))
+        payment = choose_payment(world, self.inventory, value(world, item), exclude=(item, *self._keep()))
 
         if sum(payment.values()) - 1 > partner.inventory.space:
             return False
@@ -1069,6 +1165,7 @@ class Human:
         partner.inventory.remove(item)
         self.inventory.add(item, 1)
         world.trades += 1
+        world.secret_trades += 1
 
         return True
 
@@ -1673,6 +1770,9 @@ class Human:
         if self.goal is Goal.PLANT:
             self.plant_wheat(world)
 
+        if self.goal is Goal.SMUGGLE:
+            self._buy_in_secret(world)
+
         if self.goal is Goal.COLLECT and not self._seize(world):
             # The debtor walked away: follow them.
             if self._go_collect(world):
@@ -1758,6 +1858,19 @@ class Human:
 
         if defying and gained:
             world.broken_rules += 1
+            land = world.territories.at(x, y)
+
+            # Stolen: the owner of the land, or its guards, may see it
+            # and take it back.
+            if land is not None and land.owner != self.employer:
+                world.thefts += 1
+                owner = next((h for h in world.humans if h.id == land.owner), None)
+
+                if self._watched(world, owner):
+                    land.store.add(item, gained)
+                    world.thieves_caught += 1
+                    self._rest(world)
+                    return
 
             if self._risk(world):
                 self._rest(world)
@@ -1824,8 +1937,8 @@ class Human:
             craft(self.inventory, self.target_item)
 
         # Armed, a worker no longer serves anyone: it turns on its
-        # ruler.
-        if self.armed and self.employer is not None:
+        # ruler. (A guard was given its spear, and may bake.)
+        if self.target_item is Item.SPEAR and self.armed and self.employer is not None:
             self.rival = self.employer
             self.employer = None
             self.defiant = False

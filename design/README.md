@@ -322,13 +322,15 @@ The rules of society can be broken; the laws of the world cannot.
 - **Who:** at each decision, a worker may become defiant, with a chance of 3% times its ambition plus its hardship: the ambitious want power, those who struggle want to survive. Once defiant, it stays so until it is caught or armed.
 - **Hiding:** while working, a defiant worker keeps for itself one unit of each stone or wood it gathers for the store.
 - **Gathering for itself:** it gathers food, water, stone and wood for itself inside its ruler's territory.
-- **Trading in secret:** for the stone or wood its ruler does not produce, it gathers it where free or buys it from a worker of another ruler, at the price of the day.
+- **Getting what is missing:** the stone or wood its ruler does not produce, it gathers where free; otherwise it trades in secret with a defiant worker of another ruler, who carries what it hid; otherwise it buys it in secret from another ruler's store, although workers may not buy stone or wood; and last it steals it from another ruler's land. The owner of that land, or its guards, may see the theft within 5 tiles and take back what was stolen. It never pays with the stone or wood it keeps for its spear.
 - **Arming:** with stone and wood, it makes a spear. Armed, it serves no one: it leaves its ruler and seeks power like any aspiring human.
 - **Caught:** a ruler sees a broken rule within 5 tiles. It takes into its store the stone and wood the worker carries and sends the worker away.
 
-The HUD shows, on a line of its own, the bread monopoly, the rules broken and the workers caught, and marks defiant workers.
+The HUD shows, on a line of its own, the rules broken, the workers caught, the secret trades and buys and the thefts, and marks defiant workers.
 
-Over 30 seeds and 60 minutes, 44 of 97 workers became defiant, 113 rules were broken and 23 workers were caught. 20 workers armed themselves and left their ruler; in the 4 seeds checked where it happened, all 11 claimed a territory, since free land still existed. No secret trade happened: workers rarely carry stone or wood, and the missing one was usually free to gather. 325 of 360 humans survived (333 before).
+Over 30 seeds and 60 minutes, 44 of 97 workers became defiant, 113 rules were broken and 23 workers were caught. 20 workers armed themselves and left their ruler; in the 4 seeds checked where it happened, all 11 claimed a territory, since free land still existed. 325 of 360 humans survived (333 before).
+
+At first no secret trade ever happened. The missing stone or wood was almost never free: its sources lay in other rulers' territories, and gathering failed 452 times in 460. Workers of other rulers never carried any either, since they hand everything to the store at once; only rulers did. Defiant workers were stuck, and kept working. With buying in secret and stealing, over 30 seeds and 60 minutes, 21 workers became defiant and 13 bought in secret; 10 were caught and 13 armed themselves. Trades between defiant workers and thefts did not happen: a store always sold what was missing. 310 of 360 humans survived.
 
 ### Conflict and change of ownership
 
@@ -344,9 +346,9 @@ Over 30 seeds and 60 minutes, 44 of 97 workers became defiant, 113 rules were br
 - **What they do:** they escort the ruler, within 2 tiles, instead of working; they keep watch, seeing broken rules within 5 tiles like the ruler; and they may fight for the ruler, if it is in their interest.
 - **Defiance:** a guard may become defiant with the same chance as a worker. Already armed, it turns on its ruler at once.
 
-The HUD counts conflicts, owners changed and guards on the society line, shows each human's fighting strength and marks guards.
+The HUD counts conflicts, owners changed and guards on the society line, shows each human's fighting strength and marks guards. A guard who bakes bread does not turn on its ruler: only making a spear does.
 
-Over 30 seeds and 60 minutes, rulers armed 30 guards in 16 worlds, never more than 2 at a time. There were 21 conflicts and 10 gave a territory a new owner. 9 were started by guards turning on their ruler, 9 by armed workers and 3 by armed humans without land. Allies took a side 4 times, all free humans defending a ruler; no guard was ever near another guard's fight. 314 of 360 humans survived. Drawing each human's strength changes every world, so these numbers do not compare one to one with earlier ones.
+Over 30 seeds and 60 minutes, rulers armed 36 guards in 17 worlds, never more than 2 at a time. There were 30 conflicts and 16 gave a territory a new owner. 16 were started by guards turning on their ruler, 12 by armed workers and 2 by armed humans without land. One guard defended its ruler, one joined a challenger against it and 4 stood aside and were sent away; 2 free humans took a side. 310 of 360 humans survived. These numbers include credit, secret buying and a fix: a guard who baked bread used to turn on its ruler as if it had just armed itself, which made earlier counts of fights started by armed workers include some guards.
 
 ### Credit
 
@@ -462,3 +464,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-21 | Rulers arm guards only while they would beat all of them together; guards escort, keep watch, fight by interest and may turn on their ruler. |
 | 2026-12-21 | Stores sell on credit to whom the ruler or its guards would beat (a guard, only if the ruler would): the buyer pays what it has and owes the rest, overpaying leaves credit, and a debt due after 180 seconds is collected by taking what the debtor carries and the rest in work. Accounts belong to the store. |
 | 2026-12-21 | At the first default the economic institution also takes over credit: one account per human valid at every store, and no one owes more than a worker would pay until the debt falls due. No interest for now. |
+| 2026-12-22 | A defiant worker that cannot gather what its ruler does not produce trades with a defiant worker of another ruler, buys in secret from another store or, last, steals from another ruler's land, whose owner or guards may take it back. Only making a spear turns a worker on its ruler. |

@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.human import RULER_SIGHT
+from simulation.agents.human import RULER_SIGHT, Goal
 from simulation.economy import Item
 from simulation.world import GROWTH, ResourceKind, World
 
@@ -94,6 +94,71 @@ class DisobedienceTest(unittest.TestCase):
             self.assertFalse(loyal._defy(self.world))
 
         self.assertFalse(loyal.defiant)
+
+
+class SmugglingTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(60, 20, seed=1)
+        self.ruler = add_human(self.world, 5, 15)
+        self.ruler.inventory.add(Item.SPEAR, 1)
+        self.world.territories.claim(self.ruler.id, Item.STONE, (10, 10))
+        self.other = add_human(self.world, 55, 15)
+        self.other.inventory.add(Item.SPEAR, 1)
+        self.woods = self.world.territories.claim(self.other.id, Item.WOOD, (40, 10))
+        self.worker = add_human(self.world, 10, 10, employer=self.ruler.id, defiant=True, strength=1.5)
+        self.worker.inventory.add(Item.STONE, 1)
+
+    def test_buys_wood_in_secret_from_another_store(self):
+        self.woods.store.add(Item.WOOD, 3)
+        self.worker.inventory.add(Item.WATER, 5)
+
+        self.assertTrue(self.worker._defy(self.world))
+        self.assertIs(self.worker.goal, Goal.SMUGGLE)
+
+        run(self.world, 30)
+
+        self.assertEqual(self.world.secret_buys, 1)
+        self.assertTrue(self.worker.inventory.has(Item.STONE) or self.worker.armed)
+
+    def thief_setup(self):
+        # The store sells wood, but the worker has nothing to pay with
+        # and its owner, weak, gives it no credit. A full store also
+        # keeps the owner from gathering the tree itself.
+        self.woods.store.add(Item.WOOD, 30)
+        self.other.strength = 0.5
+        self.world.add_resource(ResourceKind.TREE, 36, 10, GROWTH[ResourceKind.TREE].stages - 1)
+
+    def test_steals_wood_when_nothing_else_works(self):
+        self.thief_setup()
+
+        self.assertTrue(self.worker._defy(self.world))
+        self.assertTrue(self.worker.stealing)
+
+        run(self.world, 20)
+
+        self.assertEqual(self.world.thefts, 1)
+
+    def test_a_thief_seen_by_the_owner_loses_what_it_stole(self):
+        self.thief_setup()
+        self.other.x, self.other.y = 38, 10
+
+        self.worker._defy(self.world)
+        run(self.world, 20)
+
+        self.assertEqual(self.world.thieves_caught, 1)
+        self.assertFalse(self.worker.inventory.has(Item.WOOD))
+
+    def test_a_guard_who_bakes_does_not_turn_on_its_ruler(self):
+        guard = add_human(self.world, 6, 15, employer=self.ruler.id)
+        guard.inventory.add(Item.SPEAR, 1)
+        guard.inventory.add(Item.WHEAT, 1)
+        guard.inventory.add(Item.WATER, 2)
+
+        guard.start_crafting(Item.BREAD)
+        guard._finish_crafting(self.world)
+
+        self.assertEqual(guard.employer, self.ruler.id)
+        self.assertIsNone(guard.rival)
 
 
 if __name__ == '__main__':

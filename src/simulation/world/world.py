@@ -42,6 +42,15 @@ class World:
         self.broken_rules = 0
         self.caught = 0
 
+        # Ways a defiant worker gets what its ruler does not produce:
+        # trading with other defiant workers, buying from other rulers'
+        # stores, and stealing from their land (and how often the owner
+        # saw it).
+        self.secret_trades = 0
+        self.secret_buys = 0
+        self.thefts = 0
+        self.thieves_caught = 0
+
         # Fights over territory, and how many gave a territory a new
         # owner.
         self.conflicts = 0

@@ -27,6 +27,7 @@ class HUD:
             f'   trades {world.trades}',
             self._prices(world),
             self._society(world),
+            self._disobedience(world),
             self._credit(world),
             *self._describe_tile(world, *camera.screen_to_tile(*mouse_pos))
         ]
@@ -96,6 +97,14 @@ class HUD:
         return f'{source}: {prices}'
 
     @staticmethod
+    def _disobedience(world):
+        return (
+            f'rules broken {world.broken_rules} · workers caught {world.caught}'
+            f' · secret trades {world.secret_trades} · secret buys {world.secret_buys}'
+            f' · thefts {world.thefts} (caught {world.thieves_caught})'
+        )
+
+    @staticmethod
     def _credit(world):
         keeper = 'per store' if world.financial is None else f'by the institution since {world.financial:.0f}s'
 
@@ -106,8 +115,7 @@ class HUD:
         monopoly = 'no bread monopoly' if world.bread_monopoly is None else f'bread monopoly since {world.bread_monopoly:.0f}s'
 
         return (
-            f'{monopoly} · rules broken {world.broken_rules} · workers caught {world.caught}'
-            f' · conflicts {world.conflicts} · owners changed {world.owners_changed}'
+            f'{monopoly} · conflicts {world.conflicts} · owners changed {world.owners_changed}'
             f' · guards {sum(1 for human in world.humans if human.alive and human.guard)}'
         )
 

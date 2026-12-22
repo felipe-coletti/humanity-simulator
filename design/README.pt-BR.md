@@ -322,13 +322,15 @@ As regras da sociedade podem ser quebradas; as leis do mundo, não.
 - **Quem:** a cada decisão, um trabalhador pode se tornar desobediente, com chance de 3% vezes a sua ambição mais a sua dificuldade: os ambiciosos querem poder, os que sofrem querem sobreviver. Desobediente, continua assim até ser pego ou se armar.
 - **Esconder:** enquanto trabalha, um trabalhador desobediente guarda para si uma unidade de cada pedra ou madeira que coleta para o estoque.
 - **Coletar para si:** coleta comida, água, pedra e madeira para si dentro do território do seu governante.
-- **Trocar em segredo:** a pedra ou madeira que o seu governante não produz, ele coleta onde estiver livre ou compra de um trabalhador de outro governante, pelo preço do dia.
+- **Conseguir o que falta:** a pedra ou madeira que o seu governante não produz, ele coleta onde estiver livre; senão troca em segredo com um desobediente de outro governante, que carrega o que escondeu; senão compra em segredo do estoque de outro governante, embora trabalhadores não possam comprar pedra ou madeira; e por último rouba da terra de outro governante. O dono daquela terra, ou os seus guardas, pode ver o roubo a até 5 tiles e tomar de volta o que foi roubado. Ele nunca paga com a pedra ou a madeira que guarda para a lança.
 - **Armar-se:** com pedra e madeira, faz uma lança. Armado, não serve a ninguém: deixa o governante e busca poder como qualquer humano ambicioso.
 - **Ser pego:** um governante vê uma regra quebrada a até 5 tiles. Ele leva para o estoque a pedra e a madeira que o trabalhador carrega e o expulsa.
 
-O HUD mostra, numa linha própria, o monopólio do pão, as regras quebradas e os trabalhadores pegos, e marca os trabalhadores desobedientes.
+O HUD mostra, numa linha própria, as regras quebradas, os trabalhadores pegos, as trocas e compras secretas e os roubos, e marca os trabalhadores desobedientes.
 
-Em 30 sementes ao longo de 60 minutos, 44 dos 97 trabalhadores se tornaram desobedientes, 113 regras foram quebradas e 23 trabalhadores foram pegos. 20 trabalhadores se armaram e deixaram o governante; nas 4 sementes conferidas em que isso aconteceu, todos os 11 reivindicaram um território, porque ainda havia terra livre. Nenhuma troca secreta aconteceu: trabalhadores raramente carregam pedra ou madeira, e a que faltava em geral estava livre para coletar. Sobreviveram 325 dos 360 humanos (333 antes).
+Em 30 sementes ao longo de 60 minutos, 44 dos 97 trabalhadores se tornaram desobedientes, 113 regras foram quebradas e 23 trabalhadores foram pegos. 20 trabalhadores se armaram e deixaram o governante; nas 4 sementes conferidas em que isso aconteceu, todos os 11 reivindicaram um território, porque ainda havia terra livre. Sobreviveram 325 dos 360 humanos (333 antes).
+
+No começo nenhuma troca secreta acontecia. A pedra ou madeira que faltava quase nunca estava livre: as fontes ficavam no território de outros governantes, e a coleta falhou 452 vezes em 460. Trabalhadores de outros governantes também nunca carregavam nenhuma, porque entregam tudo ao estoque na hora; só os governantes carregavam. Os desobedientes ficavam presos e continuavam trabalhando. Com a compra secreta e o roubo, em 30 sementes ao longo de 60 minutos, 21 trabalhadores se tornaram desobedientes e 13 compraram em segredo; 10 foram pegos e 13 se armaram. Trocas entre desobedientes e roubos não aconteceram: algum estoque sempre vendia o que faltava. Sobreviveram 310 dos 360 humanos.
 
 ### Conflito e troca de dono
 
@@ -344,9 +346,9 @@ Em 30 sementes ao longo de 60 minutos, 44 dos 97 trabalhadores se tornaram desob
 - **O que fazem:** escoltam o governante, a até 2 tiles, em vez de trabalhar; vigiam, vendo regras quebradas a até 5 tiles como o governante; e podem lutar por ele, se for do seu interesse.
 - **Desobediência:** um guarda pode se tornar desobediente com a mesma chance de um trabalhador. Já armado, ele se volta na hora contra o governante.
 
-O HUD conta os conflitos, as trocas de dono e os guardas na linha da sociedade, mostra a força de luta de cada humano e marca os guardas.
+O HUD conta os conflitos, as trocas de dono e os guardas na linha da sociedade, mostra a força de luta de cada humano e marca os guardas. Um guarda que assa pão não se volta contra o governante: só fazer uma lança faz isso.
 
-Em 30 sementes ao longo de 60 minutos, os governantes armaram 30 guardas em 16 mundos, nunca mais de 2 ao mesmo tempo. Houve 21 conflitos, e 10 deram um novo dono a um território. 9 foram começados por guardas contra o próprio governante, 9 por trabalhadores armados e 3 por armados sem terra. Aliados tomaram um lado 4 vezes, todos humanos livres defendendo um governante; nenhum guarda esteve perto da luta de outro guarda. Sobreviveram 314 dos 360 humanos. Sortear a força de cada humano muda todos os mundos, então esses números não se comparam um a um com os anteriores.
+Em 30 sementes ao longo de 60 minutos, os governantes armaram 36 guardas em 17 mundos, nunca mais de 2 ao mesmo tempo. Houve 30 conflitos, e 16 deram um novo dono a um território. 16 foram começados por guardas contra o próprio governante, 12 por trabalhadores armados e 2 por armados sem terra. Um guarda defendeu o governante, um se juntou a um desafiante contra ele e 4 ficaram de fora e foram expulsos; 2 humanos livres tomaram um lado. Sobreviveram 310 dos 360 humanos. Esses números já incluem o crédito, a compra secreta e uma correção: um guarda que assava pão se voltava contra o governante como se tivesse acabado de se armar, o que fazia as contagens anteriores de lutas começadas por trabalhadores armados incluírem alguns guardas.
 
 ### Crédito
 
@@ -462,3 +464,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-21 | Governantes só armam guardas enquanto venceriam todos eles juntos; guardas escoltam, vigiam, lutam por interesse e podem se voltar contra o governante. |
 | 2026-12-21 | Estoques vendem fiado a quem o governante ou os seus guardas venceriam (um guarda, só se o governante o venceria): o comprador paga o que tem e deve o resto, pagar a mais deixa crédito, e uma dívida vencida após 180 segundos é cobrada levando o que o devedor carrega e o resto em trabalho. As contas são do estoque. |
 | 2026-12-21 | No primeiro calote a instituição econômica assume também o crédito: uma conta por humano válida em todos os estoques, e ninguém deve mais do que um trabalhador pagaria até a dívida vencer. Sem juros por enquanto. |
+| 2026-12-22 | Um desobediente que não consegue coletar o que o seu governante não produz troca com um desobediente de outro governante, compra em segredo de outro estoque ou, por último, rouba da terra de outro governante, cujo dono ou guardas podem tomar de volta. Só fazer uma lança volta um trabalhador contra o governante. |

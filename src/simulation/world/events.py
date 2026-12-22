@@ -39,6 +39,7 @@ class Kind(Enum):
     BIRTH = 'birth'
     DEATH = 'death'
     INHERITANCE = 'inheritance'
+    UNIFIED = 'unified'
 
     # Institutions and the bread monopoly.
     INSTITUTION = 'institution'

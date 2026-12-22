@@ -74,9 +74,9 @@ class Defiance:
 
         # What its ruler produces, it hides while working.
         territory = self._employer_territory(world)
-        produced = territory.item if territory is not None else None
+        produced = territory.items if territory is not None else ()
 
-        wanted = [item for item in missing if item is not produced]
+        wanted = [item for item in missing if item not in produced]
 
         # Free first; then from another defiant worker, from another
         # ruler's store, and last stolen from another ruler's land.

@@ -33,6 +33,13 @@ class Territory:
     ledger: dict = field(default_factory=dict)
     due: dict = field(default_factory=dict)
 
+    # Resources of land joined to it by inheritance, besides its own.
+    more_items: tuple = ()
+
+    @property
+    def items(self):
+        return (self.item, *self.more_items)
+
 
 class Territories:
     '''
@@ -65,7 +72,7 @@ class Territories:
         '''
         Number of territories claimed for the item.
         '''
-        return sum(t.item is item for t in self._territories)
+        return sum(item in t.items for t in self._territories)
 
     def _square(self, center, size):
         cx, cy = center
@@ -243,6 +250,31 @@ class Territories:
 
         for tile in territory.tiles:
             del self._by_tile[tile]
+
+    def unify(self, keep, joined):
+        '''
+        Joins the second territory into the first, which keeps its
+        center and store: the tiles, even apart, the resources, what the
+        store holds and the accounts. Returns the first.
+        '''
+        self._territories.remove(joined)
+        keep.tiles |= joined.tiles
+
+        for tile in joined.tiles:
+            self._by_tile[tile] = keep
+
+        keep.more_items += tuple(item for item in joined.items if item not in keep.items)
+
+        for item, units in joined.store.items():
+            keep.store.add(item, units)
+
+        for human, balance in joined.ledger.items():
+            keep.ledger[human] = keep.ledger.get(human, 0.0) + balance
+
+        for human, time in joined.due.items():
+            keep.due[human] = min(time, keep.due.get(human, time))
+
+        return keep
 
     def transfer(self, territory, new_owner):
         territory.owner = new_owner

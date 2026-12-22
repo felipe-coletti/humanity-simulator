@@ -288,7 +288,7 @@ class Ruling:
         '''
         territory = self._own_territory(world)
 
-        if territory is None or territory.item is Item.WHEAT or not world.territories.ruled(Item.WHEAT):
+        if territory is None or Item.WHEAT in territory.items or not world.territories.ruled(Item.WHEAT):
             return False
 
         field = sum(
@@ -448,7 +448,7 @@ class Ruling:
         # A ruler of something else grows their own wheat: the wheat
         # rulers react by trading only bread.
         territory = self._own_territory(world)
-        rival = territory is not None and territory.item is not Item.WHEAT
+        rival = territory is not None and Item.WHEAT not in territory.items
 
         if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None:
             world.bread_monopoly = world.time

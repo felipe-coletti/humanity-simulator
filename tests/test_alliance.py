@@ -62,18 +62,36 @@ class AllianceTest(unittest.TestCase):
 
         self.assertFalse(may_owe(self.world, self.east, stranger, owing=1))
 
-    def test_the_heir_inherits_both_lands(self):
+    def test_the_heir_inherits_both_lands_as_one(self):
         self.heir.inventory.add(Item.SPEAR, 1)
         self.mother.die()
         self.world.update(0.1)
 
         self.assertIs(self.world.territories.of(self.heir.id), self.east)
 
+        self.west.store.add(Item.STONE, 5)
+        self.west.ledger[99] = -2.0
+        west_tiles = set(self.west.tiles)
         self.father.die()
         self.world.update(0.1)
 
+        # One territory: both pieces, both resources, one store.
         owned = [t for t in self.world.territories if t.owner == self.heir.id]
-        self.assertEqual(len(owned), 2)
+        self.assertEqual(owned, [self.east])
+        self.assertEqual(self.east.items, (Item.WATER, Item.STONE))
+        self.assertTrue(west_tiles <= self.east.tiles)
+        self.assertIs(self.world.territories.at(5, 5), self.east)
+        self.assertGreaterEqual(self.east.store.count(Item.STONE), 5)
+        self.assertEqual(self.east.ledger[99], -2.0)
+        self.assertEqual(len(self.world.events.of(Kind.UNIFIED)), 1)
+
+    def test_workers_of_a_joined_land_gather_what_the_store_lacks(self):
+        from simulation.agents.labor import needed
+
+        self.east.more_items = (Item.STONE,)
+        self.east.store.add(Item.WATER, 50)
+
+        self.assertIs(needed(self.world, self.east), Item.STONE)
 
     def test_the_alliance_ends_with_the_heir(self):
         self.heir.die()

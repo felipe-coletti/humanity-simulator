@@ -85,7 +85,7 @@ def limit(world, territory):
     if world.financial is None:
         return float('inf')
 
-    return WORK_RATE * DEBT_TERM * value(world, territory.item)
+    return WORK_RATE * DEBT_TERM * max(value(world, item) for item in territory.items)
 
 
 def may_owe(world, territory, human, owing=0.0):

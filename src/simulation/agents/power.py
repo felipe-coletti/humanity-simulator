@@ -71,7 +71,7 @@ class Power:
         def distance(human):
             return abs(human.x - self.x) + abs(human.y - self.y)
 
-        preferred = [h for h in rulers if world.territories.of(h.id).item is wanted]
+        preferred = [h for h in rulers if wanted in world.territories.of(h.id).items]
 
         return min(preferred or rulers, key=distance)
 

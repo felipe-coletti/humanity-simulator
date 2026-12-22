@@ -63,8 +63,10 @@ class Labor:
         store = self._own_territory(world).store
         self._take_from(store)
 
-        item = self._own_territory(world).item
+        for item in self._own_territory(world).items:
+            self._carry_to_store(item, store)
 
+    def _carry_to_store(self, item, store):
         # Stone and wood are carried to trade. Food and water are kept up
         # to the reserve, counting the other goods that do the same job.
         attribute = next((a for a, goods in FOODS.items() if item in goods), None)
@@ -143,7 +145,7 @@ class Labor:
         if territory is None:
             return False
 
-        if territory.item is not Item.WHEAT and self._go_gather_into(territory, world, Item.WHEAT):
+        if Item.WHEAT not in territory.items and self._go_gather_into(territory, world, Item.WHEAT):
             return True
 
         return self._go_gather_into(territory, world)
@@ -208,7 +210,7 @@ class Labor:
         '''
         territory = self._own_territory(world)
 
-        if territory is None or territory.store.count(territory.item) >= stock_target(world, territory.item):
+        if territory is None or all(territory.store.count(item) >= stock_target(world, item) for item in territory.items):
             return False
 
         if any(human.alive and human.employer == self.id for human in world.humans):
@@ -217,7 +219,7 @@ class Labor:
         return self._go_gather_into(territory, world)
 
     def _go_gather_into(self, territory, world, item=None):
-        item = item or territory.item
+        item = item or needed(world, territory)
         path = find_path(
             world,
             self.tile,
@@ -249,3 +251,11 @@ class Labor:
         self.hardship = 0.0
         self._take_from(territory.store)
         self._consume()
+
+
+def needed(world, territory):
+    '''
+    The resource of the territory its store is shortest of, for its
+    stock target.
+    '''
+    return min(territory.items, key=lambda item: territory.store.count(item) / stock_target(world, item))

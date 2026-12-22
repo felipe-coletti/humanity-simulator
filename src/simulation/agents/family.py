@@ -190,7 +190,7 @@ def worker_price(world, territory):
     What a worker is worth to its ruler: what it would gather for the
     store in the time a debt takes to fall due.
     '''
-    return WORK_RATE * DEBT_TERM * value(world, territory.item)
+    return WORK_RATE * DEBT_TERM * max(value(world, item) for item in territory.items)
 
 
 def _acquire(world, ruler, worker):
@@ -244,9 +244,20 @@ def inherit(world, territory, ruler):
     if heir is None or not heir.alive or heir.child or not heir.armed:
         return False
 
+    own = world.territories.of(heir.id)
     world.territories.transfer(territory, heir.id)
     heir.employer = None
     world.record(Kind.INHERITANCE, territory=territory.id, ruler=ruler.id, heir=heir.id)
+
+    # Land inherited from both parents becomes one territory.
+    if own is not None:
+        world.territories.unify(own, territory)
+
+        for human, owed_to in world.creditors.items():
+            if owed_to == territory.id:
+                world.creditors[human] = own.id
+
+        world.record(Kind.UNIFIED, territory=own.id, joined=territory.id, ruler=heir.id)
 
     for human in world.humans:
         if human.employer == ruler.id and human is not heir:

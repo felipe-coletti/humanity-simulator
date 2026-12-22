@@ -64,7 +64,7 @@ class HUD:
         territory = world.territories.at(x, y)
 
         if territory is not None:
-            text += f' · territory of human {territory.owner} ({territory.item.value})'
+            text += f' · territory of human {territory.owner} ({", ".join(item.value for item in territory.items)})'
 
         lines = [text]
 
@@ -146,7 +146,7 @@ class HUD:
         territory = world.territories.of(human.id)
 
         if territory is not None:
-            return f' · rules {territory.item.value}'
+            return f' · rules {", ".join(item.value for item in territory.items)}'
 
         if human.guard:
             return f' · guards human {human.employer}'

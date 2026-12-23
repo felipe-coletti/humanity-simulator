@@ -21,6 +21,23 @@ def load_image(*parts):
     return pygame.image.load(SPRITES_DIR.joinpath(*parts)).convert_alpha()
 
 
+# Pure white in a sprite is reserved for the territory's color: the cloth
+# of a flag, on its own or on a building.
+CLOTH = (255, 255, 255)
+
+
+def in_color(surface, color):
+    '''
+    A copy of the sprite with its CLOTH pixels in the given color.
+    '''
+    painted = surface.copy()
+    pixels = pygame.PixelArray(painted)
+    pixels.replace(CLOTH, color)
+    del pixels
+
+    return painted
+
+
 def load_strip(*parts, frames):
     '''
     Splits a horizontal spritesheet into frames of equal width.
@@ -68,6 +85,7 @@ class Sprites:
         self.grave = load_image('objects', 'grave.png')
         self.fertilizer = load_image('items', 'fertilizer.png')
         self.store = self._store()
+        self._stores = {}
         self.institution = self._institution()
         self.wood_pile = self._wood_pile()
 
@@ -81,6 +99,15 @@ class Sprites:
             self._upright_spears[zoom] = pygame.transform.rotate(pygame.transform.scale(self.spear, size), 45)
 
         return self._upright_spears[zoom]
+
+    def store_in(self, color):
+        '''
+        The store's building with its flag in the territory's color.
+        '''
+        if color not in self._stores:
+            self._stores[color] = in_color(self.store, color)
+
+        return self._stores[color]
 
     @staticmethod
     def _store():

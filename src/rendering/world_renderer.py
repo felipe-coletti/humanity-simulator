@@ -96,7 +96,8 @@ class WorldRenderer:
                 canvas.blit(self.sprites.wood_pile, (x - camera.x, y - camera.y))
             elif layer == 0.5:
                 sx, sy = thing.site
-                canvas.blit(self.sprites.store, (sx * TILE_SIZE - camera.x, sy * TILE_SIZE - camera.y))
+                store = self.sprites.store_in(territory_color(thing))
+                canvas.blit(store, (sx * TILE_SIZE - camera.x, sy * TILE_SIZE - camera.y))
             elif layer == 0:
                 # Fertilizer lies on the ground, under its wheat.
                 if thing.fertilized:

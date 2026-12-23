@@ -42,11 +42,17 @@ class Labor:
     def _take_from(self, store):
         '''
         Takes from a store the food and water missing for the reserve.
+        Returns how much it took.
         '''
+        taken = 0
+
         for attribute, goods in FOODS.items():
             for good in goods:
                 while self._supply(attribute) < RESERVE[attribute] and self.inventory.space > 0 and store.remove(good):
                     self.inventory.add(good, 1)
+                    taken += 1
+
+        return taken
 
     def _tend_store(self, world):
         '''
@@ -58,7 +64,10 @@ class Labor:
         employer_territory = self._employer_territory(world)
 
         if employer_territory is not None and self.tile in employer_territory.tiles:
-            self._take_from(employer_territory.store)
+            # Kept again, the first shortage has passed.
+            if self._take_from(employer_territory.store) and self.in_grace:
+                self.grace = None
+                self.in_grace = False
 
         if not self._at_home(world):
             return
@@ -368,6 +377,8 @@ class Labor:
         self.employer = territory.owner
         world.record(Kind.JOINED, worker=self.id, ruler=territory.owner, bound=False)
         self.hardship = 0.0
+        self.grace = territory.owner
+        self.in_grace = False
         self._take_from(territory.store)
         self._consume()
 

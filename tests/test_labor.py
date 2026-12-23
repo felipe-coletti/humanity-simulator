@@ -61,6 +61,34 @@ class LaborTest(unittest.TestCase):
 
         self.assertGreater(human.hardship, HARDSHIP_LIMIT)
 
+    def _pay_for_a_window(self, human):
+        for _ in range(round(HARDSHIP_WINDOW * 10)):
+            # Busy paying the whole time: it decides nothing else.
+            human.satiety = human.hydration = 100
+            human.rest_time = 1.0
+            human.paying = True
+            human.update(0.1, self.world)
+
+    def test_a_worker_s_first_shortage_adds_no_hardship(self):
+        # The store has nothing to keep it with.
+        self.territory.store.remove(Item.WHEAT, 10)
+        self.territory.store.remove(Item.WATER, 10)
+        worker = add_human(self.world, 5, 5, employer=self.ruler.id, grace=self.ruler.id)
+        self._pay_for_a_window(worker)
+
+        self.assertEqual(worker.hardship, 0.0)
+        self.assertTrue(worker.in_grace)
+
+    def test_once_kept_again_a_shortage_adds_hardship(self):
+        worker = add_human(self.world, 5, 5, employer=self.ruler.id, grace=self.ruler.id, in_grace=True)
+
+        # Inside the territory, it takes its keep from the store.
+        worker._tend_store(self.world)
+
+        self.assertIsNone(worker.grace)
+        self._pay_for_a_window(worker)
+        self.assertGreater(worker.hardship, HARDSHIP_LIMIT)
+
     def test_after_hardship_they_accept_an_offer(self):
         self.world.territories.claim(99, Item.STONE, (0, 0), size=1)
         human = add_human(self.world, 0, 9, hardship=HARDSHIP_LIMIT)

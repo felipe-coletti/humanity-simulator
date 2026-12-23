@@ -274,6 +274,7 @@ Nobody chooses to work for someone else out of preference. Rulers want workers, 
 - **Protection:** there is no violence yet, so for now protection means being allowed to work inside the territory and having access to the store to survive.
 - **Work:** when calm, the worker gathers the ruler's resource inside the territory, and all of it goes to the ruler's store. A ruler with workers stops working.
 - **Keep:** inside the territory, the worker takes from the store food and water up to its reserve, nothing more.
+- **First shortage:** a worker who accepted keep knew the store could run short. The first time it must pay for its own food or water, its hardship does not grow: paying counts as not paying, and a failed purchase adds nothing. This lasts until the store keeps it again; from then on, every shortage counts. Only a worker who accepted the offer has it: not one taken, bound by debt or employed as an heir's mother.
 - **Law of society:** in the ruler's territory, the worker gathers only for the store, never for itself.
 - **End:** if the ruler's store cannot feed the worker and nothing else works, the worker leaves and looks for another ruler. When the ruler dies, the workers are free.
 - Workers do not seek power while employed; they break away only by disobeying and arming themselves (see Disobedience).
@@ -548,3 +549,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-22 | Conception has no inbreeding rule yet. |
 | 2026-12-22 | Between kin, and whoever raised a child, conception is not drawn for 100 s after the younger grows up; a child of kin may be born weaker, so rulers with no heir refuse kin and others refuse now and then. |
 | 2026-12-23 | Siblings and half siblings count as kin. |
+| 2026-12-23 | A worker who accepted keep does not resent the first shortage of its ruler's store: until the store keeps it again, paying adds no hardship. |

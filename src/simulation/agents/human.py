@@ -101,6 +101,14 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
 
     hardship: float = 0.0
 
+    # A worker who accepted keep knew the store could run short: the
+    # first time it has to pay for its own food or water, until the
+    # store keeps it again, adds no hardship. grace is the ruler it
+    # accepted, while that first shortage has not passed; in_grace,
+    # whether the shortage has begun.
+    grace: int | None = None
+    in_grace: bool = False
+
     # A ruler going home to take from their store what pays for a good
     # they want to buy: (price, goods not to pay with).
     fetch_payment: tuple | None = None
@@ -145,6 +153,14 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
     heir: int | None = None
     raiser: int | None = None
     grew_at: float | None = None
+
+    @property
+    def forgiven(self):
+        '''
+        Whether paying for its own keep is still forgiven: a worker whose
+        first shortage in its ruler's store has not passed.
+        '''
+        return self.employer is not None and self.grace == self.employer
 
     @property
     def tile(self):
@@ -263,7 +279,12 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
         demand = PREGNANCY_DEMAND if self.pregnant else 1
         self.satiety = max(0.0, self.satiety - SATIETY_DECAY * demand * dt)
         self.hydration = max(0.0, self.hydration - HYDRATION_DECAY * demand * dt)
-        self.hardship += (float(self.paying) - self.hardship) * min(1.0, dt / HARDSHIP_WINDOW)
+        forgiven = self.paying and self.forgiven
+
+        if forgiven:
+            self.in_grace = True
+
+        self.hardship += (float(self.paying and not forgiven) - self.hardship) * min(1.0, dt / HARDSHIP_WINDOW)
 
         if self.satiety <= 0 or self.hydration <= 0:
             self.die()

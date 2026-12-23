@@ -274,6 +274,7 @@ Ninguém escolhe trabalhar para outro por preferência. Os governantes querem tr
 - **Proteção:** ainda não há violência, então por enquanto proteção significa poder trabalhar dentro do território e ter acesso ao estoque para sobreviver.
 - **Trabalho:** quando está tranquilo, o trabalhador coleta o recurso do governante dentro do território, e tudo vai para o estoque do governante. Um governante com trabalhadores para de trabalhar.
 - **Sustento:** dentro do território, o trabalhador retira do estoque comida e água até a sua reserva, nada mais.
+- **Primeira falta:** um trabalhador que aceitou o sustento sabia que o estoque podia faltar. Na primeira vez que precisa pagar a própria comida ou água, sua dificuldade não cresce: pagar conta como não pagar, e uma compra que falha não soma nada. Isso dura até o estoque voltar a sustentá-lo; dali em diante, toda falta conta. Só tem isso quem aceitou a oferta: não quem foi tomado, preso por dívida ou empregada como mãe do herdeiro.
 - **Lei da sociedade:** no território do governante, o trabalhador coleta apenas para o estoque, nunca para si.
 - **Fim:** se o estoque do governante não consegue alimentar o trabalhador e nada mais funciona, o trabalhador vai embora e procura outro governante. Quando o governante morre, os trabalhadores ficam livres.
 - Trabalhadores não buscam poder enquanto estão empregados; só rompem desobedecendo e se armando (veja Desobediência).
@@ -548,3 +549,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-22 | A concepção ainda não tem regra de consanguinidade. |
 | 2026-12-22 | Entre parentes, e quem criou uma criança, a concepção não é sorteada por 100 s depois de o mais novo crescer; um filho de parentes pode nascer reduzido, por isso governantes sem herdeiro recusam parentes e os outros recusam às vezes. |
 | 2026-12-23 | Irmãos e meios-irmãos contam como parentes. |
+| 2026-12-23 | Um trabalhador que aceitou o sustento não se ressente da primeira falta no estoque do governante: até o estoque voltar a sustentá-lo, pagar não soma dificuldade. |

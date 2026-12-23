@@ -175,7 +175,7 @@ class Trading:
 
             bought += 1
 
-        if not bought:
+        if not bought and not self.forgiven:
             self.hardship = min(1.0, self.hardship + FAILED_PAYMENT)
 
     def _fetch_payment(self, world):

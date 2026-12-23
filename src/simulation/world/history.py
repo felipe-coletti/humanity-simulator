@@ -182,7 +182,8 @@ class History:
 
         if kind is Kind.BIRTH:
             father = f' and #{data["father"]}' if data['father'] is not None else ''
-            return f'#{data["child"]} was born to #{data["mother"]}{father}.'
+            weaker = ', weaker for being of kin' if data.get('weaker') else ''
+            return f'#{data["child"]} was born to #{data["mother"]}{father}{weaker}.'
 
         if kind is Kind.BUILT:
             return f'{self.who(world, data["ruler"])} built its store.'

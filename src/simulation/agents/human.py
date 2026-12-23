@@ -131,7 +131,8 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
     # Family (see family): parents' ids, when it was born and when it
     # grows up (None once an adult), who raises it, the father of the
     # child it carries and when that child is due, when it may become
-    # pregnant again, and a ruler's heir.
+    # pregnant again, and a ruler's heir. Grown, it keeps who raised it
+    # and when it grew up.
     sex: Sex = Sex.FEMALE
     mother: int | None = None
     father: int | None = None
@@ -142,6 +143,8 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
     due_at: float | None = None
     fertile_at: float = 0.0
     heir: int | None = None
+    raiser: int | None = None
+    grew_at: float | None = None
 
     @property
     def tile(self):

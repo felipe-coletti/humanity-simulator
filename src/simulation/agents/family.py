@@ -39,6 +39,19 @@ MATE_REACH = 2
 # Chance per second that a well-fed pair near each other conceives.
 CONCEPTION_RATE = 0.02
 
+# Seconds after a child grows up before the chance of conception is
+# drawn between it and its parents or whoever raised it. Nobody keeps
+# away from anyone: only the draw waits.
+KIN_WAIT = 100
+
+# Chance a child of kin is born weaker, with strength and ambition
+# halved.
+WEAKER_CHANCE = 0.25
+WEAKER_FACTOR = 0.5
+
+# Of a ruler's refusals of kin, the share of anyone else's.
+COMMON_REFUSAL = 0.5
+
 # Ambition from which a female's mate is drawn by strength times
 # ambition; below it, she mates with the first male nearby.
 AMBITIOUS_CHOICE = 0.5
@@ -74,13 +87,63 @@ def _mate(world, dt):
         if female.sex is not Sex.FEMALE or female.pregnant or world.time < female.fertile_at:
             continue
 
-        nearby = [male for male in males if _near(male, female, MATE_REACH)]
+        nearby = [
+            male for male in males
+            if _near(male, female, MATE_REACH) and not _waiting(world, male, female)
+        ]
 
         if nearby and world.rng.random() < CONCEPTION_RATE * dt:
             father = _choose_father(world, nearby, female)
+
+            if _refuses(world, female, father):
+                continue
+
             female.pregnant_by = father.id
             female.due_at = world.time + PREGNANCY
             world.record(Kind.PREGNANCY, mother=female.id, father=father.id)
+
+
+def kin(a, b):
+    '''
+    One is the other's mother or father.
+    '''
+    return any(younger.mother == older.id or younger.father == older.id for younger, older in ((a, b), (b, a)))
+
+
+def raised(a, b):
+    return a.raiser == b.id or b.raiser == a.id
+
+
+def _waiting(world, a, b):
+    '''
+    Kin, and whoever raised a child and that child, are not drawn for
+    conception until KIN_WAIT seconds after the younger grew up.
+    '''
+    if not kin(a, b) and not raised(a, b):
+        return False
+
+    younger = a if a.born_at > b.born_at else b
+
+    return younger.grew_at is None or world.time < younger.grew_at + KIN_WAIT
+
+
+def _refuses(world, female, male):
+    '''
+    Kin may refuse each other: a ruler with no heir always does, a ruler
+    with one as often as such a child is born weaker, anyone else half
+    as often.
+    '''
+    if not kin(female, male):
+        return False
+
+    rulers = [h for h in (female, male) if world.territories.of(h.id) is not None]
+
+    if any(_get(world, ruler.heir) is None or not _get(world, ruler.heir).alive for ruler in rulers):
+        return True
+
+    chance = WEAKER_CHANCE if rulers else WEAKER_CHANCE * COMMON_REFUSAL
+
+    return world.rng.random() < chance
 
 
 def _choose_father(world, nearby, female=None):
@@ -117,13 +180,20 @@ def _give_birth(world):
             sum(p.strength for p in parents) / len(parents) + rng.gauss(0, TRAIT_SPREAD),
         ))
         child.ambition = min(1.0, max(0.0, sum(p.ambition for p in parents) / len(parents) + rng.gauss(0, TRAIT_SPREAD)))
+        # A child of kin may be born weaker.
+        weaker = father is not None and kin(mother, father) and rng.random() < WEAKER_CHANCE
+
+        if weaker:
+            child.strength *= WEAKER_FACTOR
+            child.ambition *= WEAKER_FACTOR
+
         child.satiety = child.hydration = FULL / 2
         child.mother, child.father = mother.id, mother.pregnant_by
         child.born_at = world.time
         child.grows_at = world.time + CHILDHOOD
         child.raised_by = mother.id
         world.humans.append(child)
-        world.record(Kind.BIRTH, child=child.id, mother=mother.id, father=child.father)
+        world.record(Kind.BIRTH, child=child.id, mother=mother.id, father=child.father, weaker=weaker)
 
         mother.pregnant_by = None
         mother.due_at = None
@@ -139,6 +209,8 @@ def _grow(world):
             continue
 
         child.grows_at = None
+        child.grew_at = world.time
+        child.raiser = child.raised_by
         raiser = _get(world, child.raised_by)
         child.raised_by = None
 

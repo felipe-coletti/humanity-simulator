@@ -307,5 +307,56 @@ class FatherTest(unittest.TestCase):
 
         self.assertEqual({_choose_father(world, men).id for _ in range(200)}, {0, 1})
 
+class KinTest(unittest.TestCase):
+    def setUp(self):
+        from simulation.agents.family import CHILDHOOD
+        self.world = World(20, 20, seed=1)
+        self.mother = Human(0, 5, 5)
+        self.son = Human(1, 5, 5)
+        self.son.sex = Sex.MALE
+        self.son.mother = 0
+        self.son.raiser = 0
+        self.son.born_at = 0.0
+        self.mother.born_at = -1000.0
+        self.son.grew_at = CHILDHOOD
+        self.world.humans += [self.mother, self.son]
+
+    def test_kin_are_waiting_for_a_childhood_after_growing_up(self):
+        from simulation.agents.family import KIN_WAIT, _waiting, kin
+
+        self.assertTrue(kin(self.mother, self.son))
+        self.world.time = self.son.grew_at + KIN_WAIT - 1
+        self.assertTrue(_waiting(self.world, self.mother, self.son))
+        self.world.time = self.son.grew_at + KIN_WAIT + 1
+        self.assertFalse(_waiting(self.world, self.mother, self.son))
+
+    def test_whoever_raised_a_child_is_only_waiting(self):
+        from simulation.agents.family import KIN_WAIT, _waiting, _refuses, kin
+        raiser = Human(2, 5, 5)
+        raiser.born_at = -1000.0
+        child = Human(3, 5, 5)
+        child.raiser = 2
+        child.grew_at = 300.0
+        self.world.time = 300.0 + KIN_WAIT - 1
+
+        self.assertFalse(kin(raiser, child))
+        self.assertTrue(_waiting(self.world, raiser, child))
+        self.assertFalse(any(_refuses(self.world, raiser, child) for _ in range(50)))
+
+    def test_a_ruler_with_no_heir_always_refuses_kin(self):
+        from simulation.agents.family import _refuses
+        self.mother.inventory.add(Item.SPEAR, 1)
+        self.world.territories.claim(self.mother.id, Item.STONE, (5, 5))
+
+        self.assertTrue(all(_refuses(self.world, self.mother, self.son) for _ in range(50)))
+
+    def test_others_refuse_kin_now_and_then(self):
+        from simulation.agents.family import _refuses
+        refusals = sum(_refuses(self.world, self.mother, self.son) for _ in range(2000))
+
+        # 12.5% of the time.
+        self.assertGreater(refusals, 150)
+        self.assertLess(refusals, 350)
+
 if __name__ == '__main__':
     unittest.main()

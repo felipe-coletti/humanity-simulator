@@ -1,0 +1,429 @@
+'''
+A human: needs (hunger, thirst), movement and decisions. Its behavior is
+split by subject into the classes it inherits from.
+'''
+
+from dataclasses import dataclass, field
+
+from simulation.humanity.economy import Inventory, Item
+from simulation.world.crafting import can_craft
+from simulation.agents.needs import Needs
+from simulation.agents.trading import Trading
+from simulation.agents.labor import Labor
+from simulation.agents.ruling import Ruling
+from simulation.agents.power import Power
+from simulation.agents.defiance import Defiance
+from simulation.agents.actions import Actions
+
+from simulation.agents.common import (
+    PREGNANCY_DEMAND,
+    FULL,
+    SATIETY_DECAY,
+    HYDRATION_DECAY,
+    SEEK_THRESHOLD,
+    RESERVE,
+    STRENGTH_RANGE,
+    SPEAR_BONUS,
+    HARDSHIP_WINDOW,
+    REST_SECONDS,
+    Goal,
+    Sex,
+    Facing,
+)
+
+
+@dataclass
+class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
+    '''
+    For now a human only survives: it gathers food and water, keeps a
+    small reserve, bakes bread when it can spare the water, eats and
+    drinks from its inventory, and wanders. Everything social comes
+    later.
+
+    An ambitious human may decide, when calm, to gather stone and wood,
+    make a spear and claim a territory around a free source. Humans
+    obey the laws of society: they never gather in someone else's
+    territory.
+    '''
+
+    id: int
+
+    # Position in tiles: (3, 4) is the center of tile (3, 4).
+    x: float
+    y: float
+
+    satiety: float = FULL
+    hydration: float = FULL
+    alive: bool = True
+
+    # From 0 to 1: how likely the human is to seek power. A trait, not
+    # a social class.
+    ambition: float = 0.0
+    strength: float = 1.0
+
+    # Decided to arm itself and claim a territory, and working on it.
+    aspiring: bool = False
+
+    # A ruler who decided to grow their territory, and is on the way.
+    expanding: bool = False
+
+    inventory: Inventory = field(default_factory=Inventory)
+
+    goal: Goal = Goal.REST
+
+    # Item the human is walking to gather, gathering or making.
+    target_item: Item | None = None
+
+    facing: Facing = Facing.DOWN
+    path: list = field(default_factory=list)
+    rest_time: float = 0.0
+
+    # Seconds of work (gathering or making) left; above 0 the human
+    # stands still.
+    work_time: float = 0.0
+
+    # Territory whose store the human is walking to, to buy.
+    trade_with: int | None = None
+
+    # Territory whose store receives what the human is gathering: a
+    # ruler restocking their own, or a worker working for their ruler.
+    deposit_to: int | None = None
+
+    # Id of the ruler the human works for, in exchange for protection.
+    employer: int | None = None
+
+    # Tile of the human's grave, once dead, until wheat uses it up.
+    grave: tuple | None = None
+    buried: bool = False
+
+    # Whether what the human is doing now is paying for food or water.
+    paying: bool = False
+
+    hardship: float = 0.0
+
+    # A worker who accepted keep knew the store could run short: the
+    # first time it has to pay for its own food or water, until the
+    # store keeps it again, adds no hardship. grace is the ruler it
+    # accepted, while that first shortage has not passed; in_grace,
+    # whether the shortage has begun.
+    grace: int | None = None
+    in_grace: bool = False
+
+    # A ruler going home to take from their store what pays for a good
+    # they want to buy: (price, goods not to pay with).
+    fetch_payment: tuple | None = None
+
+    # Territory whose store the human is baking bread for, from the
+    # store's wheat and water.
+    bake_for: int | None = None
+
+    # Wheat bought to plant, not to eat.
+    seeds: int = 0
+
+    # A worker who has started breaking the rules: hiding stone and wood,
+    # trading in secret, gathering for itself, arming itself.
+    defiant: bool = False
+
+    # A ruler this human means to fight for their territory.
+    rival: int | None = None
+
+    # Working for a ruler to pay a debt, until it is paid.
+    bound: bool = False
+
+    # A debtor this ruler is going to collect from.
+    collect_from: int | None = None
+
+    # A defiant worker going to steal from another ruler's territory.
+    stealing: bool = False
+
+    # Family (see family): parents' ids, when it was born and when it
+    # grows up (None once an adult), who raises it, the father of the
+    # child it carries and when that child is due, when it may become
+    # pregnant again, and a ruler's heir. Grown, it keeps who raised it
+    # and when it grew up.
+    sex: Sex = Sex.FEMALE
+    mother: int | None = None
+    father: int | None = None
+    born_at: float = 0.0
+    grows_at: float | None = None
+    raised_by: int | None = None
+    pregnant_by: int | None = None
+    due_at: float | None = None
+    fertile_at: float = 0.0
+    heir: int | None = None
+    raiser: int | None = None
+    grew_at: float | None = None
+
+    @property
+    def forgiven(self):
+        '''
+        Whether paying for its own keep is still forgiven: a worker whose
+        first shortage in its ruler's store has not passed.
+        '''
+        return self.employer is not None and self.grace == self.employer
+
+    @property
+    def tile(self):
+        return round(self.x), round(self.y)
+
+    @property
+    def restocking(self):
+        return self.deposit_to is not None
+
+    @property
+    def working(self):
+        return self.work_time > 0
+
+    @property
+    def activity(self):
+        if not self.alive:
+            return 'dead'
+
+        if self.goal is Goal.GATHER and self.restocking and self.employer is not None:
+            verb = 'working' if self.working else 'going to work'
+
+            return f'{verb} ({self.target_item.value})'
+
+        if self.goal is Goal.GATHER:
+            verb = 'gathering' if self.working else 'going to gather'
+
+            return f'{verb} {self.target_item.value}'
+
+        if self.goal is Goal.CRAFT and self.bake_for is not None:
+            return 'baking bread for the store'
+
+        if self.goal is Goal.CRAFT:
+            return f'making {self.target_item.value}'
+
+        if self.goal is Goal.PLANT:
+            return 'going to plant wheat'
+
+        if self.goal is Goal.WAIT:
+            return f'waiting for {self.target_item.value} to ripen'
+
+        if self.goal is Goal.SEEDS:
+            return f'going to buy seeds from human {self.trade_with}'
+
+        if self.goal is Goal.SECRET:
+            return f'going to trade in secret with human {self.trade_with}'
+
+        if self.goal is Goal.COLLECT:
+            return f'going to collect a debt from human {self.collect_from}'
+
+        if self.goal is Goal.SMUGGLE:
+            return f'going to buy {self.target_item.value} in secret'
+
+        if self.goal is Goal.ARM:
+            return f'going to buy {self.target_item.value} for a spear'
+
+        if self.goal is Goal.GATHER and self.stealing:
+            return f'going to steal {self.target_item.value}'
+
+        if self.goal is Goal.ESCORT:
+            return f'escorting human {self.employer}'
+
+        if self.goal is Goal.CHALLENGE:
+            return f'going to challenge human {self.rival}'
+
+        if self.goal is Goal.CLAIM:
+            verb = 'going to extend over' if self.expanding else 'going to claim'
+
+            return f'{verb} {self.target_item.value}'
+
+        if self.goal is Goal.TRADE:
+            return f'going to buy {self.target_item.value}'
+
+        if self.goal is Goal.HOME:
+            if self.fetch_payment is not None:
+                return 'going home for goods to trade'
+
+            return 'going home' if self.employer is None else 'going to the ruler\'s store'
+
+        if self.goal is Goal.JOIN:
+            return 'going to offer work'
+
+
+        return self.goal.value
+
+    @property
+    def armed(self):
+        return self.inventory.has(Item.SPEAR)
+
+    @property
+    def child(self):
+        return self.grows_at is not None
+
+    @property
+    def pregnant(self):
+        return self.pregnant_by is not None
+
+    @property
+    def guard(self):
+        '''
+        An armed human who serves a ruler.
+        '''
+        return self.employer is not None and self.armed
+
+    def fighting_strength(self, armed=None):
+        armed = self.armed if armed is None else armed
+        condition = 0.5 + 0.5 * min(self.satiety, self.hydration) / FULL
+
+        # A pregnant female, or a child, fights at half strength.
+        if self.child or self.pregnant:
+            condition /= 2
+
+        return self.strength * (SPEAR_BONUS if armed else 1) * condition
+
+    def update(self, dt, world):
+        if not self.alive:
+            return
+
+        # Pregnant, a female feeds two.
+        demand = PREGNANCY_DEMAND if self.pregnant else 1
+        self.satiety = max(0.0, self.satiety - SATIETY_DECAY * demand * dt)
+        self.hydration = max(0.0, self.hydration - HYDRATION_DECAY * demand * dt)
+        forgiven = self.paying and self.forgiven
+
+        if forgiven:
+            self.in_grace = True
+
+        self.hardship += (float(self.paying and not forgiven) - self.hardship) * min(1.0, dt / HARDSHIP_WINDOW)
+
+        if self.satiety <= 0 or self.hydration <= 0:
+            self.die()
+            return
+
+        if self.child:
+            from simulation.agents.family import feed
+            feed(world, self)
+
+        self._tend_store(world)
+        self._consume()
+
+        if self.working:
+            self.work_time -= dt
+
+            if not self.working:
+                if self.goal is Goal.CRAFT:
+                    self._finish_crafting(world)
+                else:
+                    self._finish_gathering(world)
+
+            return
+
+        if self.path:
+            self._walk(dt)
+
+            if not self.path:
+                self._arrive(world)
+
+            return
+
+        self.rest_time -= dt
+
+        # An urgent need interrupts the rest.
+        if self.rest_time <= 0 or self._missing_needs():
+            self._decide(world)
+
+    def die(self):
+        self.alive = False
+        self.path.clear()
+        self.goal = Goal.REST
+        self.target_item = None
+        self.work_time = 0.0
+
+    def _decide(self, world):
+        self.paying = False
+        self.stealing = False
+
+        if self.child:
+            self._be_child(world)
+            return
+
+        if self._accept_offer(world):
+            return
+
+        for attribute in self._missing_needs():
+            if self._provide(attribute, world, urgent=True):
+                return
+
+        if self.inventory.space > 0:
+            for attribute, amount in RESERVE.items():
+                if self._supply(attribute) < amount and self._provide(attribute, world):
+                    return
+
+        if self._defy(world):
+            return
+
+        if self._raise_as_guard(world):
+            return
+
+        if self._escort(world):
+            return
+
+        if self._go_collect(world):
+            return
+
+        if self._arm_guard(world):
+            return
+
+        if self._bake_for_store(world):
+            return
+
+        if self._work(world):
+            return
+
+        if self._raise_institution(world):
+            return
+
+        if self._restock(world):
+            return
+
+        if self._build(world):
+            return
+
+        if self._plant(world):
+            return
+
+        # Bread feeds more than raw wheat, so wheat becomes bread as long
+        # as at least one water is left afterwards.
+        if can_craft(self.inventory, Item.BREAD) and self.inventory.count(Item.WATER) > 1:
+            self.start_crafting(Item.BREAD)
+            return
+
+        if self._pursue_ambition(world):
+            return
+
+        self._wander(world)
+
+
+def spawn_humans(world, count):
+    '''
+    Places humans on random walkable tiles, with satiety and hydration
+    already partly spent so they do not all get hungry at the same
+    moment.
+    '''
+    rng = world.rng
+    humans = []
+
+    while len(humans) < count:
+        x, y = rng.randrange(world.width), rng.randrange(world.height)
+
+        if not world.terrain_at(x, y).walkable:
+            continue
+
+        human = Human(len(world.humans) + len(humans), x, y)
+        human.satiety = rng.uniform(SEEK_THRESHOLD, FULL)
+        human.hydration = rng.uniform(SEEK_THRESHOLD, FULL)
+        human.rest_time = rng.uniform(*REST_SECONDS)
+
+        # Squared: most humans have little ambition, a few have a lot.
+        human.ambition = rng.random() ** 2
+        human.strength = rng.uniform(*STRENGTH_RANGE)
+        human.sex = rng.choice((Sex.MALE, Sex.FEMALE))
+
+        humans.append(human)
+
+    world.humans.extend(humans)
+
+    return humans

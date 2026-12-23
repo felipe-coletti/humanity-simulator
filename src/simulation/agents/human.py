@@ -198,6 +198,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
         if self.goal is Goal.PLANT:
             return 'going to plant wheat'
 
+        if self.goal is Goal.WAIT:
+            return f'waiting for {self.target_item.value} to ripen'
+
         if self.goal is Goal.SEEDS:
             return f'going to buy seeds from human {self.trade_with}'
 

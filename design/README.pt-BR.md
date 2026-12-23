@@ -239,6 +239,8 @@ Plantar consome um trigo e cria um pé de trigo no primeiro estágio, em grama o
 
 Os humanos comem pão antes do trigo cru e transformam trigo em pão sempre que sobra pelo menos uma água depois, então a maior parte do trigo vira pão. Lanças são feitas por quem quer reivindicar território, e o trigo é plantado por governantes (veja Monopólio do pão). Um humano com uma lança é desenhado com ela ao lado.
 
+Para conseguir comida ou água, um humano pega do próprio estoque ou do estoque do governante, depois coleta onde pode, depois compra. Quando todo trigo que pode colher ainda está verde, ele pesa se vale esperar: se a planta verde mais perto amadurece, contando a caminhada até ela, antes de ele conseguir chegar à loja mais perto que vende comida, ele vai até a planta, espera ao lado e colhe assim que amadurece. Se outro colhe primeiro, ele pesa de novo com o que sobrou. Senão, vai à loja. O trigo amadurece 40 segundos depois de uma colheita.
+
 ### Territórios
 
 Cada humano nasce com uma ambição de 0 a 1, sorteada pela semente e elevada ao quadrado, de modo que a maioria tem pouca e alguns têm muita. É um traço, não uma classe social. Quando está tranquilo, um humano pode decidir buscar poder, com chance proporcional à sua ambição. Então coleta pedra e madeira fora de territórios alheios, fabrica uma lança e reivindica um quadrado de 10 × 10 ao redor de uma fonte livre: uma pedra, uma árvore, trigo ou uma margem. Reivindica o recurso com menos governantes, na ordem pedra, madeira, trigo, água em caso de empate, de modo que o primeiro governante tende a ficar com a pedra, o segundo com a madeira, e assim por diante, como na seção 3.
@@ -550,3 +552,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-22 | Entre parentes, e quem criou uma criança, a concepção não é sorteada por 100 s depois de o mais novo crescer; um filho de parentes pode nascer reduzido, por isso governantes sem herdeiro recusam parentes e os outros recusam às vezes. |
 | 2026-12-23 | Irmãos e meios-irmãos contam como parentes. |
 | 2026-12-23 | Um trabalhador que aceitou o sustento não se ressente da primeira falta no estoque do governante: até o estoque voltar a sustentá-lo, pagar não soma dificuldade. |
+| 2026-12-23 | Com todo o trigo que pode colher ainda verde, um humano espera ao lado da planta mais perto se ela amadurece antes de ele conseguir chegar à loja mais perto que vende comida. |

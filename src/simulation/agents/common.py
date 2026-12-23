@@ -128,6 +128,7 @@ class Goal(Enum):
     ARM = 'arm'
     CHALLENGE = 'challenge'
     RAISE = 'raise'
+    WAIT = 'wait'
 
 
 class Sex(Enum):

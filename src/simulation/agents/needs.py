@@ -7,7 +7,13 @@ from simulation.agents.common import (
     SEEK_THRESHOLD,
     NOURISHMENT,
     SOURCES,
+    WALK_SPEED,
+    Goal,
 )
+from simulation.humanity.economy import Item
+from simulation.humanity.territory import may_gather
+from simulation.world import gathering
+from simulation.world.pathfinding import find_path
 
 
 class Needs:
@@ -57,6 +63,43 @@ class Needs:
 
         return sorted(missing, key=lambda attribute: getattr(self, attribute))
 
+    def _wait_to_gather(self, item, world, route):
+        '''
+        With every plant it may gather still green, waits beside the
+        nearest one if it ripens before the nearest store selling the
+        need can be reached. If another harvests it first, it weighs
+        again.
+        '''
+        kind = gathering.SOURCES.get(item)
+
+        def green(x, y):
+            node = world.resource_at(x, y)
+
+            return (
+                node is not None and node.kind is kind and not node.mature
+                and (may_gather(world, self, x, y, self.restocking) or self._defies_at(world, x, y))
+            )
+
+        if kind is None or item is Item.WATER:
+            return False
+
+        path = find_path(world, self.tile, green)
+
+        if path is None:
+            return False
+
+        target = path[-1] if path else self.tile
+        ready = max(len(path) / WALK_SPEED, ripe_in(world.resource_at(*target)))
+
+        if route is not None and len(route[0]) / WALK_SPEED <= ready:
+            return False
+
+        self.goal = Goal.WAIT
+        self.target_item = item
+        self.path = path
+
+        return True
+
     def _provide(self, attribute, world, urgent=False):
         '''
         Gets food or water: from its own store or its ruler's, by
@@ -72,7 +115,12 @@ class Needs:
         if self._go_gather(SOURCES[attribute], world):
             return True
 
-        if self._go_buy(attribute, world):
+        route = self._buy_route(attribute, world)
+
+        if self._wait_to_gather(SOURCES[attribute], world, route):
+            return True
+
+        if self._go_buy(attribute, world, route):
             return True
 
         if not urgent:
@@ -83,3 +131,15 @@ class Needs:
             self.employer = None
 
         return self._go_join(attribute, world)
+
+
+def ripe_in(node):
+    '''
+    Seconds until a plant is ripe.
+    '''
+    if node.mature:
+        return 0.0
+
+    left = (node.max_stage - node.stage) * node.growth.seconds_per_stage - node.growth_time
+
+    return left / node.growth_rate

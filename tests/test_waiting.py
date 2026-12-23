@@ -42,6 +42,13 @@ class WaitingTest(unittest.TestCase):
         self.assertGreater(human.satiety, SEEK_THRESHOLD - 1)
         self.assertEqual(self.plant.stage, 0)
 
+    def test_it_does_not_wait_only_to_fill_its_reserve(self):
+        human = add_human(self.world, 1, 5)
+        human.inventory.add(Item.FLOWER, 5)
+        self.world.update(0.1)
+
+        self.assertIsNot(human.goal, Goal.WAIT)
+
     def test_it_goes_to_the_store_when_the_store_is_nearer(self):
         self.plant.growth_rate = 0.01
         human = add_human(self.world, 1, 5, satiety=SEEK_THRESHOLD - 1)

@@ -239,7 +239,7 @@ Planting takes one wheat and places a wheat plant at its first stage on free gra
 
 Humans eat bread before raw wheat, and turn wheat into bread whenever at least one water is left afterwards, so most wheat ends up as bread. Spears are made by whoever wants to claim territory, and wheat is planted by rulers (see Bread monopoly). A human holding a spear is drawn with it at their side.
 
-To get food or water, a human takes from its own store or its ruler's, then gathers where it may, then buys. When every wheat plant it may gather is still green, it weighs waiting: if the nearest green plant ripens, counting the walk there, before it could reach the nearest store selling food, it walks to the plant and waits beside it, and harvests as soon as it is ripe. If another harvests it first, it weighs again with what is left. Otherwise it goes to the store. Wheat ripens 40 seconds after a harvest.
+To get food or water, a human takes from its own store or its ruler's, then gathers where it may, then buys. When it is hungry and every wheat plant it may gather is still green, it weighs waiting: if the nearest green plant ripens, counting the walk there, before it could reach the nearest store selling food, it walks to the plant and waits beside it, and harvests as soon as it is ripe. If another harvests it first, it weighs again with what is left. Otherwise it goes to the store. Filling a reserve is never worth waiting for. Wheat ripens 40 seconds after a harvest.
 
 ### Territories
 
@@ -553,3 +553,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-23 | Siblings and half siblings count as kin. |
 | 2026-12-23 | A worker who accepted keep does not resent the first shortage of its ruler's store: until the store keeps it again, paying adds no hardship. |
 | 2026-12-23 | With all the wheat it may gather still green, a human waits beside the nearest plant if it ripens before the nearest store selling food could be reached. |
+| 2026-12-23 | Only a hungry human waits for green wheat, not one filling its reserve. |

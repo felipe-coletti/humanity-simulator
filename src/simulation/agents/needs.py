@@ -117,7 +117,8 @@ class Needs:
 
         route = self._buy_route(attribute, world)
 
-        if self._wait_to_gather(SOURCES[attribute], world, route):
+        # Only hunger is worth waiting for, not a reserve.
+        if urgent and self._wait_to_gather(SOURCES[attribute], world, route):
             return True
 
         if self._go_buy(attribute, world, route):

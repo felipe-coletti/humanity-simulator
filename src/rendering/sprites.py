@@ -86,7 +86,10 @@ class Sprites:
         self.fertilizer = load_image('items', 'fertilizer.png')
         self.store = self._store()
         self._stores = {}
-        self.institution = self._institution()
+        # The institution's building: the market that sets prices by
+        # scarcity and, once it takes over credit, the bank.
+        self.market = self._institution('market.png')
+        self.bank = self._institution('bank.png', self.market)
         self.wood_pile = self._wood_pile()
 
     def upright_spear(self, zoom):
@@ -151,13 +154,16 @@ class Sprites:
         return surface
 
     @staticmethod
-    def _institution():
+    def _institution(name, fallback=None):
         '''
-        The institution's building, 3x3 tiles; drawn here until it has
-        a sprite of its own.
+        The institution's building, 3x3 tiles, from its sprite; without
+        one, the fallback given or a building drawn here.
         '''
-        if (SPRITES_DIR / 'objects' / 'institution.png').exists():
-            return load_image('objects', 'institution.png')
+        if (SPRITES_DIR / 'objects' / name).exists():
+            return load_image('objects', name)
+
+        if fallback is not None:
+            return fallback
 
         size = 3 * TILE_SIZE
         surface = pygame.Surface((size, size), pygame.SRCALPHA)

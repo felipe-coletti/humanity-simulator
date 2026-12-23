@@ -157,6 +157,8 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `characters/human.png` | Pendente | Indivíduo autônomo. Desenhado como retângulo por enquanto. |
 | `items/bread.png` | Pendente | Produto alimentar recém-proposto. |
 | `objects/flag.png` | Criado | Bandeira no centro de um território cujo estoque ainda não foi construído; o pano branco assume a cor do território. 16 × 16. |
+| `objects/market.png` | Pendente | O prédio da instituição enquanto define os preços pela escassez, o mercado; 3 × 3 tiles, 48 × 48. Desenhado em código por enquanto. |
+| `objects/bank.png` | Pendente | O mesmo prédio depois que a instituição assume o crédito, o banco; 48 × 48, sobre a base do mercado, para ser lido como o mesmo prédio ampliado. Enquanto não existir, mostra-se o mercado. |
 | `objects/store.png` | Criado | O estoque construído de um território, 2 × 2 tiles; a bandeira no telhado faz parte do sprite, e o pano branco dela assume a cor do território. 32 × 32. |
 | `objects/grave.png` | Criado | Túmulo deixado onde um humano morreu; 16 × 16. Um por tile: se o tile não estiver vazio, no vazio mais próximo (terra seca, sem recurso e sem túmulo). Trigo plantado sobre um túmulo cresce duas vezes mais rápido e, quando amadurece, gasta o túmulo: ele desaparece. |
 
@@ -559,3 +561,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-23 | Só um humano com fome espera o trigo verde, não um que completa a reserva. |
 | 2026-12-23 | Cenários: uma semente com mudanças no mapa, escolhidos pelo nome no menu; mudam o mapa, nunca as regras. |
 | 2026-12-23 | O estoque tem sprite próprio, com a bandeira no telhado; o branco puro num sprite é reservado à cor do território, e a bandeira separada marca só estoques ainda não construídos. |
+| 2026-12-23 | O prédio da instituição tem dois sprites, mercado e banco; o banco substitui o mercado quando a instituição assume o crédito. |

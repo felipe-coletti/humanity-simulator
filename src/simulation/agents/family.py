@@ -105,9 +105,13 @@ def _mate(world, dt):
 
 def kin(a, b):
     '''
-    One is the other's mother or father.
+    One is the other's mother or father, or they share a mother or a
+    father.
     '''
-    return any(younger.mother == older.id or younger.father == older.id for younger, older in ((a, b), (b, a)))
+    parent = any(younger.mother == older.id or younger.father == older.id for younger, older in ((a, b), (b, a)))
+    sibling = any(x is not None and x == y for x, y in ((a.mother, b.mother), (a.father, b.father)))
+
+    return parent or sibling
 
 
 def raised(a, b):

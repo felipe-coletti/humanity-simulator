@@ -424,6 +424,8 @@ Em 8 sementes e 60 minutos, todos os territórios menos 4 foram construídos, o 
 
 O jogo abre num menu inicial, branco com texto preto como o observador: digite uma semente, ou deixe vazio para uma aleatória, e aperte Enter.
 
+Ou digite o nome de um cenário. Um cenário é um arquivo JSON em `scenarios/` com uma semente e mudanças no mapa que ela gera; o mundo é gerado pela semente, as mudanças são aplicadas antes do primeiro passo, e ele segue pelas mesmas regras, com os sorteios ainda vindo da semente, então um cenário conta a mesma história toda vez. Um cenário muda o mapa, nunca as regras. A única mudança por enquanto move todo recurso de um tipo dentro de um retângulo por um deslocamento, deixando de fora os que não cabem onde cairiam. O menu lista os cenários, e o topo da tela mostra a semente e o nome do cenário. O primeiro, `stones-east`, é a semente 966467917 com as pedras ao norte do lago do sudoeste movidas 40 casas para leste. O código está em `src/simulation/world/scenario.py`.
+
 | Controle | Ação |
 | --- | --- |
 | WASD ou setas | Mover o observador (Shift acelera). |
@@ -554,3 +556,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-23 | Um trabalhador que aceitou o sustento não se ressente da primeira falta no estoque do governante: até o estoque voltar a sustentá-lo, pagar não soma dificuldade. |
 | 2026-12-23 | Com todo o trigo que pode colher ainda verde, um humano espera ao lado da planta mais perto se ela amadurece antes de ele conseguir chegar à loja mais perto que vende comida. |
 | 2026-12-23 | Só um humano com fome espera o trigo verde, não um que completa a reserva. |
+| 2026-12-23 | Cenários: uma semente com mudanças no mapa, escolhidos pelo nome no menu; mudam o mapa, nunca as regras. |

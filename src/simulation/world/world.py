@@ -26,6 +26,9 @@ class World:
         self.height = height
         self.seed = seed
 
+        # Name of the scenario the world was made from, if any.
+        self.scenario = None
+
         # Every random choice made while the world runs comes from here,
         # so a seed replays the same story.
         self.rng = random.Random(seed)

@@ -15,6 +15,7 @@ from settings import (
     HUMAN_COUNT,
     MAX_DT,
     SCREEN_SIZE,
+    SCENARIOS_DIR,
     SCREEN_TITLE,
     TILE_SIZE,
     WORLD_HEIGHT,
@@ -22,6 +23,7 @@ from settings import (
     WORLD_WIDTH
 )
 from simulation.world import generate_world
+from simulation.world.scenario import generate_scenario
 from simulation.world.history import History
 
 
@@ -53,15 +55,20 @@ class Game:
         self.info_panel = InfoPanel()
 
         # The game starts at the menu, where the seed is chosen.
-        self.menu = Menu()
+        self.menu = Menu(SCENARIOS_DIR)
         self.world = None
 
         if WORLD_SEED is not None:
             self.new_world(WORLD_SEED)
 
-    def new_world(self, seed=None):
+    def new_world(self, seed=None, scenario=None):
         self.menu = None
-        self.world = generate_world(WORLD_WIDTH, WORLD_HEIGHT, seed, HUMAN_COUNT)
+
+        if scenario is not None:
+            self.world = generate_scenario(scenario, WORLD_WIDTH, WORLD_HEIGHT, HUMAN_COUNT)
+        else:
+            self.world = generate_world(WORLD_WIDTH, WORLD_HEIGHT, seed, HUMAN_COUNT)
+
         self.history = History()
 
         # Id of the human the player clicked on, outlined in white.
@@ -89,7 +96,7 @@ class Game:
                     action = self.menu.handle_key(event)
 
                     if action == 'start':
-                        self.new_world(self.menu.chosen_seed)
+                        self.new_world(self.menu.chosen_seed, self.menu.chosen_scenario)
                     elif action == 'quit':
                         self.running = False
 

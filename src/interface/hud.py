@@ -38,8 +38,9 @@ class HUD:
         self.small = pygame.font.Font(None, 20)
 
     def draw(self, screen, world, paused, mouse_pos, tile):
+        scenario = f' + {world.scenario}' if world.scenario else ''
         top = (
-            f'seed {world.seed}'
+            f'seed {world.seed}{scenario}'
             f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}'
             f'   territories {len(world.territories)}'
         )

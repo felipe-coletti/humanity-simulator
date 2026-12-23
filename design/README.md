@@ -424,6 +424,8 @@ Over 8 seeds and 60 minutes, every territory but 4 was built, the first between 
 
 The game opens on a start menu, white with black text like the observer: type a seed, or leave it empty for a random one, and press Enter.
 
+Or type the name of a scenario. A scenario is a JSON file in `scenarios/` with a seed and changes to the map that seed generates; the world is generated from the seed, the changes are applied before the first step, and it then runs by the same rules, its draws still coming from the seed, so a scenario tells the same story every time. A scenario changes the map, never the rules. The one change so far moves every resource of a kind inside a rectangle by an offset, leaving out any that cannot stand where it would land. The menu lists the scenarios, and the top of the screen shows the seed and the scenario's name. The first, `stones-east`, is seed 966467917 with the stones north of the southwestern lake moved 40 tiles east. The code is in `src/simulation/world/scenario.py`.
+
 | Control | Action |
 | --- | --- |
 | WASD or arrows | Move the observer (Shift speeds up). |
@@ -554,3 +556,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-23 | A worker who accepted keep does not resent the first shortage of its ruler's store: until the store keeps it again, paying adds no hardship. |
 | 2026-12-23 | With all the wheat it may gather still green, a human waits beside the nearest plant if it ripens before the nearest store selling food could be reached. |
 | 2026-12-23 | Only a hungry human waits for green wheat, not one filling its reserve. |
+| 2026-12-23 | Scenarios: a seed with changes to its map, chosen by name in the menu; they change the map, never the rules. |

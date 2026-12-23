@@ -1,3 +1,5 @@
+from pathlib import Path
+
 SCREEN_WIDTH = 960
 SCREEN_HEIGHT = 640
 SCREEN_SIZE = (SCREEN_WIDTH, SCREEN_HEIGHT)
@@ -24,6 +26,10 @@ HUMAN_COUNT = 12
 
 # None picks a random seed on every start.
 WORLD_SEED = None
+
+# Scenarios: a seed and changes to its map, one JSON file each (see
+# simulation/world/scenario.py).
+SCENARIOS_DIR = Path(__file__).resolve().parent.parent / 'scenarios'
 
 # Integer zoom keeps pixel art sharp (nearest neighbor scaling).
 ZOOM_DEFAULT = 3

@@ -14,6 +14,7 @@ from simulation.agents.ruling import Ruling
 from simulation.agents.power import Power
 from simulation.agents.defiance import Defiance
 from simulation.agents.actions import Actions
+from simulation.agents.knowledge import Knowledge
 
 from simulation.agents.common import (
     PREGNANCY_DEMAND,
@@ -33,7 +34,7 @@ from simulation.agents.common import (
 
 
 @dataclass
-class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
+class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
     '''
     For now a human only survives: it gathers food and water, keeps a
     small reserve, bakes bread when it can spare the water, eats and
@@ -101,6 +102,16 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
 
     hardship: float = 0.0
 
+    # Checking that a new walk's needs last it (see needs).
+    checking_trip: bool = False
+
+    # What it knows of the world (see knowledge): the tiles it ever saw,
+    # what it remembers of those out of sight, and where it last looked.
+    seen: bytearray | None = None
+    memory: dict = field(default_factory=dict)
+    looked_from: tuple | None = None
+    home: tuple | None = None
+
     # A worker who accepted keep knew the store could run short: the
     # first time it has to pay for its own food or water, until the
     # store keeps it again, adds no hardship. grace is the ruler it
@@ -123,6 +134,10 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
     # A worker who has started breaking the rules: hiding stone and wood,
     # trading in secret, gathering for itself, arming itself.
     defiant: bool = False
+
+    # The ruler a pregnant guard decided to turn on, once the child is
+    # born (see defiance).
+    revolt_against: int | None = None
 
     # A ruler this human means to fight for their territory.
     rival: int | None = None
@@ -293,6 +308,8 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
             self.die()
             return
 
+        self._look(world)
+
         if self.child:
             from simulation.agents.family import feed
             feed(world, self)
@@ -316,6 +333,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
 
             if not self.path:
                 self._arrive(world)
+                self._check_trip(world)
 
             return
 
@@ -324,6 +342,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
         # An urgent need interrupts the rest.
         if self.rest_time <= 0 or self._missing_needs():
             self._decide(world)
+            self._check_trip(world)
 
     def die(self):
         self.alive = False

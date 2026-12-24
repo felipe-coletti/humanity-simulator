@@ -98,6 +98,40 @@ class DisobedienceTest(unittest.TestCase):
         self.assertFalse(loyal.defiant)
 
 
+class PregnantGuardTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(60, 20, seed=1)
+        self.ruler = add_human(self.world, 30, 10)
+        self.ruler.inventory.add(Item.SPEAR, 1)
+        self.world.territories.claim(self.ruler.id, Item.STONE, (30, 10))
+        self.guard = add_human(self.world, 31, 10, employer=self.ruler.id, pregnant_by=self.ruler.id, ambition=1.0)
+        self.guard.inventory.add(Item.SPEAR, 1)
+        # Every draw turns the guard on its ruler.
+        self.world.rng.random = lambda: 0.0
+
+    def test_pregnant_it_waits_to_turn_on_its_ruler(self):
+        self.guard._defy(self.world)
+
+        self.assertEqual(self.guard.employer, self.ruler.id)
+        self.assertEqual(self.guard.revolt_against, self.ruler.id)
+
+    def test_once_the_child_is_born_it_turns_on_its_ruler(self):
+        self.guard._defy(self.world)
+        self.guard.pregnant_by = None
+        self.world.rng.random = lambda: 0.99
+        self.guard._defy(self.world)
+
+        self.assertIsNone(self.guard.employer)
+        self.assertEqual(self.guard.rival, self.ruler.id)
+
+    def test_the_decision_ends_with_the_service(self):
+        self.guard._defy(self.world)
+        self.guard.employer = None
+        self.guard._defy(self.world)
+
+        self.assertIsNone(self.guard.revolt_against)
+
+
 class SmugglingTest(unittest.TestCase):
     def setUp(self):
         self.world = World(60, 20, seed=1)
@@ -109,6 +143,7 @@ class SmugglingTest(unittest.TestCase):
         self.woods = self.world.territories.claim(self.other.id, Item.WOOD, (40, 10))
         self.worker = add_human(self.world, 10, 10, employer=self.ruler.id, defiant=True, strength=1.5)
         self.worker.inventory.add(Item.STONE, 1)
+        self.worker.learn_map(self.world)
 
     def test_buys_wood_in_secret_from_another_store(self):
         self.woods.store.add(Item.WOOD, 3)
@@ -133,6 +168,7 @@ class SmugglingTest(unittest.TestCase):
         self.woods.wood = STORE_COST
         build(self.world, self.woods)
         self.world.add_resource(ResourceKind.TREE, 36, 10, GROWTH[ResourceKind.TREE].stages - 1)
+        self.worker.learn_map(self.world)
 
     def test_steals_wood_when_nothing_else_works(self):
         self.thief_setup()
@@ -147,6 +183,9 @@ class SmugglingTest(unittest.TestCase):
     def test_a_thief_seen_by_the_owner_loses_what_it_stole(self):
         self.thief_setup()
         self.other.x, self.other.y = 38, 10
+        # The owner stays put, watching, rather than wandering off.
+        self.other.goal = Goal.REST
+        self.other.rest_time = 30
 
         self.worker._defy(self.world)
         run(self.world, 20)

@@ -208,7 +208,15 @@ O mundo é gerado a partir de uma semente: a mesma semente sempre produz o mesmo
 
 Por enquanto, os humanos apenas sobrevivem. Saciedade e hidratação começam em 100 e caem com o tempo; chegar a 0 mata. Em 55 ou menos, o humano come trigo ou bebe água do inventário; se não tiver, vai coletar, pelo caminho mais curto, contornando a água. Quando nada é urgente, mantém uma reserva de 2 águas e 2 trigos; fora isso, vagueia e descansa. Toda escolha aleatória vem da semente do mundo, então a mesma semente repete a mesma história.
 
-Ainda não há escassez: com 12 humanos, comida e água sobram e ninguém morre. A pressão virá dos territórios reivindicados. Os números estão em `src/simulation/agents/common.py`; o humano está em `human.py` e o seu comportamento é dividido por assunto nos módulos ao lado: necessidades (needs), trocas (trading), trabalho (labor), governo (ruling), poder (power), desobediência (defiance), ações (actions) e família (family).
+Ainda não há escassez: com 12 humanos, comida e água sobram e ninguém morre. A pressão virá dos territórios reivindicados. Os números estão em `src/simulation/agents/common.py`; o humano está em `human.py` e o seu comportamento é dividido por assunto nos módulos ao lado: necessidades (needs), trocas (trading), trabalho (labor), governo (ruling), poder (power), desobediência (defiance), ações (actions), conhecimento (knowledge) e família (family).
+
+### O que os humanos sabem
+
+Um humano sabe só o que vê e o que lembra. Ele vê um retângulo em volta de si, como está no momento: até 40 tiles à frente, para onde está virado, 20 para cada lado e 10 para trás. Todos nascem virados para o sul, e só mudam de direção andando. Do que saiu da vista, ele lembra cada recurso como o viu pela última vez, e espera que uma planta verde amadureça no tempo que ela leva; uma colheita que não viu, ele só descobre ao rever o lugar. Ninguém começa sabendo nada além da própria vista.
+
+Recursos, água e terra para reivindicar são buscados entre o que ele conhece; lojas e territórios depois de ver a bandeira ou a loja, além do próprio e do de seu governante; devedores, vendedores de sementes e parceiros de troca secreta só enquanto estão à vista. Um desafiante segue o rival enquanto o vê e, fora disso, vai à loja do rival, desistindo se ele não estiver lá. O que há nas lojas, os preços e o crédito ainda são sabidos por todos.
+
+Com uma necessidade, o humano só vai a uma fonte que conhece se a necessidade durar a caminhada, o tempo de coletar (2 segundos para trigo, 1 para água) e mais um segundo (`ARRIVAL_SPARE`); comer e beber não levam tempo, e para um estoque só conta o segundo. A mesma folga vale quando uma caminhada confere a outra necessidade. Se a necessidade não durar, explora, andando até o lugar mais próximo que nunca viu, ou vai mesmo assim se já viu o mapa inteiro. Bem alimentado (saciedade e hidratação em 70 ou mais) e sem nada para fazer, explora com chance igual à sua ambição; fora isso, vaga a até 5 tiles de casa: a loja do governante, a própria ou onde nasceu. Os números estão em `knowledge.py`.
 
 ### Coleta e inventários
 
@@ -242,7 +250,9 @@ Plantar consome um trigo e cria um pé de trigo no primeiro estágio, em grama o
 
 Os humanos comem pão antes do trigo cru e transformam trigo em pão sempre que sobra pelo menos uma água depois, então a maior parte do trigo vira pão. Lanças são feitas por quem quer reivindicar território, e o trigo é plantado por governantes (veja Monopólio do pão). Um humano com uma lança é desenhado com ela ao lado.
 
-Para conseguir comida ou água, um humano pega do próprio estoque ou do estoque do governante, depois coleta onde pode, depois compra. Quando está com fome e todo trigo que pode colher ainda está verde, ele pesa se vale esperar: se a planta verde mais perto amadurece, contando a caminhada até ela, antes de ele conseguir chegar à loja mais perto que vende comida, ele vai até a planta, espera ao lado e colhe assim que amadurece. Se outro colhe primeiro, ele pesa de novo com o que sobrou. Senão, vai à loja. Completar uma reserva nunca vale a espera. O trigo amadurece 40 segundos depois de uma colheita.
+Para conseguir comida ou água, um humano pega do próprio estoque ou do estoque do governante se chegar a ele antes de a necessidade acabar, depois coleta onde pode, depois compra, e só então vai a um estoque longe demais. Quando está com fome e todo trigo que pode colher ainda está verde, ele pesa se vale esperar: se a planta verde mais perto amadurece, contando a caminhada até ela, antes de ele conseguir chegar à loja mais perto que vende comida, ele vai até a planta, espera ao lado e colhe assim que amadurece. Se outro colhe primeiro, ele pesa de novo com o que sobrou. Senão, vai à loja. Completar uma reserva nunca vale a espera. O trigo amadurece 40 segundos depois de uma colheita.
+
+Sempre que parte para um lugar novo, ao decidir o que fazer ou ao chegar e escolher o próximo passo, o humano confere se as necessidades duram o caminho a 2,5 tiles por segundo, contando o que carrega. A necessidade para a qual a caminhada serve não conta: ir atrás dela é a resposta. Se a outra acabaria antes da chegada, ele cuida dela primeiro. Na semente 966467917, o #14 morria de sede aos 24:37 no meio do caminho até um trigo a 112 tiles; agora ele bebe antes.
 
 ### Territórios
 
@@ -361,7 +371,7 @@ No começo nenhuma troca secreta acontecia. A pedra ou madeira que faltava quase
 
 - **Quem:** um governante arma o mais fraco dos seus trabalhadores que ele ainda venceria junto com todos os outros guardas, e assim continua o mais forte. A lança é feita com pedra e madeira do estoque, ou coletadas.
 - **O que fazem:** escoltam o governante, a até 2 tiles, em vez de trabalhar; vigiam, vendo regras quebradas a até 5 tiles como o governante; e podem lutar por ele, se for do seu interesse.
-- **Desobediência:** um guarda pode se tornar desobediente com a mesma chance de um trabalhador. Já armado, ele se volta na hora contra o governante.
+- **Desobediência:** um guarda pode se tornar desobediente com a mesma chance de um trabalhador. Já armado, ele se volta na hora contra o governante; uma guarda grávida, que lutaria com metade da força, espera o filho nascer, e a decisão só vale enquanto ela ainda for guarda daquele governante.
 
 O HUD conta os conflitos, as trocas de dono e os guardas na linha da sociedade, mostra a força de luta de cada humano e marca os guardas. Um guarda que assa pão não se volta contra o governante: só fazer uma lança faz isso.
 
@@ -392,6 +402,8 @@ Com a instituição financeira, nas mesmas 30 sementes houve 9 calotes, e a inst
 Metade dos humanos é fêmea, metade macho. Uma fêmea bem alimentada (saciedade e hidratação de pelo menos 70) a até 2 tiles de um macho bem alimentado pode engravidar, com chance de 2% por segundo enquanto ficam perto; grávida, ela sente fome e sede 1,5 vez mais rápido. Quando há mais de um macho bem alimentado perto, uma fêmea com ambição abaixo de 0,5 acasala com o primeiro deles, na ordem em que os humanos vieram ao mundo; a partir de 0,5, o pai é sorteado entre eles com chance proporcional a força vezes ambição, e sem ambição entre eles, qualquer um. Ninguém procura parceiro: só contam os que já estão perto. Em 8 sementes e 60 minutos, só 19 de 134 concepções tiveram mais de um macho perto, e em 16 delas o pai foi o mais forte e ambicioso. O filho nasce 120 segundos depois, onde a mãe está, e ela não pode engravidar de novo por 300 segundos. A força e a ambição do filho são a média dos pais com algum acaso.
 
 Parentes próximos são pais, filhos e irmãos, meios-irmãos incluídos. Entre eles, e entre uma criança e quem a criou, a chance de concepção não é sorteada até 100 segundos depois de o mais novo crescer; até lá, um macho assim por perto não conta entre os possíveis pais. Ninguém se afasta de ninguém: eles andam e ficam juntos como antes. Quem criou uma criança sem ser pai ou mãe dela só tem essa espera. Depois disso, um filho de parentes tem 25% de chance de nascer reduzido, com força e ambição pela metade, e a história conta isso. Por isso parentes podem se recusar quando uma concepção acontece: um governante, macho ou fêmea, sem herdeiro vivo sempre recusa; um com herdeiro recusa 25% das vezes, a chance de um filho reduzido; qualquer outro recusa metade disso, 12,5%. Recusada, a chance passa, e pode vir de novo.
+
+A dificuldade também pesa na concepção. Quando uma acontece, cada um do par recusa com chance igual à própria dificuldade, a parte do seu tempo recente gasta pagando para sobreviver; para quem não tem dificuldade nada é sorteado, então quem não passa aperto concebe como antes. Poucos recusam: quem paga para sobreviver raramente está alimentado o bastante para conceber. Em 16 sementes e 60 minutos, os sobreviventes foram de 322 para 336 e os nascimentos de 247 para 243.
 
 - **Infância:** por 300 segundos a criança segue quem a cria, a mãe, e come e bebe do que ela carrega. Não trabalha, não troca, não compra fiado e não luta. Se a mãe morre, coleta sozinha o que precisa. Crescida, assume a posição dela: trabalhadora do governante dela, ou livre.
 - **Gravidez:** uma fêmea grávida ou uma criança luta com metade da força, não toma lado e não busca terra. Por isso os filhos machos são preferidos como herdeiros.
@@ -562,3 +574,8 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-23 | Cenários: uma semente com mudanças no mapa, escolhidos pelo nome no menu; mudam o mapa, nunca as regras. |
 | 2026-12-23 | O estoque tem sprite próprio, com a bandeira no telhado; o branco puro num sprite é reservado à cor do território, e a bandeira separada marca só estoques ainda não construídos. |
 | 2026-12-23 | O prédio da instituição tem dois sprites, mercado e banco; o banco substitui o mercado quando a instituição assume o crédito. |
+| 2026-12-24 | Cada um do par recusa a concepção com chance igual à própria dificuldade; sem dificuldade nada é sorteado. |
+| 2026-12-24 | Ao partir para um lugar novo, o humano confere se a outra necessidade dura o caminho, e cuida dela primeiro se não durar. |
+| 2026-12-24 | Os humanos sabem só o que veem, num retângulo de 40 tiles à frente, 20 para os lados e 10 para trás, e o que lembram; com uma necessidade, exploram quando não conhecem fonte que alcancem. |
+| 2026-12-24 | Um humano só pega comida ou água de um estoque se chegar a ele antes de a necessidade acabar, e só vai a uma fonte se a necessidade também durar o tempo de coletar e mais um segundo. |
+| 2026-12-24 | Uma guarda grávida que decide se voltar contra o governante espera o filho nascer, enquanto ainda for guarda dele. |

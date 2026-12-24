@@ -30,7 +30,15 @@ class Power:
         if rival is None:
             return False
 
-        path = find_path(world, self.tile, lambda x, y: (x, y) == rival.tile)
+        # In sight it walks to the rival; out of sight, to the rival's
+        # store, where it expects to find them.
+        goal = rival.tile if self._sees(*rival.tile) else world.territories.of(rival.id).door
+
+        # At the store and the rival is not in sight: it is not there.
+        if goal == self.tile and not self._sees(*rival.tile):
+            return False
+
+        path = find_path(world, self.tile, lambda x, y: (x, y) == goal)
 
         if path is None:
             return False
@@ -61,7 +69,7 @@ class Power:
         wanted = SOURCES[attribute]
         rulers = [
             world.human(territory.owner)
-            for territory in world.territories
+            for territory in self._known_territories(world)
             if territory.owner != self.id
         ]
 
@@ -145,10 +153,10 @@ class Power:
 
         # Land next to their own comes first; only without it does the
         # territory grow a separate piece, a whole square.
-        path = find_path(world, self.tile, lambda x, y: attached_source(world, x, y, item, territory))
+        path = find_path(world, self.tile, lambda x, y: self._believes_source(world, x, y, item) and attached_source(world, x, y, item, territory))
 
         if path is None:
-            path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item, self.id))
+            path = find_path(world, self.tile, lambda x, y: self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id))
 
         # No free source of it is left anywhere: nothing to grow over.
         if path is None:
@@ -169,7 +177,7 @@ class Power:
         items = sorted(CLAIM_ORDER, key=lambda item: (territories.ruled(item), CLAIM_ORDER.index(item)))
 
         for item in items:
-            path = find_path(world, self.tile, lambda x, y: claimable_source(world, x, y, item, self.id))
+            path = find_path(world, self.tile, lambda x, y: self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id))
 
             if path is not None:
                 self.goal = Goal.CLAIM

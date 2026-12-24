@@ -16,6 +16,10 @@ FULL = 100
 SATIETY_DECAY = 0.8
 HYDRATION_DECAY = 1.4
 
+# Seconds a need must still last after arriving where it is met, past
+# the time it takes to gather what meets it.
+ARRIVAL_SPARE = 1.0
+
 # At or below this, the human eats or drinks from the inventory, or goes
 # gather food or water if it has none.
 SEEK_THRESHOLD = 55

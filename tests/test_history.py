@@ -75,7 +75,8 @@ class HistoryTest(unittest.TestCase):
         world = generate_world(80, 60, 3, 12)
         history = History()
 
-        for _ in range(9000):
+        # Long enough for ordinary events to repeat, which are told once.
+        for _ in range(12000):
             world.update(0.1)
             history.follow(world)
 

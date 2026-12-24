@@ -3,7 +3,11 @@ Hunger and thirst: consuming, reserves and what a human lacks.
 '''
 
 from simulation.agents.common import (
+    ARRIVAL_SPARE,
     FULL,
+    HYDRATION_DECAY,
+    PREGNANCY_DEMAND,
+    SATIETY_DECAY,
     SEEK_THRESHOLD,
     NOURISHMENT,
     SOURCES,
@@ -14,6 +18,8 @@ from simulation.humanity.economy import Item
 from simulation.humanity.territory import may_gather
 from simulation.world import gathering
 from simulation.world.pathfinding import find_path
+from simulation.agents.actions import _spare
+
 
 
 class Needs:
@@ -73,10 +79,10 @@ class Needs:
         kind = gathering.SOURCES.get(item)
 
         def green(x, y):
-            node = world.resource_at(x, y)
+            believed = self._believed(world, x, y) if self._seen(world, x, y) else None
 
             return (
-                node is not None and node.kind is kind and not node.mature
+                believed is not None and believed[0] is kind and not believed[1]
                 and (may_gather(world, self, x, y, self.restocking) or self._defies_at(world, x, y))
             )
 
@@ -89,7 +95,7 @@ class Needs:
             return False
 
         target = path[-1] if path else self.tile
-        ready = max(len(path) / WALK_SPEED, ripe_in(world.resource_at(*target)))
+        ready = max(len(path) / WALK_SPEED, self._ripe_in_believed(world, *target))
 
         if route is not None and len(route[0]) / WALK_SPEED <= ready:
             return False
@@ -100,11 +106,58 @@ class Needs:
 
         return True
 
+    def _short_on(self, path):
+        '''
+        Needs that would run out on the way: their level plus what it
+        carries for them, minus what the walk takes, below nothing. The
+        need the walk is for does not count: going for it is the answer.
+        '''
+        seconds = len(path) / WALK_SPEED
+        demand = PREGNANCY_DEMAND if self.pregnant else 1
+        served = NOURISHMENT[self.target_item][0] if self.target_item in NOURISHMENT else None
+        short = []
+
+        for attribute, decay in (('satiety', SATIETY_DECAY), ('hydration', HYDRATION_DECAY)):
+            if attribute == served:
+                continue
+
+            carried = sum(
+                self.inventory.count(item) * amount
+                for item, (restores, amount) in NOURISHMENT.items()
+                if restores == attribute
+            )
+
+            spare = _spare(attribute) if not carried else ARRIVAL_SPARE
+
+            if getattr(self, attribute) + carried - decay * demand * (seconds + spare) < 0:
+                short.append(attribute)
+
+        return short
+
+    def _check_trip(self, world):
+        '''
+        Whenever it sets out for a new place, a human checks that its
+        needs last the way; if one would not, it gets that one first.
+        '''
+        if self.checking_trip or not self.path:
+            return
+
+        self.checking_trip = True
+
+        try:
+            for attribute in self._short_on(self.path):
+                if self._provide(attribute, world, urgent=True):
+                    return
+        finally:
+            self.checking_trip = False
+
     def _provide(self, attribute, world, urgent=False):
         '''
-        Gets food or water: from its own store or its ruler's, by
-        gathering where it may, by buying, and, only when the need is
-        urgent and nothing else works, by offering to work for a ruler.
+        Gets food or water: from its own store or its ruler's if it
+        reaches it before the need runs out, by gathering where it may,
+        by buying, from a store too far if nothing else works, and, only
+        when the need is urgent and nothing else does, by offering to
+        work for a ruler.
         '''
         if self._go_home_for(attribute, world, self._own_territory(world)):
             return True
@@ -123,6 +176,10 @@ class Needs:
 
         if self._go_buy(attribute, world, route):
             return True
+
+        for territory in (self._own_territory(world), self._employer_territory(world)):
+            if self._go_home_for(attribute, world, territory, far=True):
+                return True
 
         if not urgent:
             return False

@@ -39,14 +39,28 @@ class Defiance:
         hardship. Defiant, it hides stone and wood while working, trades
         in secret for what it lacks and makes a spear.
         '''
+        # A decision to turn on a ruler holds only while it still guards
+        # that ruler.
+        if not self.guard or self.revolt_against != self.employer:
+            self.revolt_against = None
+
         if self.employer is None:
             return False
 
-        # A guard is already armed: defiant, it turns on its ruler.
+        # A guard is already armed: defiant, it turns on its ruler. A
+        # pregnant guard, who would fight at half strength, waits for the
+        # child to be born.
         if self.guard:
-            if world.rng.random() >= DEFY_CHANCE * (self.ambition + self.hardship):
+            if self.revolt_against is None:
+                if world.rng.random() >= DEFY_CHANCE * (self.ambition + self.hardship):
+                    return False
+
+                self.revolt_against = self.employer
+
+            if self.pregnant:
                 return False
 
+            self.revolt_against = None
             self.rival = self.employer
             self.employer = None
             self.aspiring = True
@@ -111,7 +125,7 @@ class Defiance:
         '''
         stores = {
             territory.door: territory
-            for territory in world.territories
+            for territory in self._known_territories(world)
             if territory.owner not in (self.id, self.employer)
             and territory.store.has(item)
             and (
@@ -212,7 +226,7 @@ class Defiance:
         partners = {}
 
         for human in world.humans:
-            if self._secret_partner(world, human, item):
+            if self._sees(*human.tile) and self._secret_partner(world, human, item):
                 partners.setdefault(human.tile, human)
 
         if not partners:

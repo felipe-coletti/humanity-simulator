@@ -208,7 +208,15 @@ The world is generated from a seed: the same seed always produces the same world
 
 For now humans only survive. Satiety and hydration start at 100 and fall over time; reaching 0 kills. At 55 or below, the human eats wheat or drinks water from its inventory; if it has none, it goes gather some, walking the shortest path around water. When nothing is urgent, it keeps a reserve of 2 water and 2 wheat, and otherwise wanders and rests. Every random choice comes from the world's seed, so the same seed replays the same story.
 
-There is no scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/common.py`; a human is in `human.py` and its behavior is split by subject into the modules beside it: needs, trading, labor, ruling, power, defiance, actions and family.
+There is no scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/common.py`; a human is in `human.py` and its behavior is split by subject into the modules beside it: needs, trading, labor, ruling, power, defiance, actions, knowledge and family.
+
+### What humans know
+
+A human knows only what it sees and what it remembers. It sees a rectangle around it as it is now: up to 40 tiles ahead, where it faces, 20 to either side and 10 behind. Everyone is born facing south, and turns only by walking. Of what left its sight, it remembers each resource as it last saw it, and expects a green plant to ripen in the time it needs; a harvest it did not see, it learns of only on seeing the place again. Nobody starts knowing anything beyond its sight.
+
+Resources, water and land to claim are sought among what it knows; stores and territories once it saw their flag or store, besides its own and its ruler's; debtors, seed sellers and secret partners only while in sight. A challenger follows its rival while it sees them, and otherwise walks to the rival's store, giving up if the rival is not there. What a store holds, prices and credit are still known to all.
+
+A human in need goes for a source it knows only if the need lasts the walk, the time to gather (2 seconds for wheat, 1 for water) and one second more (`ARRIVAL_SPARE`); eating and drinking take no time, and from a store only the second counts. The same spare counts when a walk checks the other need. If the need would not last, it explores, walking to the nearest place it never saw, or goes anyway once it has seen the whole map. Well fed (satiety and hydration at 70 or more) and with nothing to do, it explores with a chance equal to its ambition; otherwise it wanders within 5 tiles of home: its ruler's store, its own, or where it was born. The numbers are in `knowledge.py`.
 
 ### Gathering and inventories
 
@@ -242,7 +250,9 @@ Planting takes one wheat and places a wheat plant at its first stage on free gra
 
 Humans eat bread before raw wheat, and turn wheat into bread whenever at least one water is left afterwards, so most wheat ends up as bread. Spears are made by whoever wants to claim territory, and wheat is planted by rulers (see Bread monopoly). A human holding a spear is drawn with it at their side.
 
-To get food or water, a human takes from its own store or its ruler's, then gathers where it may, then buys. When it is hungry and every wheat plant it may gather is still green, it weighs waiting: if the nearest green plant ripens, counting the walk there, before it could reach the nearest store selling food, it walks to the plant and waits beside it, and harvests as soon as it is ripe. If another harvests it first, it weighs again with what is left. Otherwise it goes to the store. Filling a reserve is never worth waiting for. Wheat ripens 40 seconds after a harvest.
+To get food or water, a human takes from its own store or its ruler's if it reaches it before the need runs out, then gathers where it may, then buys, and only then walks to a store too far. When it is hungry and every wheat plant it may gather is still green, it weighs waiting: if the nearest green plant ripens, counting the walk there, before it could reach the nearest store selling food, it walks to the plant and waits beside it, and harvests as soon as it is ripe. If another harvests it first, it weighs again with what is left. Otherwise it goes to the store. Filling a reserve is never worth waiting for. Wheat ripens 40 seconds after a harvest.
+
+Whenever a human sets out for a new place, on deciding what to do or on arriving and choosing what is next, it checks that its needs last the way at 2.5 tiles a second, counting what it carries. The need the walk is for does not count: going for it is the answer. If the other would run out before arriving, it gets that one first. In seed 966467917, #14 used to die of thirst at 24:37 halfway to wheat 112 tiles away; now it drinks first.
 
 ### Territories
 
@@ -361,7 +371,7 @@ At first no secret trade ever happened. The missing stone or wood was almost nev
 
 - **Who:** a ruler arms the weakest of its workers whom it would still beat together with all its other guards, so it stays the strongest. The spear is made from stone and wood of its store, or gathered.
 - **What they do:** they escort the ruler, within 2 tiles, instead of working; they keep watch, seeing broken rules within 5 tiles like the ruler; and they may fight for the ruler, if it is in their interest.
-- **Defiance:** a guard may become defiant with the same chance as a worker. Already armed, it turns on its ruler at once.
+- **Defiance:** a guard may become defiant with the same chance as a worker. Already armed, it turns on its ruler at once; a pregnant guard, who would fight at half strength, waits for the child to be born, and the decision holds only while it still guards that ruler.
 
 The HUD counts conflicts, owners changed and guards on the society line, shows each human's fighting strength and marks guards. A guard who bakes bread does not turn on its ruler: only making a spear does.
 
@@ -392,6 +402,8 @@ With the financial institution, over the same 30 seeds there were 9 defaults, an
 Half the humans are female, half male. A well-fed female (satiety and hydration at least 70) within 2 tiles of a well-fed male may become pregnant, with a chance of 2% a second while they stay near; pregnant, she gets hungry and thirsty 1.5 times as fast. When more than one well-fed male is near, a female with ambition below 0.5 mates with the first of them, in the order humans came into the world; from 0.5 up, the father is drawn among them with a chance in proportion to strength times ambition, and with no ambition among them, any of them. Nobody seeks a partner: only those already near count. Over 8 seeds and 60 minutes, only 19 of 134 conceptions had more than one male near, and in 16 of them the father was the strongest and most ambitious. The child is born 120 seconds later, where the mother stands, and she cannot be pregnant again for 300 seconds. The child's strength and ambition are its parents' average with some chance.
 
 Close kin are parents, children and siblings, half siblings included. Between them, and between a child and whoever raised it, the chance of conception is not drawn until 100 seconds after the younger grew up; until then, such a male nearby does not count among the possible fathers. Nobody keeps away from anyone: they walk and stay together as before. Someone who raised a child without being its parent only has this wait. After that, a child of kin has a 25% chance of being born weaker, with its strength and ambition halved, and the history says so. So kin may refuse each other when a conception comes: a ruler, male or female, with no living heir always refuses; one with an heir refuses 25% of the time, the chance of a weaker child; anyone else refuses half as often, 12.5%. Refused, the chance passes, and may come again.
+
+Hardship weighs on conception too. When one comes, each of the pair refuses with a chance equal to its own hardship, the share of its recent time spent paying to survive; for one without hardship nothing is drawn, so those who do not struggle conceive as before. Few are refused: those who pay to survive are seldom fed enough to conceive at all. Over 16 seeds and 60 minutes, survivors went from 322 to 336 and births from 247 to 243.
 
 - **Childhood:** for 300 seconds the child follows whoever raises it, its mother, and eats and drinks from what she carries. It does not work, trade, buy on credit or fight. If she dies, it gathers what it needs alone. Grown, it takes her position: a worker of her ruler, or free.
 - **Pregnancy:** a pregnant female or a child fights at half strength, does not take sides and does not seek land. That is why sons are preferred as heirs.
@@ -562,3 +574,8 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-23 | Scenarios: a seed with changes to its map, chosen by name in the menu; they change the map, never the rules. |
 | 2026-12-23 | The store has its own sprite with the flag on its roof; pure white in a sprite is reserved for the territory's color, and the separate flag marks only stores not built yet. |
 | 2026-12-23 | The institution's building has two sprites, market and bank; the bank replaces the market once the institution takes over credit. |
+| 2026-12-24 | Each of a pair refuses conception with a chance equal to its hardship; nothing is drawn without hardship. |
+| 2026-12-24 | Setting out for a new place, a human checks that its other need lasts the way, and gets it first if not. |
+| 2026-12-24 | Humans know only what they see, in a rectangle 40 tiles ahead, 20 aside and 10 behind, and what they remember; in need they explore when they know no source they would reach. |
+| 2026-12-24 | A human takes food or water from a store only if it reaches it before the need runs out, and goes for any source only if the need also lasts the time to gather and one second more. |
+| 2026-12-24 | A pregnant guard who decides to turn on its ruler waits for the child to be born, while it still guards that ruler. |

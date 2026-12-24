@@ -131,7 +131,7 @@ class Labor:
 
         rulers = {
             territory.door: territory
-            for territory in world.territories
+            for territory in self._known_territories(world)
             if territory.owner != self.id and accepts(territory.store)
         }
 
@@ -180,13 +180,17 @@ class Labor:
 
         return self._go_gather_into(territory, world)
 
-    def _go_home_for(self, attribute, world, territory):
+    def _go_home_for(self, attribute, world, territory, far=False):
+        '''
+        Walks to the store for food or water, if it reaches it before
+        the need runs out or, with far, wherever it is.
+        '''
         if territory is None or not any(territory.store.has(good) for good in FOODS[attribute]):
             return False
 
         path = find_path(world, self.tile, lambda x, y: (x, y) in territory.tiles)
 
-        if path is None:
+        if path is None or not (far or self._reaches(attribute, path, gathering=False)):
             return False
 
         self.goal = Goal.HOME
@@ -218,7 +222,7 @@ class Labor:
         Gathers the item for the territory's store, wherever the human
         may gather it for their ruler.
         '''
-        path = find_path(world, self.tile, lambda x, y: self._may_gather_at(world, x, y, item, for_ruler=True))
+        path = find_path(world, self.tile, lambda x, y: self._may_target(world, x, y, item, for_ruler=True))
 
         if path is None:
             return False
@@ -306,7 +310,7 @@ class Labor:
         owed = owes(world, territory.owner)
         pile = world.institution.pile if world.institution is not None else None
 
-        if owed <= 0 or pile is None:
+        if owed <= 0 or pile is None or not self._seen(world, *pile):
             return False
 
         if self.inventory.count(Item.WOOD) == 0 and self.tile in territory.tiles:
@@ -348,7 +352,7 @@ class Labor:
             path = find_path(
                 world,
                 self.tile,
-                lambda x, y: (x, y) in territory.tiles and self._may_gather_at(world, x, y, item, for_ruler=True)
+                lambda x, y: (x, y) in territory.tiles and self._may_target(world, x, y, item, for_ruler=True)
             )
 
             if path is not None:

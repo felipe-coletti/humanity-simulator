@@ -15,12 +15,14 @@ from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
 from simulation.world.pathfinding import NEIGHBORS, find_path
 from simulation.world.terrain import Terrain
 from simulation.agents.common import (
+    HYDRATION_DECAY,
+    PREGNANCY_DEMAND,
+    SATIETY_DECAY,
     NOURISHMENT,
     SOURCES,
     RESERVE,
     ARMS,
     WALK_SPEED,
-    WANDER_DISTANCE,
     REST_SECONDS,
     Goal,
     Facing,
@@ -77,8 +79,32 @@ class Actions:
 
         return can_gather(world, x, y, item) and (may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y))
 
+    def _may_target(self, world, x, y, item, for_ruler=None):
+        '''
+        Whether, as far as it knows, it may gather the item there.
+        '''
+        if for_ruler is None:
+            for_ruler = self.restocking
+
+        return self._believes_gatherable(world, x, y, item) and (may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y))
+
     def _gather_path(self, item, world):
-        return find_path(world, self.tile, lambda x, y: self._may_gather_at(world, x, y, item))
+        path = find_path(world, self.tile, lambda x, y: self._may_target(world, x, y, item))
+
+        # In need, a source it would not reach before the need runs out
+        # is not worth the walk while there is still somewhere to explore.
+        attribute = NOURISHMENT[item][0] if item in NOURISHMENT else None
+
+        if path and attribute in self._missing_needs() and not self._reaches(attribute, path) and self._unexplored():
+            return None
+
+        return path
+
+    def _reaches(self, attribute, path):
+        decay = SATIETY_DECAY if attribute == 'satiety' else HYDRATION_DECAY
+        demand = PREGNANCY_DEMAND if self.pregnant else 1
+
+        return getattr(self, attribute) - decay * demand * len(path) / WALK_SPEED > 0
 
     def _go_gather(self, item, world, path=None):
         if path is None:
@@ -96,21 +122,6 @@ class Actions:
             self._arrive(world)
 
         return True
-
-    def _wander(self, world):
-        rng = world.rng
-        target = (
-            self.tile[0] + rng.randint(-WANDER_DISTANCE, WANDER_DISTANCE),
-            self.tile[1] + rng.randint(-WANDER_DISTANCE, WANDER_DISTANCE)
-        )
-        path = find_path(world, self.tile, lambda x, y: (x, y) == target, WANDER_DISTANCE * 2)
-
-        if path:
-            self.goal = Goal.WANDER
-            self.target_item = None
-            self.path = path
-        else:
-            self._rest(world)
 
     def _rest(self, world):
         self.deposit_to = None

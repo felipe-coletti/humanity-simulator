@@ -208,7 +208,15 @@ The world is generated from a seed: the same seed always produces the same world
 
 For now humans only survive. Satiety and hydration start at 100 and fall over time; reaching 0 kills. At 55 or below, the human eats wheat or drinks water from its inventory; if it has none, it goes gather some, walking the shortest path around water. When nothing is urgent, it keeps a reserve of 2 water and 2 wheat, and otherwise wanders and rests. Every random choice comes from the world's seed, so the same seed replays the same story.
 
-There is no scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/common.py`; a human is in `human.py` and its behavior is split by subject into the modules beside it: needs, trading, labor, ruling, power, defiance, actions and family.
+There is no scarcity yet: with 12 humans, food and water are plentiful and nobody dies. Pressure will come from claimed territories. The numbers are in `src/simulation/agents/common.py`; a human is in `human.py` and its behavior is split by subject into the modules beside it: needs, trading, labor, ruling, power, defiance, actions, knowledge and family.
+
+### What humans know
+
+A human knows only what it sees and what it remembers. It sees a rectangle around it as it is now: up to 40 tiles ahead, where it faces, 20 to either side and 10 behind. Everyone is born facing south, and turns only by walking. Of what left its sight, it remembers each resource as it last saw it, and expects a green plant to ripen in the time it needs; a harvest it did not see, it learns of only on seeing the place again. Nobody starts knowing anything beyond its sight.
+
+Resources, water and land to claim are sought among what it knows; stores and territories once it saw their flag or store, besides its own and its ruler's; debtors, seed sellers and secret partners only while in sight. A challenger follows its rival while it sees them, and otherwise walks to the rival's store, giving up if the rival is not there. What a store holds, prices and credit are still known to all.
+
+A human in need goes for a source it knows only if it reaches it before the need runs out; otherwise it explores, walking to the nearest place it never saw, or goes anyway once it has seen the whole map. Well fed (satiety and hydration at 70 or more) and with nothing to do, it explores with a chance equal to its ambition; otherwise it wanders within 5 tiles of home: its ruler's store, its own, or where it was born. The numbers are in `knowledge.py`.
 
 ### Gathering and inventories
 
@@ -568,3 +576,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-23 | The institution's building has two sprites, market and bank; the bank replaces the market once the institution takes over credit. |
 | 2026-12-24 | Each of a pair refuses conception with a chance equal to its hardship; nothing is drawn without hardship. |
 | 2026-12-24 | Setting out for a new place, a human checks that its other need lasts the way, and gets it first if not. |
+| 2026-12-24 | Humans know only what they see, in a rectangle 40 tiles ahead, 20 aside and 10 behind, and what they remember; in need they explore when they know no source they would reach. |

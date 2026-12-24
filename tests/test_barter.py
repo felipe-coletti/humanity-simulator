@@ -92,6 +92,7 @@ class MarketTest(unittest.TestCase):
         territory.store.add(Item.WHEAT, 6)
         # Stronger than the ruler, so it gets no credit and pays.
         buyer = add_human(world, 1, 0, satiety=SEEK_THRESHOLD - 1, strength=2)
+        buyer.learn_map(world)
 
         run(world, 30)
 
@@ -109,6 +110,7 @@ class MarketTest(unittest.TestCase):
         seller = world.territories.claim(99, Item.WATER, (38, 1), size=6)
         seller.store.add(Item.WATER, 5)
         world.humans.append(Human(99, 38, 0))
+        ruler.learn_map(world)
 
         run(world, 40)
 

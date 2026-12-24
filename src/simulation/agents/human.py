@@ -14,6 +14,7 @@ from simulation.agents.ruling import Ruling
 from simulation.agents.power import Power
 from simulation.agents.defiance import Defiance
 from simulation.agents.actions import Actions
+from simulation.agents.knowledge import Knowledge
 
 from simulation.agents.common import (
     PREGNANCY_DEMAND,
@@ -33,7 +34,7 @@ from simulation.agents.common import (
 
 
 @dataclass
-class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
+class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
     '''
     For now a human only survives: it gathers food and water, keeps a
     small reserve, bakes bread when it can spare the water, eats and
@@ -103,6 +104,13 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
 
     # Checking that a new walk's needs last it (see needs).
     checking_trip: bool = False
+
+    # What it knows of the world (see knowledge): the tiles it ever saw,
+    # what it remembers of those out of sight, and where it last looked.
+    seen: bytearray | None = None
+    memory: dict = field(default_factory=dict)
+    looked_from: tuple | None = None
+    home: tuple | None = None
 
     # A worker who accepted keep knew the store could run short: the
     # first time it has to pay for its own food or water, until the
@@ -295,6 +303,8 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
         if self.satiety <= 0 or self.hydration <= 0:
             self.die()
             return
+
+        self._look(world)
 
         if self.child:
             from simulation.agents.family import feed

@@ -153,6 +153,7 @@ class ClaimingTest(unittest.TestCase):
 
     def test_ambitious_human_arms_and_claims_stone_first(self):
         human = add_human(self.world, 0, 5, aspiring=True)
+        human.learn_map(self.world)
 
         # Keeping a water reserve comes first, and the water is far.
         run(self.world, 90)

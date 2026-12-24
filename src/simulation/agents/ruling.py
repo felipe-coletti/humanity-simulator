@@ -69,7 +69,7 @@ class Ruling:
         debtors = {}
 
         for human in overdue(world, territory):
-            if human is not self and human.employer != self.id and not ally_of(world, territory, human) and enforceable(world, territory, human):
+            if human is not self and self._sees(*human.tile) and human.employer != self.id and not ally_of(world, territory, human) and enforceable(world, territory, human):
                 debtors.setdefault(human.tile, human)
 
         if not debtors:
@@ -202,7 +202,7 @@ class Ruling:
         for wanted in (item, Item.SPEAR):
             stores = {
                 territory.door: territory
-                for territory in world.territories
+                for territory in self._known_territories(world)
                 if territory.owner != self.id and territory.store.has(wanted)
             }
 
@@ -385,7 +385,7 @@ class Ruling:
         sellers = {}
 
         for human in world.humans:
-            if human is not self and human.alive and human._free(world) and self._seed_payment(world, human):
+            if human is not self and human.alive and self._sees(*human.tile) and human._free(world) and self._seed_payment(world, human):
                 sellers.setdefault(human.tile, human)
 
         if not sellers:

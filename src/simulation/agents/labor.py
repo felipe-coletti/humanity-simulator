@@ -131,7 +131,7 @@ class Labor:
 
         rulers = {
             territory.door: territory
-            for territory in world.territories
+            for territory in self._known_territories(world)
             if territory.owner != self.id and accepts(territory.store)
         }
 
@@ -218,7 +218,7 @@ class Labor:
         Gathers the item for the territory's store, wherever the human
         may gather it for their ruler.
         '''
-        path = find_path(world, self.tile, lambda x, y: self._may_gather_at(world, x, y, item, for_ruler=True))
+        path = find_path(world, self.tile, lambda x, y: self._may_target(world, x, y, item, for_ruler=True))
 
         if path is None:
             return False
@@ -306,7 +306,7 @@ class Labor:
         owed = owes(world, territory.owner)
         pile = world.institution.pile if world.institution is not None else None
 
-        if owed <= 0 or pile is None:
+        if owed <= 0 or pile is None or not self._seen(world, *pile):
             return False
 
         if self.inventory.count(Item.WOOD) == 0 and self.tile in territory.tiles:
@@ -348,7 +348,7 @@ class Labor:
             path = find_path(
                 world,
                 self.tile,
-                lambda x, y: (x, y) in territory.tiles and self._may_gather_at(world, x, y, item, for_ruler=True)
+                lambda x, y: (x, y) in territory.tiles and self._may_target(world, x, y, item, for_ruler=True)
             )
 
             if path is not None:

@@ -1,0 +1,172 @@
+import unittest
+
+from simulation.agents import Human
+from simulation.agents.common import SEEK_THRESHOLD, WANDER_DISTANCE, Facing, Goal
+from simulation.agents.knowledge import SIGHT_BACK, SIGHT_FRONT, SIGHT_SIDE
+from simulation.humanity.economy import Item
+from simulation.world import GROWTH, ResourceKind, Terrain, World
+
+
+RIPE = GROWTH[ResourceKind.WHEAT].stages - 1
+
+
+def add_human(world, x, y, **attributes):
+    human = Human(len(world.humans), x, y, **attributes)
+    world.humans.append(human)
+
+    return human
+
+
+class SightTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(80, 10, seed=1)
+
+        for x in range(80):
+            self.world.set_terrain(x, 0, Terrain.WATER)
+
+    def test_it_goes_for_wheat_it_sees_ahead(self):
+        self.world.add_resource(ResourceKind.WHEAT, 1 + SIGHT_FRONT, 5, RIPE)
+        human = add_human(self.world, 1, 5, satiety=SEEK_THRESHOLD - 1, facing=Facing.RIGHT)
+        self.world.update(0.1)
+
+        self.assertIs(human.goal, Goal.GATHER)
+        self.assertEqual(human.path[-1], (1 + SIGHT_FRONT, 5))
+
+    def test_it_does_not_go_for_wheat_it_never_saw(self):
+        self.world.add_resource(ResourceKind.WHEAT, 2 + SIGHT_FRONT, 5, RIPE)
+        human = add_human(self.world, 1, 5, satiety=SEEK_THRESHOLD - 1, facing=Facing.RIGHT)
+        self.world.update(0.1)
+
+        self.assertIsNot(human.target_item, Item.WHEAT)
+
+    def test_it_sees_less_far_behind_and_to_the_sides(self):
+        human = add_human(self.world, 40, 5, facing=Facing.LEFT)
+
+        self.assertTrue(human._sees(40 - SIGHT_FRONT, 5))
+        self.assertTrue(human._sees(40 + SIGHT_BACK, 5))
+        self.assertFalse(human._sees(41 + SIGHT_BACK, 5))
+        self.assertTrue(human._sees(40, 5 + SIGHT_SIDE))
+        self.assertFalse(human._sees(40, 6 + SIGHT_SIDE))
+
+    def test_it_remembers_wheat_it_saw(self):
+        self.world.add_resource(ResourceKind.WHEAT, 5, 5, RIPE)
+        human = add_human(self.world, 5, 5)
+        human._look(self.world)
+        human.x = 40
+        human._look(self.world)
+
+        self.assertEqual(human._believed(self.world, 5, 5), (ResourceKind.WHEAT, True))
+
+    def test_it_does_not_learn_of_a_harvest_out_of_sight(self):
+        node = self.world.add_resource(ResourceKind.WHEAT, 5, 5, RIPE)
+        human = add_human(self.world, 5, 5)
+        human._look(self.world)
+        human.x = 40
+        human._look(self.world)
+        node.stage = 0
+
+        self.assertEqual(human._believed(self.world, 5, 5), (ResourceKind.WHEAT, True))
+
+        human.x = 6
+        human._look(self.world)
+
+        self.assertEqual(human._believed(self.world, 5, 5), (ResourceKind.WHEAT, False))
+
+    def test_it_expects_green_wheat_it_saw_to_ripen(self):
+        node = self.world.add_resource(ResourceKind.WHEAT, 5, 5, RIPE - 1)
+        human = add_human(self.world, 5, 5)
+        human._look(self.world)
+        human.x = 40
+        human._look(self.world)
+
+        self.assertEqual(human._believed(self.world, 5, 5), (ResourceKind.WHEAT, False))
+
+        self.world.time += human._ripe_in_believed(self.world, 5, 5) + 1
+
+        self.assertEqual(human._believed(self.world, 5, 5), (ResourceKind.WHEAT, True))
+        self.assertFalse(node.mature)
+
+    def test_it_knows_a_store_only_once_seen(self):
+        ruler = add_human(self.world, 60, 5)
+        territory = self.world.territories.claim(ruler.id, Item.STONE, (60, 5))
+        human = add_human(self.world, 1, 5)
+
+        self.assertNotIn(territory, human._known_territories(self.world))
+
+        human.x = 60 - SIGHT_SIDE
+        human._look(self.world)
+
+        self.assertIn(territory, human._known_territories(self.world))
+
+
+class RivalTest(unittest.TestCase):
+    def test_at_the_rival_store_without_the_rival_it_stops_looking(self):
+        world = World(80, 10, seed=1)
+        rival = add_human(world, 70, 5)
+        rival.inventory.add(Item.SPEAR, 1)
+        territory = world.territories.claim(rival.id, Item.STONE, (40, 5))
+        challenger = add_human(world, *territory.door)
+        challenger.inventory.add(Item.SPEAR, 1)
+        challenger.rival = rival.id
+
+        self.assertFalse(challenger._go_challenge(world, only_rival=True))
+
+
+class ExploringTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(80, 40, seed=1)
+
+    def test_an_ambitious_human_walks_where_it_never_was(self):
+        human = add_human(self.world, 40, 20, ambition=1.0)
+        human._look(self.world)
+        human._wander(self.world)
+
+        self.assertIs(human.goal, Goal.WANDER)
+        self.assertFalse(human._seen(self.world, *human.path[-1]))
+
+    def test_in_need_and_knowing_nowhere_it_explores_without_ambition(self):
+        human = add_human(self.world, 40, 20, ambition=0.0, hydration=SEEK_THRESHOLD - 1)
+        self.world.update(0.1)
+
+        self.assertIs(human.goal, Goal.WANDER)
+        self.assertFalse(human._seen(self.world, *human.path[-1]))
+
+    def test_in_need_it_explores_rather_than_walk_to_wheat_it_would_not_reach(self):
+        self.world.add_resource(ResourceKind.WHEAT, 40 + SIGHT_SIDE, 20, RIPE)
+        human = add_human(self.world, 40, 20, ambition=0.0, satiety=3)
+        human._look(self.world)
+        human._gather_path(Item.WHEAT, self.world)
+
+        self.assertIsNone(human._gather_path(Item.WHEAT, self.world))
+
+    def test_knowing_the_whole_map_it_walks_to_far_wheat_anyway(self):
+        self.world.add_resource(ResourceKind.WHEAT, 40 + SIGHT_SIDE, 20, RIPE)
+        human = add_human(self.world, 40, 20, ambition=0.0, satiety=3)
+        human.learn_map(self.world)
+
+        self.assertIsNotNone(human._gather_path(Item.WHEAT, self.world))
+
+    def test_an_ambitious_human_not_well_fed_does_not_explore_idle(self):
+        human = add_human(self.world, 40, 20, ambition=1.0, satiety=60, hydration=60)
+        human._look(self.world)
+
+        for _ in range(10):
+            human._wander(self.world)
+            end = human.path[-1] if human.path else human.tile
+
+            self.assertLessEqual(max(abs(end[0] - 40), abs(end[1] - 20)), WANDER_DISTANCE)
+
+    def test_a_human_without_ambition_stays_near_home(self):
+        human = add_human(self.world, 40, 20, ambition=0.0)
+        human._look(self.world)
+        human.x, human.y = 70, 20
+
+        for _ in range(10):
+            human._wander(self.world)
+            end = human.path[-1] if human.path else human.tile
+
+            self.assertLessEqual(max(abs(end[0] - 40), abs(end[1] - 20)), WANDER_DISTANCE)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -134,6 +134,7 @@ class HeirTest(unittest.TestCase):
         self.other = add_human(self.world, 30, 20, armed=True, sex=Sex.MALE)
         self.world.territories.claim(self.other.id, Item.WATER, (30, 20))
         self.mother = add_human(self.world, 30, 22, sex=Sex.FEMALE, employer=self.other.id)
+        self.ruler.learn_map(self.world)
 
     def test_a_stronger_ruler_takes_the_mother_of_its_heir(self):
         self.ruler.strength = 1.5

@@ -32,6 +32,7 @@ class WaitingTest(unittest.TestCase):
     def test_it_waits_for_green_wheat_that_ripens_before_the_store_is_reached(self):
         human = add_human(self.world, 1, 5, satiety=SEEK_THRESHOLD - 1)
         human.inventory.add(Item.FLOWER, 5)
+        human.learn_map(self.world)
         self.world.update(0.1)
 
         self.assertIs(human.goal, Goal.WAIT)
@@ -53,6 +54,7 @@ class WaitingTest(unittest.TestCase):
         self.plant.growth_rate = 0.01
         human = add_human(self.world, 1, 5, satiety=SEEK_THRESHOLD - 1)
         human.inventory.add(Item.FLOWER, 5)
+        human.learn_map(self.world)
         self.world.update(0.1)
 
         self.assertIs(human.goal, Goal.TRADE)
@@ -82,6 +84,7 @@ class TripTest(unittest.TestCase):
 
     def test_with_enough_water_it_walks_to_the_wheat(self):
         human = add_human(self.world, 1, 5, satiety=SEEK_THRESHOLD - 1, hydration=90)
+        human.learn_map(self.world)
         self.world.update(0.1)
 
         self.assertIs(human.target_item, Item.WHEAT)

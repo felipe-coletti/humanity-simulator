@@ -208,7 +208,15 @@ O mundo é gerado a partir de uma semente: a mesma semente sempre produz o mesmo
 
 Por enquanto, os humanos apenas sobrevivem. Saciedade e hidratação começam em 100 e caem com o tempo; chegar a 0 mata. Em 55 ou menos, o humano come trigo ou bebe água do inventário; se não tiver, vai coletar, pelo caminho mais curto, contornando a água. Quando nada é urgente, mantém uma reserva de 2 águas e 2 trigos; fora isso, vagueia e descansa. Toda escolha aleatória vem da semente do mundo, então a mesma semente repete a mesma história.
 
-Ainda não há escassez: com 12 humanos, comida e água sobram e ninguém morre. A pressão virá dos territórios reivindicados. Os números estão em `src/simulation/agents/common.py`; o humano está em `human.py` e o seu comportamento é dividido por assunto nos módulos ao lado: necessidades (needs), trocas (trading), trabalho (labor), governo (ruling), poder (power), desobediência (defiance), ações (actions) e família (family).
+Ainda não há escassez: com 12 humanos, comida e água sobram e ninguém morre. A pressão virá dos territórios reivindicados. Os números estão em `src/simulation/agents/common.py`; o humano está em `human.py` e o seu comportamento é dividido por assunto nos módulos ao lado: necessidades (needs), trocas (trading), trabalho (labor), governo (ruling), poder (power), desobediência (defiance), ações (actions), conhecimento (knowledge) e família (family).
+
+### O que os humanos sabem
+
+Um humano sabe só o que vê e o que lembra. Ele vê um retângulo em volta de si, como está no momento: até 40 tiles à frente, para onde está virado, 20 para cada lado e 10 para trás. Todos nascem virados para o sul, e só mudam de direção andando. Do que saiu da vista, ele lembra cada recurso como o viu pela última vez, e espera que uma planta verde amadureça no tempo que ela leva; uma colheita que não viu, ele só descobre ao rever o lugar. Ninguém começa sabendo nada além da própria vista.
+
+Recursos, água e terra para reivindicar são buscados entre o que ele conhece; lojas e territórios depois de ver a bandeira ou a loja, além do próprio e do de seu governante; devedores, vendedores de sementes e parceiros de troca secreta só enquanto estão à vista. Um desafiante segue o rival enquanto o vê e, fora disso, vai à loja do rival, desistindo se ele não estiver lá. O que há nas lojas, os preços e o crédito ainda são sabidos por todos.
+
+Com uma necessidade, o humano só vai a uma fonte que conhece se chegar a ela antes de a necessidade acabar; senão, explora, andando até o lugar mais próximo que nunca viu, ou vai mesmo assim se já viu o mapa inteiro. Bem alimentado (saciedade e hidratação em 70 ou mais) e sem nada para fazer, explora com chance igual à sua ambição; fora isso, vaga a até 5 tiles de casa: a loja do governante, a própria ou onde nasceu. Os números estão em `knowledge.py`.
 
 ### Coleta e inventários
 
@@ -568,3 +576,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-23 | O prédio da instituição tem dois sprites, mercado e banco; o banco substitui o mercado quando a instituição assume o crédito. |
 | 2026-12-24 | Cada um do par recusa a concepção com chance igual à própria dificuldade; sem dificuldade nada é sorteado. |
 | 2026-12-24 | Ao partir para um lugar novo, o humano confere se a outra necessidade dura o caminho, e cuida dela primeiro se não durar. |
+| 2026-12-24 | Os humanos sabem só o que veem, num retângulo de 40 tiles à frente, 20 para os lados e 10 para trás, e o que lembram; com uma necessidade, exploram quando não conhecem fonte que alcancem. |

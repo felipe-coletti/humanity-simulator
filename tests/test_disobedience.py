@@ -109,6 +109,7 @@ class SmugglingTest(unittest.TestCase):
         self.woods = self.world.territories.claim(self.other.id, Item.WOOD, (40, 10))
         self.worker = add_human(self.world, 10, 10, employer=self.ruler.id, defiant=True, strength=1.5)
         self.worker.inventory.add(Item.STONE, 1)
+        self.worker.learn_map(self.world)
 
     def test_buys_wood_in_secret_from_another_store(self):
         self.woods.store.add(Item.WOOD, 3)
@@ -133,6 +134,7 @@ class SmugglingTest(unittest.TestCase):
         self.woods.wood = STORE_COST
         build(self.world, self.woods)
         self.world.add_resource(ResourceKind.TREE, 36, 10, GROWTH[ResourceKind.TREE].stages - 1)
+        self.worker.learn_map(self.world)
 
     def test_steals_wood_when_nothing_else_works(self):
         self.thief_setup()
@@ -147,6 +149,9 @@ class SmugglingTest(unittest.TestCase):
     def test_a_thief_seen_by_the_owner_loses_what_it_stole(self):
         self.thief_setup()
         self.other.x, self.other.y = 38, 10
+        # The owner stays put, watching, rather than wandering off.
+        self.other.goal = Goal.REST
+        self.other.rest_time = 30
 
         self.worker._defy(self.world)
         run(self.world, 20)

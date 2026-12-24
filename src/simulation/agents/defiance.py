@@ -111,7 +111,7 @@ class Defiance:
         '''
         stores = {
             territory.door: territory
-            for territory in world.territories
+            for territory in self._known_territories(world)
             if territory.owner not in (self.id, self.employer)
             and territory.store.has(item)
             and (
@@ -212,7 +212,7 @@ class Defiance:
         partners = {}
 
         for human in world.humans:
-            if self._secret_partner(world, human, item):
+            if self._sees(*human.tile) and self._secret_partner(world, human, item):
                 partners.setdefault(human.tile, human)
 
         if not partners:

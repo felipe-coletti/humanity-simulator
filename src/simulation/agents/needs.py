@@ -77,10 +77,10 @@ class Needs:
         kind = gathering.SOURCES.get(item)
 
         def green(x, y):
-            node = world.resource_at(x, y)
+            believed = self._believed(world, x, y) if self._seen(world, x, y) else None
 
             return (
-                node is not None and node.kind is kind and not node.mature
+                believed is not None and believed[0] is kind and not believed[1]
                 and (may_gather(world, self, x, y, self.restocking) or self._defies_at(world, x, y))
             )
 
@@ -93,7 +93,7 @@ class Needs:
             return False
 
         target = path[-1] if path else self.tile
-        ready = max(len(path) / WALK_SPEED, ripe_in(world.resource_at(*target)))
+        ready = max(len(path) / WALK_SPEED, self._ripe_in_believed(world, *target))
 
         if route is not None and len(route[0]) / WALK_SPEED <= ready:
             return False

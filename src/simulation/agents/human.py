@@ -135,6 +135,10 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
     # trading in secret, gathering for itself, arming itself.
     defiant: bool = False
 
+    # The ruler a pregnant guard decided to turn on, once the child is
+    # born (see defiance).
+    revolt_against: int | None = None
+
     # A ruler this human means to fight for their territory.
     rival: int | None = None
 

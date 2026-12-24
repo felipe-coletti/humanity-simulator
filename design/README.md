@@ -371,7 +371,7 @@ At first no secret trade ever happened. The missing stone or wood was almost nev
 
 - **Who:** a ruler arms the weakest of its workers whom it would still beat together with all its other guards, so it stays the strongest. The spear is made from stone and wood of its store, or gathered.
 - **What they do:** they escort the ruler, within 2 tiles, instead of working; they keep watch, seeing broken rules within 5 tiles like the ruler; and they may fight for the ruler, if it is in their interest.
-- **Defiance:** a guard may become defiant with the same chance as a worker. Already armed, it turns on its ruler at once.
+- **Defiance:** a guard may become defiant with the same chance as a worker. Already armed, it turns on its ruler at once; a pregnant guard, who would fight at half strength, waits for the child to be born, and the decision holds only while it still guards that ruler.
 
 The HUD counts conflicts, owners changed and guards on the society line, shows each human's fighting strength and marks guards. A guard who bakes bread does not turn on its ruler: only making a spear does.
 
@@ -578,3 +578,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-24 | Setting out for a new place, a human checks that its other need lasts the way, and gets it first if not. |
 | 2026-12-24 | Humans know only what they see, in a rectangle 40 tiles ahead, 20 aside and 10 behind, and what they remember; in need they explore when they know no source they would reach. |
 | 2026-12-24 | A human takes food or water from a store only if it reaches it before the need runs out, and goes for any source only if the need also lasts the time to gather and one second more. |
+| 2026-12-24 | A pregnant guard who decides to turn on its ruler waits for the child to be born, while it still guards that ruler. |

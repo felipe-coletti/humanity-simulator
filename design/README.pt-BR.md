@@ -371,7 +371,7 @@ No começo nenhuma troca secreta acontecia. A pedra ou madeira que faltava quase
 
 - **Quem:** um governante arma o mais fraco dos seus trabalhadores que ele ainda venceria junto com todos os outros guardas, e assim continua o mais forte. A lança é feita com pedra e madeira do estoque, ou coletadas.
 - **O que fazem:** escoltam o governante, a até 2 tiles, em vez de trabalhar; vigiam, vendo regras quebradas a até 5 tiles como o governante; e podem lutar por ele, se for do seu interesse.
-- **Desobediência:** um guarda pode se tornar desobediente com a mesma chance de um trabalhador. Já armado, ele se volta na hora contra o governante.
+- **Desobediência:** um guarda pode se tornar desobediente com a mesma chance de um trabalhador. Já armado, ele se volta na hora contra o governante; uma guarda grávida, que lutaria com metade da força, espera o filho nascer, e a decisão só vale enquanto ela ainda for guarda daquele governante.
 
 O HUD conta os conflitos, as trocas de dono e os guardas na linha da sociedade, mostra a força de luta de cada humano e marca os guardas. Um guarda que assa pão não se volta contra o governante: só fazer uma lança faz isso.
 
@@ -578,3 +578,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-24 | Ao partir para um lugar novo, o humano confere se a outra necessidade dura o caminho, e cuida dela primeiro se não durar. |
 | 2026-12-24 | Os humanos sabem só o que veem, num retângulo de 40 tiles à frente, 20 para os lados e 10 para trás, e o que lembram; com uma necessidade, exploram quando não conhecem fonte que alcancem. |
 | 2026-12-24 | Um humano só pega comida ou água de um estoque se chegar a ele antes de a necessidade acabar, e só vai a uma fonte se a necessidade também durar o tempo de coletar e mais um segundo. |
+| 2026-12-24 | Uma guarda grávida que decide se voltar contra o governante espera o filho nascer, enquanto ainda for guarda dele. |

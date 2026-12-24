@@ -98,6 +98,40 @@ class DisobedienceTest(unittest.TestCase):
         self.assertFalse(loyal.defiant)
 
 
+class PregnantGuardTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(60, 20, seed=1)
+        self.ruler = add_human(self.world, 30, 10)
+        self.ruler.inventory.add(Item.SPEAR, 1)
+        self.world.territories.claim(self.ruler.id, Item.STONE, (30, 10))
+        self.guard = add_human(self.world, 31, 10, employer=self.ruler.id, pregnant_by=self.ruler.id, ambition=1.0)
+        self.guard.inventory.add(Item.SPEAR, 1)
+        # Every draw turns the guard on its ruler.
+        self.world.rng.random = lambda: 0.0
+
+    def test_pregnant_it_waits_to_turn_on_its_ruler(self):
+        self.guard._defy(self.world)
+
+        self.assertEqual(self.guard.employer, self.ruler.id)
+        self.assertEqual(self.guard.revolt_against, self.ruler.id)
+
+    def test_once_the_child_is_born_it_turns_on_its_ruler(self):
+        self.guard._defy(self.world)
+        self.guard.pregnant_by = None
+        self.world.rng.random = lambda: 0.99
+        self.guard._defy(self.world)
+
+        self.assertIsNone(self.guard.employer)
+        self.assertEqual(self.guard.rival, self.ruler.id)
+
+    def test_the_decision_ends_with_the_service(self):
+        self.guard._defy(self.world)
+        self.guard.employer = None
+        self.guard._defy(self.world)
+
+        self.assertIsNone(self.guard.revolt_against)
+
+
 class SmugglingTest(unittest.TestCase):
     def setUp(self):
         self.world = World(60, 20, seed=1)

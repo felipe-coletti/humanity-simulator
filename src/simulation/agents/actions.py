@@ -18,6 +18,7 @@ from simulation.agents.common import (
     HYDRATION_DECAY,
     PREGNANCY_DEMAND,
     SATIETY_DECAY,
+    ARRIVAL_SPARE,
     NOURISHMENT,
     SOURCES,
     RESERVE,
@@ -100,11 +101,16 @@ class Actions:
 
         return path
 
-    def _reaches(self, attribute, path):
+    def _reaches(self, attribute, path, gathering=True):
+        '''
+        Whether the need lasts the walk and, on arriving, the time to
+        gather what restores it (none from a store) and a second more.
+        '''
         decay = SATIETY_DECAY if attribute == 'satiety' else HYDRATION_DECAY
         demand = PREGNANCY_DEMAND if self.pregnant else 1
+        seconds = len(path) / WALK_SPEED + _spare(attribute, gathering)
 
-        return getattr(self, attribute) - decay * demand * len(path) / WALK_SPEED > 0
+        return getattr(self, attribute) - decay * demand * seconds > 0
 
     def _go_gather(self, item, world, path=None):
         if path is None:
@@ -334,6 +340,16 @@ class Actions:
             if world.in_bounds(x + dx, y + dy) and world.terrain_at(x + dx, y + dy) is Terrain.WATER:
                 self.facing = _facing(dx, dy)
                 return
+
+
+def _spare(attribute, gathering=True):
+    '''
+    Seconds a need must last past arriving: to gather what restores it,
+    if gathered, and ARRIVAL_SPARE more. Eating and drinking take none.
+    '''
+    gather = GATHER_SECONDS[SOURCES[attribute]] if gathering else 0.0
+
+    return gather + ARRIVAL_SPARE
 
 
 def _facing(dx, dy):

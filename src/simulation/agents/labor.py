@@ -180,13 +180,17 @@ class Labor:
 
         return self._go_gather_into(territory, world)
 
-    def _go_home_for(self, attribute, world, territory):
+    def _go_home_for(self, attribute, world, territory, far=False):
+        '''
+        Walks to the store for food or water, if it reaches it before
+        the need runs out or, with far, wherever it is.
+        '''
         if territory is None or not any(territory.store.has(good) for good in FOODS[attribute]):
             return False
 
         path = find_path(world, self.tile, lambda x, y: (x, y) in territory.tiles)
 
-        if path is None:
+        if path is None or not (far or self._reaches(attribute, path, gathering=False)):
             return False
 
         self.goal = Goal.HOME

@@ -3,6 +3,7 @@ Hunger and thirst: consuming, reserves and what a human lacks.
 '''
 
 from simulation.agents.common import (
+    ARRIVAL_SPARE,
     FULL,
     HYDRATION_DECAY,
     PREGNANCY_DEMAND,
@@ -17,6 +18,7 @@ from simulation.humanity.economy import Item
 from simulation.humanity.territory import may_gather
 from simulation.world import gathering
 from simulation.world.pathfinding import find_path
+from simulation.agents.actions import _spare
 
 
 
@@ -125,7 +127,9 @@ class Needs:
                 if restores == attribute
             )
 
-            if getattr(self, attribute) + carried - decay * demand * seconds < 0:
+            spare = _spare(attribute) if not carried else ARRIVAL_SPARE
+
+            if getattr(self, attribute) + carried - decay * demand * (seconds + spare) < 0:
                 short.append(attribute)
 
         return short
@@ -149,9 +153,11 @@ class Needs:
 
     def _provide(self, attribute, world, urgent=False):
         '''
-        Gets food or water: from its own store or its ruler's, by
-        gathering where it may, by buying, and, only when the need is
-        urgent and nothing else works, by offering to work for a ruler.
+        Gets food or water: from its own store or its ruler's if it
+        reaches it before the need runs out, by gathering where it may,
+        by buying, from a store too far if nothing else works, and, only
+        when the need is urgent and nothing else does, by offering to
+        work for a ruler.
         '''
         if self._go_home_for(attribute, world, self._own_territory(world)):
             return True
@@ -170,6 +176,10 @@ class Needs:
 
         if self._go_buy(attribute, world, route):
             return True
+
+        for territory in (self._own_territory(world), self._employer_territory(world)):
+            if self._go_home_for(attribute, world, territory, far=True):
+                return True
 
         if not urgent:
             return False

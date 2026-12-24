@@ -216,7 +216,7 @@ A human knows only what it sees and what it remembers. It sees a rectangle aroun
 
 Resources, water and land to claim are sought among what it knows; stores and territories once it saw their flag or store, besides its own and its ruler's; debtors, seed sellers and secret partners only while in sight. A challenger follows its rival while it sees them, and otherwise walks to the rival's store, giving up if the rival is not there. What a store holds, prices and credit are still known to all.
 
-A human in need goes for a source it knows only if it reaches it before the need runs out; otherwise it explores, walking to the nearest place it never saw, or goes anyway once it has seen the whole map. Well fed (satiety and hydration at 70 or more) and with nothing to do, it explores with a chance equal to its ambition; otherwise it wanders within 5 tiles of home: its ruler's store, its own, or where it was born. The numbers are in `knowledge.py`.
+A human in need goes for a source it knows only if the need lasts the walk, the time to gather (2 seconds for wheat, 1 for water) and one second more (`ARRIVAL_SPARE`); eating and drinking take no time, and from a store only the second counts. The same spare counts when a walk checks the other need. If the need would not last, it explores, walking to the nearest place it never saw, or goes anyway once it has seen the whole map. Well fed (satiety and hydration at 70 or more) and with nothing to do, it explores with a chance equal to its ambition; otherwise it wanders within 5 tiles of home: its ruler's store, its own, or where it was born. The numbers are in `knowledge.py`.
 
 ### Gathering and inventories
 
@@ -250,7 +250,7 @@ Planting takes one wheat and places a wheat plant at its first stage on free gra
 
 Humans eat bread before raw wheat, and turn wheat into bread whenever at least one water is left afterwards, so most wheat ends up as bread. Spears are made by whoever wants to claim territory, and wheat is planted by rulers (see Bread monopoly). A human holding a spear is drawn with it at their side.
 
-To get food or water, a human takes from its own store or its ruler's, then gathers where it may, then buys. When it is hungry and every wheat plant it may gather is still green, it weighs waiting: if the nearest green plant ripens, counting the walk there, before it could reach the nearest store selling food, it walks to the plant and waits beside it, and harvests as soon as it is ripe. If another harvests it first, it weighs again with what is left. Otherwise it goes to the store. Filling a reserve is never worth waiting for. Wheat ripens 40 seconds after a harvest.
+To get food or water, a human takes from its own store or its ruler's if it reaches it before the need runs out, then gathers where it may, then buys, and only then walks to a store too far. When it is hungry and every wheat plant it may gather is still green, it weighs waiting: if the nearest green plant ripens, counting the walk there, before it could reach the nearest store selling food, it walks to the plant and waits beside it, and harvests as soon as it is ripe. If another harvests it first, it weighs again with what is left. Otherwise it goes to the store. Filling a reserve is never worth waiting for. Wheat ripens 40 seconds after a harvest.
 
 Whenever a human sets out for a new place, on deciding what to do or on arriving and choosing what is next, it checks that its needs last the way at 2.5 tiles a second, counting what it carries. The need the walk is for does not count: going for it is the answer. If the other would run out before arriving, it gets that one first. In seed 966467917, #14 used to die of thirst at 24:37 halfway to wheat 112 tiles away; now it drinks first.
 
@@ -577,3 +577,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-24 | Each of a pair refuses conception with a chance equal to its hardship; nothing is drawn without hardship. |
 | 2026-12-24 | Setting out for a new place, a human checks that its other need lasts the way, and gets it first if not. |
 | 2026-12-24 | Humans know only what they see, in a rectangle 40 tiles ahead, 20 aside and 10 behind, and what they remember; in need they explore when they know no source they would reach. |
+| 2026-12-24 | A human takes food or water from a store only if it reaches it before the need runs out, and goes for any source only if the need also lasts the time to gather and one second more. |

@@ -99,6 +99,34 @@ class SightTest(unittest.TestCase):
         self.assertIn(territory, human._known_territories(self.world))
 
 
+class StoreTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(80, 10, seed=1)
+        self.world.set_terrain(72, 5, Terrain.WATER)
+        self.ruler = add_human(self.world, 10, 8)
+        self.ruler.inventory.add(Item.SPEAR, 1)
+        territory = self.world.territories.claim(self.ruler.id, Item.STONE, (10, 5))
+        territory.store.add(Item.WATER, 5)
+
+    def worker(self, hydration):
+        worker = add_human(self.world, 70, 5, employer=self.ruler.id, hydration=hydration)
+        worker.learn_map(self.world)
+        self.world.update(0.1)
+
+        return worker
+
+    def test_thirsty_far_from_the_store_it_drinks_nearby(self):
+        worker = self.worker(hydration=10)
+
+        self.assertIs(worker.goal, Goal.GATHER)
+        self.assertIs(worker.target_item, Item.WATER)
+
+    def test_with_water_enough_to_reach_it_it_goes_to_the_store(self):
+        worker = self.worker(hydration=SEEK_THRESHOLD - 1)
+
+        self.assertIs(worker.goal, Goal.HOME)
+
+
 class RivalTest(unittest.TestCase):
     def test_at_the_rival_store_without_the_rival_it_stops_looking(self):
         world = World(80, 10, seed=1)
@@ -138,6 +166,19 @@ class ExploringTest(unittest.TestCase):
         human._gather_path(Item.WHEAT, self.world)
 
         self.assertIsNone(human._gather_path(Item.WHEAT, self.world))
+
+    def test_it_needs_hunger_to_last_the_harvest_and_a_second_past_arriving(self):
+        # 20 tiles: 8 seconds of walking, 6.4 satiety; then 2 seconds to
+        # harvest and 1 more, 2.4 satiety.
+        self.world.add_resource(ResourceKind.WHEAT, 40 + SIGHT_SIDE, 20, RIPE)
+        short = add_human(self.world, 40, 20, satiety=8.7)
+        enough = add_human(self.world, 40, 20, satiety=8.9)
+
+        for human in (short, enough):
+            human._look(self.world)
+
+        self.assertIsNone(short._gather_path(Item.WHEAT, self.world))
+        self.assertIsNotNone(enough._gather_path(Item.WHEAT, self.world))
 
     def test_knowing_the_whole_map_it_walks_to_far_wheat_anyway(self):
         self.world.add_resource(ResourceKind.WHEAT, 40 + SIGHT_SIDE, 20, RIPE)

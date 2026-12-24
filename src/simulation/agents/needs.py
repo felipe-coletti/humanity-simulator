@@ -4,6 +4,9 @@ Hunger and thirst: consuming, reserves and what a human lacks.
 
 from simulation.agents.common import (
     FULL,
+    HYDRATION_DECAY,
+    PREGNANCY_DEMAND,
+    SATIETY_DECAY,
     SEEK_THRESHOLD,
     NOURISHMENT,
     SOURCES,
@@ -14,6 +17,7 @@ from simulation.humanity.economy import Item
 from simulation.humanity.territory import may_gather
 from simulation.world import gathering
 from simulation.world.pathfinding import find_path
+
 
 
 class Needs:
@@ -99,6 +103,49 @@ class Needs:
         self.path = path
 
         return True
+
+    def _short_on(self, path):
+        '''
+        Needs that would run out on the way: their level plus what it
+        carries for them, minus what the walk takes, below nothing. The
+        need the walk is for does not count: going for it is the answer.
+        '''
+        seconds = len(path) / WALK_SPEED
+        demand = PREGNANCY_DEMAND if self.pregnant else 1
+        served = NOURISHMENT[self.target_item][0] if self.target_item in NOURISHMENT else None
+        short = []
+
+        for attribute, decay in (('satiety', SATIETY_DECAY), ('hydration', HYDRATION_DECAY)):
+            if attribute == served:
+                continue
+
+            carried = sum(
+                self.inventory.count(item) * amount
+                for item, (restores, amount) in NOURISHMENT.items()
+                if restores == attribute
+            )
+
+            if getattr(self, attribute) + carried - decay * demand * seconds < 0:
+                short.append(attribute)
+
+        return short
+
+    def _check_trip(self, world):
+        '''
+        Whenever it sets out for a new place, a human checks that its
+        needs last the way; if one would not, it gets that one first.
+        '''
+        if self.checking_trip or not self.path:
+            return
+
+        self.checking_trip = True
+
+        try:
+            for attribute in self._short_on(self.path):
+                if self._provide(attribute, world, urgent=True):
+                    return
+        finally:
+            self.checking_trip = False
 
     def _provide(self, attribute, world, urgent=False):
         '''

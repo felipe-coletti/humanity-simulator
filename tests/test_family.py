@@ -360,3 +360,33 @@ class KinTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class HardshipTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(20, 20, seed=1)
+        self.female = Human(0, 5, 5)
+        self.male = Human(1, 5, 5)
+        self.male.sex = Sex.MALE
+
+    def test_without_hardship_nothing_is_drawn(self):
+        from simulation.agents.family import _strained
+        state = self.world.rng.getstate()
+
+        self.assertFalse(_strained(self.world, self.female, self.male))
+        self.assertEqual(self.world.rng.getstate(), state)
+
+    def test_full_hardship_on_either_side_refuses(self):
+        from simulation.agents.family import _strained
+
+        self.male.hardship = 1.0
+        self.assertTrue(all(_strained(self.world, self.female, self.male) for _ in range(50)))
+        self.male.hardship, self.female.hardship = 0.0, 1.0
+        self.assertTrue(all(_strained(self.world, self.female, self.male) for _ in range(50)))
+
+    def test_refusal_follows_hardship(self):
+        from simulation.agents.family import _strained
+
+        self.female.hardship = 0.3
+        refused = sum(_strained(self.world, self.female, self.male) for _ in range(2000))
+        self.assertTrue(500 < refused < 700)

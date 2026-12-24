@@ -95,7 +95,7 @@ def _mate(world, dt):
         if nearby and world.rng.random() < CONCEPTION_RATE * dt:
             father = _choose_father(world, nearby, female)
 
-            if _refuses(world, female, father):
+            if _refuses(world, female, father) or _strained(world, female, father):
                 continue
 
             female.pregnant_by = father.id
@@ -148,6 +148,19 @@ def _refuses(world, female, male):
     chance = WEAKER_CHANCE if rulers else WEAKER_CHANCE * COMMON_REFUSAL
 
     return world.rng.random() < chance
+
+
+def _strained(world, female, male):
+    '''
+    Each may refuse a child for how hard it is to get by: with a chance
+    equal to its hardship. Nothing is drawn for one without hardship, so
+    those who do not struggle conceive as before.
+    '''
+    for parent in (female, male):
+        if parent.hardship > 0 and world.rng.random() < parent.hardship:
+            return True
+
+    return False
 
 
 def _choose_father(world, nearby, female=None):

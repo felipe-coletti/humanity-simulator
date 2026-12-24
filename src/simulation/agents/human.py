@@ -101,6 +101,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
 
     hardship: float = 0.0
 
+    # Checking that a new walk's needs last it (see needs).
+    checking_trip: bool = False
+
     # A worker who accepted keep knew the store could run short: the
     # first time it has to pay for its own food or water, until the
     # store keeps it again, adds no hardship. grace is the ruler it
@@ -316,6 +319,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
 
             if not self.path:
                 self._arrive(world)
+                self._check_trip(world)
 
             return
 
@@ -324,6 +328,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions):
         # An urgent need interrupts the rest.
         if self.rest_time <= 0 or self._missing_needs():
             self._decide(world)
+            self._check_trip(world)
 
     def die(self):
         self.alive = False

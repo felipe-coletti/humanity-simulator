@@ -1,6 +1,6 @@
 import pygame
 
-from rendering.sprites import load_image, tile_anchor
+from rendering.sprites import in_color, load_image, tile_anchor
 from settings import TILE_SIZE
 
 
@@ -18,10 +18,6 @@ COLORS = (
 )
 
 FILL_ALPHA = 56
-
-# The flag's cloth is drawn white in the sprite and takes the color of
-# the territory.
-CLOTH = (255, 255, 255)
 
 EDGES = (
     ((0, -1), lambda px, py: ((px, py), (px + TILE_SIZE - 1, py))),
@@ -47,11 +43,7 @@ class TerritoryRenderer:
 
     def _flag_in(self, color):
         if color not in self._flags:
-            flag = self._flag.copy()
-            pixels = pygame.PixelArray(flag)
-            pixels.replace(CLOTH, color)
-            del pixels
-            self._flags[color] = flag
+            self._flags[color] = in_color(self._flag, color)
 
         return self._flags[color]
 
@@ -84,17 +76,13 @@ class TerritoryRenderer:
 
     def draw_flags(self, canvas, world, camera):
         '''
-        A flag on each territory's center, where its store stands.
+        A flag on the center of each territory whose store is not built
+        yet; a built store carries its own, in its sprite.
         '''
         for territory in world.territories:
-            flag = self._flag_in(territory_color(territory))
-
-            # On the roof of its building, once built.
             if territory.site is not None:
-                sx, sy = territory.site
-                x, y = tile_anchor(flag, sx + 1, sy)
-                y -= TILE_SIZE // 2
-            else:
-                x, y = tile_anchor(flag, *territory.center)
+                continue
 
+            flag = self._flag_in(territory_color(territory))
+            x, y = tile_anchor(flag, *territory.center)
             canvas.blit(flag, (x - camera.x, y - camera.y))

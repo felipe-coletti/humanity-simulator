@@ -2,10 +2,13 @@ import random
 
 import pygame
 
+from i18n import _ as tr
+
 from settings import TEXT_COLOR
 from simulation.agents.common import STRENGTH_RANGE, Sex
 from simulation.world import ResourceKind, Terrain
 from simulation.world.scenario import erase, paint, place, place_human, remove_human, save
+import storage
 
 
 PANEL_COLOR = (0, 0, 0, 170)
@@ -126,12 +129,14 @@ class Editor:
             self.naming = None
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.naming.isdigit():
             # A name of digits only would read as a seed in the menu.
-            self.message = 'a name needs a letter: digits alone are a seed'
+            self.message = tr('a name needs a letter: digits alone are a seed')
+        elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.naming and not storage.room_for(self.scenarios_dir, self.naming, '.json'):
+            self.message = tr('{limit} maps saved: save over one of them, or delete one in Create a custom map', limit=storage.LIMIT)
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.naming:
             self.name = self.naming
             self.naming = None
             save(self.world, self.scenarios_dir / f'{self.name}.json', self.generated)
-            self.message = f'saved as {self.name}'
+            self.message = tr('saved as {name}', name=self.name)
         elif event.key == pygame.K_BACKSPACE:
             self.naming = self.naming[:-1]
         elif event.unicode and (event.unicode.isalnum() or event.unicode in '-_') and len(self.naming) < NAME_LIMIT:
@@ -184,35 +189,44 @@ class Editor:
         return self.selected.id if self.selected is not None else None
 
     def draw(self, screen):
-        name = TOOLS[self.tool][0]
+        name = tr(TOOLS[self.tool][0])
         world = self.world
-        seed = f'seed {world.seed}' + (f' (map of the seed, {self.generated} humans placed)' if self.generated is not None else '')
+        seed = tr('seed {seed}', seed=world.seed)
+
+        if self.generated is not None:
+            seed += ' ' + tr('(map of the seed, {count} humans placed)', count=self.generated)
         lines = [
-            (f'Map editor · {seed}', TEXT_COLOR),
-            (f'tool: {name} · brush {BRUSHES[self.brush]} · {len(world.humans)} humans · {len(world.resources)} resources', TEXT_COLOR),
-            ('1 grass 2 dirt 3 water 4 tree 5 stone 6 green wheat 7 ripe wheat 8 flower 9 human 0 eraser', HINT_COLOR),
-            ('left click paints · right click erases · B brush · WASD move · Ctrl+S save · Enter play · Esc menu', HINT_COLOR),
+            (tr('Map editor · {seed}', seed=seed), TEXT_COLOR),
+            (tr(
+                'tool: {tool} · brush {brush} · {humans} humans · {resources} resources',
+                tool=name, brush=BRUSHES[self.brush], humans=len(world.humans), resources=len(world.resources)
+            ), TEXT_COLOR),
+            (tr('1 grass 2 dirt 3 water 4 tree 5 stone 6 green wheat 7 ripe wheat 8 flower 9 human 0 eraser'), HINT_COLOR),
+            (tr('left click paints · right click erases · B brush · WASD move · Ctrl+S save · Enter play · Esc menu'), HINT_COLOR),
         ]
 
         if self.selected is not None:
             human = self.selected
             lines.append((
-                f'human {human.id}: {human.sex.value} · ambition {human.ambition:.2f} · strength {human.strength:.2f}',
+                tr(
+                    'human {id}: {sex} · ambition {ambition} · strength {strength}',
+                    id=human.id, sex=human.sex.value, ambition=f'{human.ambition:.2f}', strength=f'{human.strength:.2f}'
+                ),
                 TEXT_COLOR
             ))
-            lines.append(('X sex · J/K ambition · N/M strength · Delete remove', HINT_COLOR))
+            lines.append((tr('X sex · J/K ambition · N/M strength · Delete remove'), HINT_COLOR))
 
         if self.naming is not None and self.message:
             lines.append((self.message, ERROR_COLOR))
 
         if self.naming is not None:
             cursor = '_' if pygame.time.get_ticks() // 500 % 2 == 0 else ' '
-            lines.append((f'save as: {self.naming}{cursor}  (Enter save · Esc cancel)', TEXT_COLOR))
+            lines.append((tr('save as: {name}  (Enter save · Esc cancel)', name=self.naming + cursor), TEXT_COLOR))
         elif self.message:
             lines.append((self.message, HINT_COLOR))
 
         if not world.resources or not world.humans:
-            lines.append(('the map has no humans or no resources yet', ERROR_COLOR))
+            lines.append((tr('the map has no humans or no resources yet'), ERROR_COLOR))
 
         surfaces = [self.font.render(text, True, color).convert_alpha() for text, color in lines]
         width = max(surface.get_width() for surface in surfaces) + 16

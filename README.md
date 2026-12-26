@@ -16,8 +16,12 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Tests (no pygame needed):
+Tests:
 
 ```bash
 python -m unittest
 ```
+
+## License
+
+The source code is under the [MIT License](LICENSE). The art in `assets/` is not: its rights are reserved (see [assets/LICENSE](assets/LICENSE)).

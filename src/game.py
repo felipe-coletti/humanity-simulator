@@ -1,7 +1,10 @@
 import pygame
 
 import random
+import time
 
+from audio import Audio
+from i18n import _ as tr, set_language
 from interface.editor import Editor
 from interface.history_panel import HistoryPanel
 from interface.hud import HUD
@@ -17,7 +20,6 @@ from settings import (
     FPS,
     HUMAN_COUNT,
     MAX_DT,
-    SCREEN_SIZE,
     SCENARIOS_DIR,
     SCREEN_TITLE,
     TILE_SIZE,
@@ -28,6 +30,7 @@ from settings import (
 from simulation.world import generate_world
 from simulation.world.scenario import blank, build, capture, generate_scenario, load
 from simulation.world.history import History
+import storage
 
 
 ZOOM_IN_KEYS = (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS)
@@ -36,14 +39,12 @@ ZOOM_OUT_KEYS = (pygame.K_MINUS, pygame.K_KP_MINUS)
 
 class Game:
     def __init__(self):
-        self.window = pygame.display.set_mode(SCREEN_SIZE)
-
-        # Everything is drawn on this opaque frame and copied to the
-        # window once: on some systems the window keeps its own alpha,
-        # and text or sprites blitted onto it straight lose their
-        # transparency.
-        self.screen = pygame.Surface(self.window.get_size())
         pygame.display.set_caption(SCREEN_TITLE)
+        self.camera = None
+        self._apply_display()
+        self.audio = Audio()
+        self.audio.apply(storage.load_settings())
+        set_language(storage.load_settings()['language'])
 
         self.clock = pygame.time.Clock()
         self.running = True
@@ -51,7 +52,6 @@ class Game:
 
         self.sprites = Sprites()
         self.renderer = WorldRenderer(self.sprites)
-        self.camera = Camera(self.screen.get_size())
         self.rain = Rain(len(self.sprites.rain))
         self.hud = HUD()
         self.history_panel = HistoryPanel()
@@ -95,7 +95,9 @@ class Game:
             world, generated, name = blank(WORLD_WIDTH, WORLD_HEIGHT, random.randrange(2**32)), None, ''
 
         self.world = world
-        self.editor = Editor(world, SCENARIOS_DIR, generated, name)
+        # A map that comes with the game is saved as a map of the
+        # player's own.
+        self.editor = Editor(world, storage.maps_dir(), generated, name)
         self._watch()
 
     def play_editor(self):
@@ -129,17 +131,17 @@ class Game:
                 self.running = False
 
             elif self.menu is not None:
-                choice = self.menu.handle_event(event)
+                menu = self.menu
+                choice = menu.handle_event(event)
+
+                if menu.sound:
+                    self.audio.play(menu.sound)
+                    menu.sound = None
 
                 if choice is None:
                     continue
 
-                if choice[0] == 'play':
-                    self.new_world(*choice[1:])
-                elif choice[0] == 'edit':
-                    self.open_editor(*choice[1:])
-                elif choice[0] == 'quit':
-                    self.running = False
+                self._choose(choice)
 
             elif self.editor is not None:
                 if event.type == pygame.MOUSEWHEEL:
@@ -156,6 +158,7 @@ class Game:
                     self.play_editor()
                 elif action == 'menu':
                     self.editor = None
+                    self.world = None
                     self.menu = Menu(SCENARIOS_DIR)
 
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -170,7 +173,8 @@ class Game:
 
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
-                    self.running = False
+                    # The world waits behind the pause menu.
+                    self.menu = Menu(SCENARIOS_DIR, page='pause')
                 elif event.key == pygame.K_SPACE:
                     self.paused = not self.paused
                 elif event.key == pygame.K_i:
@@ -186,6 +190,88 @@ class Game:
                 elif event.key in ZOOM_OUT_KEYS:
                     self.camera.change_zoom(-1)
 
+    def _apply_display(self):
+        '''
+        Opens the window as the settings say: full screen at the
+        display's own size, or a window of the chosen size.
+        '''
+        settings = storage.load_settings()
+        self._display = (settings['fullscreen'], settings['window'])
+
+        if settings['fullscreen']:
+            self.window = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+        else:
+            self.window = pygame.display.set_mode(tuple(settings['window']))
+
+        # Everything is drawn on this opaque frame and copied to the
+        # window once: on some systems the window keeps its own alpha,
+        # and text or sprites blitted onto it straight lose their
+        # transparency.
+        self.screen = pygame.Surface(self.window.get_size())
+
+        # A new camera for the new size, keeping the zoom.
+        zoom = self.camera.zoom if self.camera is not None else None
+        self.camera = Camera(self.screen.get_size())
+
+        if zoom is not None:
+            self.camera.zoom = zoom
+
+    def _choose(self, choice):
+        what = choice[0]
+
+        if what == 'settings':
+            screen = storage.load_settings()
+            self.audio.apply(screen)
+            set_language(screen['language'])
+
+            if (screen['fullscreen'], screen['window']) != self._display:
+                self._apply_display()
+
+            return
+
+        if what == 'play':
+            self.new_world(*choice[1:])
+        elif what == 'edit':
+            self.open_editor(*choice[1:])
+        elif what == 'continue':
+            self._continue(choice[1])
+        elif what == 'save':
+            self._save(choice[1])
+        elif what == 'resume':
+            self.menu = None
+        elif what == 'main':
+            self.world = None
+            self.menu = Menu(SCENARIOS_DIR)
+        elif what == 'quit':
+            self.running = False
+
+    def _continue(self, path):
+        try:
+            world, history = storage.load_game(path)
+        except Exception:
+            self.menu.notice(tr('this game could not be opened'))
+            return
+
+        self.new_world(world=world)
+        self.history = history
+
+    def _save(self, path):
+        '''
+        Saves the game, as a new save or over the one at path, and goes
+        back to the pause menu.
+        '''
+        name = path.stem if path is not None else str(int(time.time() * 1000))
+        label = self.world.scenario or f'seed {self.world.seed}'
+
+        try:
+            storage.save_game(name, self.world, self.history, label)
+        except storage.LimitReached:
+            self.menu.notice(tr('{limit} games saved: choose one to replace, or delete one with Delete', limit=storage.LIMIT))
+            return
+
+        self.menu = Menu(SCENARIOS_DIR, page='pause')
+        self.menu.notice(tr('game saved'))
+
     def _click(self, position):
         '''
         Focuses on the living human under the cursor. Only clicking the
@@ -199,6 +285,13 @@ class Game:
             self.focus = None if clicked == self.focus else clicked
 
     def update(self, dt):
+        # The menu's track in the menus and the editor; in a world, the
+        # music of its seed, which goes on behind the pause menu.
+        in_world = self.world is not None and self.editor is None
+        self.audio.play_music(self.world.seed if in_world else 'menu')
+        self.audio.ambience(self.rain.active, in_world and self.menu is None)
+        self.audio.update(dt)
+
         if self.menu is not None:
             return
 
@@ -213,6 +306,7 @@ class Game:
             self.world.advance(dt)
             self.history.follow(self.world)
             self.rain.update(dt, self.camera)
+            self.audio.follow(self.world, self.camera)
 
     def draw(self):
         if self.menu is not None:

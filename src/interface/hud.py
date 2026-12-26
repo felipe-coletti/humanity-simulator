@@ -7,6 +7,7 @@ from rendering.territories import COLORS
 from simulation.humanity.territory.buildings import INSTITUTION_COST, STORE_COST, STORE_LIMIT
 from simulation.world.history import clock
 
+from i18n import _ as tr
 from settings import TEXT_COLOR
 
 
@@ -16,7 +17,7 @@ LINE_HEIGHT = 18
 
 PAUSED = 'Paused'
 
-CONTROLS = 'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · N new world · Esc quit'
+CONTROLS = 'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · N new world · Esc menu'
 
 BACKING_COLOR = (0, 0, 0, 120)
 TOOLTIP_LINE = 17
@@ -39,17 +40,17 @@ class HUD:
 
     def draw(self, screen, world, paused, mouse_pos, tile):
         scenario = f' + {world.scenario}' if world.scenario else ''
-        top = (
-            f'seed {world.seed}{scenario}'
-            f'   alive {sum(h.alive for h in world.humans)}/{len(world.humans)}'
-            f'   territories {len(world.territories)}'
+        top = tr(
+            'seed {seed}{scenario}   alive {alive}/{all}   territories {territories}',
+            seed=world.seed, scenario=scenario, alive=sum(h.alive for h in world.humans),
+            all=len(world.humans), territories=len(world.territories)
         )
         self._text(screen, top, (MARGIN, MARGIN))
-        self._text(screen, CONTROLS, (MARGIN, screen.get_height() - MARGIN - LINE_HEIGHT))
+        self._text(screen, tr(CONTROLS), (MARGIN, screen.get_height() - MARGIN - LINE_HEIGHT))
 
         if paused:
-            width = self.font.size(PAUSED)[0]
-            self._text(screen, PAUSED, (screen.get_width() - MARGIN - width, MARGIN))
+            width = self.font.size(tr(PAUSED))[0]
+            self._text(screen, tr(PAUSED), (screen.get_width() - MARGIN - width, MARGIN))
 
         self._tooltip(screen, world, mouse_pos, tile)
 
@@ -104,64 +105,68 @@ class HUD:
         territory and each human on it. A block starts with a title;
         a human's number takes its territory's color.
         '''
-        rows = [_title(f'Tile ({x}, {y})', (f' {world.terrain_at(x, y).value}', TEXT_COLOR))]
+        rows = [_title(tr('Tile ({x}, {y})', x=x, y=y), (' ' + tr(world.terrain_at(x, y).value), TEXT_COLOR))]
         node = world.resource_at(x, y)
 
         if node is not None:
-            rows.append(_title(node.kind.value.capitalize()))
+            name = tr(node.kind.value)
+            rows.append(_title(name[0].upper() + name[1:]))
 
             if node.growth:
-                rows.append(_row(f'stage {node.stage + 1} of {node.growth.stages}'))
+                rows.append(_row(tr('stage {stage} of {stages}', stage=node.stage + 1, stages=node.growth.stages)))
 
             if node.remaining is not None:
-                rows.append(_row(f'{node.remaining} left'))
+                rows.append(_row(tr('{count} left', count=node.remaining)))
 
         territory = world.territories.at(x, y)
 
         if territory is not None:
-            rows.append(_title('Territory of ruler ', _number(world, territory.owner)))
-            rows.append(_row(f'produces {", ".join(item.value for item in territory.items)}'))
+            rows.append(_title(tr('Territory of ruler '), _number(world, territory.owner)))
+            rows.append(_row(tr('produces {items}', items=', '.join(tr(item.value) for item in territory.items))))
 
             if territory.site is None:
-                rows.append(_row(f'store unbuilt: wood {territory.wood} of {STORE_COST}, keeps {STORE_LIMIT} gathered'))
+                rows.append(_row(tr('store unbuilt: wood {wood} of {cost}, keeps {limit} gathered', wood=territory.wood, cost=STORE_COST, limit=STORE_LIMIT)))
             else:
-                rows.append(_row('store built'))
-            stock = [f'{item.value} {count}' for item, count in territory.store.items()]
-            rows += _listed('store', stock or ['empty'])
+                rows.append(_row(tr('store built')))
+            stock = [f'{tr(item.value)} {count}' for item, count in territory.store.items()]
+            rows += _listed(tr('store'), stock or [tr('empty')])
             shown = accounts_at(world, territory)
 
             if shown:
-                rows += _listed('accounts', [f'#{id} {owed:+.1f}' for id, owed in shown])
+                rows += _listed(tr('accounts'), [f'#{id} {owed:+.1f}' for id, owed in shown])
 
         for human in world.humans_at(x, y):
             if not human.alive:
-                rows.append(_title('Human ', _number(world, human.id), (' dead', TEXT_COLOR)))
+                rows.append(_title(tr('Human '), _number(world, human.id), (tr(' dead'), TEXT_COLOR)))
                 continue
 
-            rows.append(_title('Human ', _number(world, human.id), *HUD._family(world, human)))
+            rows.append(_title(tr('Human '), _number(world, human.id), *HUD._family(world, human)))
             parents = HUD._parents(world, human)
 
             if parents:
                 rows.append(parents)
             rows.append(HUD._rank(world, human))
             rows.append(_row(human.activity))
-            rows.append(_row(f'satiety {human.satiety:.0f} · hydration {human.hydration:.0f}'))
-            carrying = [f'{item.value} {count}' for item, count in human.inventory.items()]
-            rows += _listed('carrying', carrying or ['nothing'])
-            rows.append(_row(f'strength {human.fighting_strength():.2f} · ambition {human.ambition:.2f} · hardship {human.hardship:.2f}'))
+            rows.append(_row(tr('satiety {satiety} · hydration {hydration}', satiety=f'{human.satiety:.0f}', hydration=f'{human.hydration:.0f}')))
+            carrying = [f'{tr(item.value)} {count}' for item, count in human.inventory.items()]
+            rows += _listed(tr('carrying'), carrying or [tr('nothing')])
+            rows.append(_row(tr(
+                'strength {strength} · ambition {ambition} · hardship {hardship}',
+                strength=f'{human.fighting_strength():.2f}', ambition=f'{human.ambition:.2f}', hardship=f'{human.hardship:.2f}'
+            )))
 
         return rows
 
     @staticmethod
     def _prices(world):
         if world.institution is None:
-            source = 'prices by force'
+            source = tr('prices by force')
         elif not world.institution.built:
-            source = 'prices by force, institution unbuilt'
+            source = tr('prices by force, institution unbuilt')
         else:
-            source = f'prices by scarcity, institution since {clock(world.institution.founded_at)}'
+            source = tr('prices by scarcity, institution since {time}', time=clock(world.institution.founded_at))
 
-        prices = ' · '.join(f'{item.value} {price:.2f}'.rstrip('0').rstrip('.') for item, price in price_list(world).items())
+        prices = ' · '.join(f'{tr(item.value)} {price:.2f}'.rstrip('0').rstrip('.') for item, price in price_list(world).items())
 
         return f'{source}: {prices}'
 
@@ -171,16 +176,16 @@ class HUD:
         Sex, childhood, pregnancy and heir, beside the human's number,
         as colored pieces.
         '''
-        pieces = [(f' ({human.sex.value})', TEXT_COLOR)]
+        pieces = [(f' ({tr(human.sex.value)})', TEXT_COLOR)]
 
         if human.child:
-            pieces.append((', child', TEXT_COLOR))
+            pieces.append((tr(', child'), TEXT_COLOR))
 
         if human.pregnant:
-            pieces.append((', pregnant', TEXT_COLOR))
+            pieces.append((tr(', pregnant'), TEXT_COLOR))
 
         if human.heir is not None:
-            pieces += [(', heir ', TEXT_COLOR), _number(world, human.heir)]
+            pieces += [(tr(', heir '), TEXT_COLOR), _number(world, human.heir)]
 
         return pieces
 
@@ -193,35 +198,36 @@ class HUD:
         if human.mother is None:
             return None
 
-        relation = 'son' if human.sex.value == 'male' else 'daughter'
-        pieces = [(f'{INDENT}{relation} of ', TEXT_COLOR), *_parent(world, human.mother)]
+        relation = tr('son of ') if human.sex.value == 'male' else tr('daughter of ')
+        pieces = [(INDENT + relation, TEXT_COLOR), *_parent(world, human.mother)]
 
         if human.father is not None:
-            pieces += [(' and ', TEXT_COLOR), *_parent(world, human.father)]
+            pieces += [(tr(' and '), TEXT_COLOR), *_parent(world, human.father)]
 
         return tuple(pieces)
 
     @staticmethod
     def _disobedience(world):
-        return (
-            f'rules broken {world.broken_rules} · workers caught {world.caught}'
-            f' · secret trades {world.secret_trades} · secret buys {world.secret_buys}'
-            f' · thefts {world.thefts} (caught {world.thieves_caught})'
+        return tr(
+            'rules broken {broken} · workers caught {caught} · secret trades {trades} · secret buys {buys} · thefts {thefts} (caught {thieves})',
+            broken=world.broken_rules, caught=world.caught, trades=world.secret_trades,
+            buys=world.secret_buys, thefts=world.thefts, thieves=world.thieves_caught
         )
 
     @staticmethod
     def _credit(world):
-        keeper = 'per store' if world.financial is None else f'by the institution since {clock(world.financial)}'
+        keeper = tr('per store') if world.financial is None else tr('by the institution since {time}', time=clock(world.financial))
 
-        return f'credit {keeper} · debtors {debtors(world)} · defaults {world.defaults}'
+        return tr('credit {keeper} · debtors {debtors} · defaults {defaults}', keeper=keeper, debtors=debtors(world), defaults=world.defaults)
 
     @staticmethod
     def _society(world):
-        monopoly = 'no bread monopoly' if world.bread_monopoly is None else f'bread monopoly since {clock(world.bread_monopoly)}'
+        monopoly = tr('no bread monopoly') if world.bread_monopoly is None else tr('bread monopoly since {time}', time=clock(world.bread_monopoly))
 
-        return (
-            f'{monopoly} · conflicts {world.conflicts} · owners changed {world.owners_changed}'
-            f' · guards {sum(1 for human in world.humans if human.alive and human.guard)}'
+        return tr(
+            '{monopoly} · conflicts {conflicts} · owners changed {owners} · guards {guards}',
+            monopoly=monopoly, conflicts=world.conflicts, owners=world.owners_changed,
+            guards=sum(1 for human in world.humans if human.alive and human.guard)
         )
 
     @staticmethod
@@ -229,20 +235,20 @@ class HUD:
         territory = world.territories.of(human.id)
 
         if territory is not None:
-            return _row('ruler')
+            return _row(tr('ruler'))
 
         if human.guard:
-            return _row('guard of ruler ', _number(world, human.employer))
+            return _row(tr('guard of ruler '), _number(world, human.employer))
 
         if human.employer is not None:
-            defiant = ', defiant' if human.defiant else ''
+            defiant = tr(', defiant') if human.defiant else ''
 
-            return _row('works for ruler ', _number(world, human.employer), (defiant, TEXT_COLOR))
+            return _row(tr('works for ruler '), _number(world, human.employer), (defiant, TEXT_COLOR))
 
         if human.aspiring:
-            return _row('free, aspiring')
+            return _row(tr('free, aspiring'))
 
-        return _row('free')
+        return _row(tr('free'))
 
     def _text(self, screen, text, position, font=None, color=TEXT_COLOR):
         if not text:
@@ -270,27 +276,27 @@ def info_sections(world, camera, rain):
     institution = world.institution
 
     if institution is None:
-        source = ['by force']
+        source = [tr('by force')]
     elif not institution.built:
         owed = ', '.join(f'#{id} {units}' for id, units in sorted(institution.owed.items()) if units)
         source = [
-            'by force', f'institution founded {clock(institution.founded_at)}',
-            f'building: wood {institution.wood} of {INSTITUTION_COST}', f'owed: {owed or "none"}'
+            tr('by force'), tr('institution founded {time}', time=clock(institution.founded_at)),
+            tr('building: wood {wood} of {cost}', wood=institution.wood, cost=INSTITUTION_COST), tr('owed: {owed}', owed=owed or tr('none'))
         ]
     else:
-        source = ['by scarcity', f'institution since {clock(institution.founded_at)}']
+        source = [tr('by scarcity'), tr('institution since {time}', time=clock(institution.founded_at))]
 
     return [
-        ('World', [
-            f'time {clock(world.time)}',
-            f'zoom {camera.zoom}x{" · rain" if rain else ""}',
-            f'workers {sum(h.employer is not None for h in alive)}',
-            f'trades {world.trades} · births {world.births}'
+        (tr('World'), [
+            tr('time {time}', time=clock(world.time)),
+            tr('zoom {zoom}x', zoom=camera.zoom) + (' · ' + tr('rain') if rain else ''),
+            tr('workers {count}', count=sum(h.employer is not None for h in alive)),
+            tr('trades {trades} · births {births}', trades=world.trades, births=world.births)
         ]),
-        ('Prices', [*source, *(' · '.join(group) for group in _groups(items.split(' · '), 3))]),
-        ('Society', HUD._society(world).split(' · ')),
-        ('Disobedience', HUD._disobedience(world).split(' · ')),
-        ('Credit', HUD._credit(world).split(' · '))
+        (tr('Prices'), [*source, *(' · '.join(group) for group in _groups(items.split(' · '), 3))]),
+        (tr('Society'), HUD._society(world).split(' · ')),
+        (tr('Disobedience'), HUD._disobedience(world).split(' · ')),
+        (tr('Credit'), HUD._credit(world).split(' · '))
     ]
 
 
@@ -340,6 +346,6 @@ def _number(world, id):
 
 def _parent(world, id):
     parent = next((h for h in world.humans if h.id == id), None)
-    sex = f' ({parent.sex.value})' if parent is not None else ''
+    sex = f' ({tr(parent.sex.value)})' if parent is not None else ''
 
     return _number(world, id), (sex, TEXT_COLOR)

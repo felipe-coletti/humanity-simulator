@@ -5,6 +5,7 @@ split by subject into the classes it inherits from.
 
 from dataclasses import dataclass, field
 
+from i18n import _
 from simulation.humanity.economy import Inventory, Item
 from simulation.world.crafting import can_craft
 from simulation.agents.needs import Needs
@@ -192,73 +193,73 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
     @property
     def activity(self):
         if not self.alive:
-            return 'dead'
+            return _('dead')
 
         if self.goal is Goal.GATHER and self.restocking and self.employer is not None:
-            verb = 'working' if self.working else 'going to work'
+            text = 'working ({item})' if self.working else 'going to work ({item})'
 
-            return f'{verb} ({self.target_item.value})'
+            return _(text, item=self.target_item.value)
 
         if self.goal is Goal.GATHER:
-            verb = 'gathering' if self.working else 'going to gather'
+            text = 'gathering {item}' if self.working else 'going to gather {item}'
 
-            return f'{verb} {self.target_item.value}'
+            return _(text, item=self.target_item.value)
 
         if self.goal is Goal.CRAFT and self.bake_for is not None:
-            return 'baking bread for the store'
+            return _('baking bread for the store')
 
         if self.goal is Goal.CRAFT:
-            return f'making {self.target_item.value}'
+            return _('making {item}', item=self.target_item.value)
 
         if self.goal is Goal.PLANT:
-            return 'going to plant wheat'
+            return _('going to plant wheat')
 
         if self.goal is Goal.WAIT:
-            return f'waiting for {self.target_item.value} to ripen'
+            return _('waiting for {item} to ripen', item=self.target_item.value)
 
         if self.goal is Goal.SEEDS:
-            return f'going to buy seeds from human {self.trade_with}'
+            return _('going to buy seeds from human {id}', id=self.trade_with)
 
         if self.goal is Goal.SECRET:
-            return f'going to trade in secret with human {self.trade_with}'
+            return _('going to trade in secret with human {id}', id=self.trade_with)
 
         if self.goal is Goal.COLLECT:
-            return f'going to collect a debt from human {self.collect_from}'
+            return _('going to collect a debt from human {id}', id=self.collect_from)
 
         if self.goal is Goal.SMUGGLE:
-            return f'going to buy {self.target_item.value} in secret'
+            return _('going to buy {item} in secret', item=self.target_item.value)
 
         if self.goal is Goal.ARM:
-            return f'going to buy {self.target_item.value} for a spear'
+            return _('going to buy {item} for a spear', item=self.target_item.value)
 
         if self.goal is Goal.GATHER and self.stealing:
-            return f'going to steal {self.target_item.value}'
+            return _('going to steal {item}', item=self.target_item.value)
 
         if self.goal is Goal.ESCORT:
-            return f'escorting human {self.employer}'
+            return _('escorting human {id}', id=self.employer)
 
         if self.goal is Goal.CHALLENGE:
-            return f'going to challenge human {self.rival}'
+            return _('going to challenge human {id}', id=self.rival)
 
         if self.goal is Goal.CLAIM:
-            verb = 'going to extend over' if self.expanding else 'going to claim'
+            text = 'going to extend over {item}' if self.expanding else 'going to claim {item}'
 
-            return f'{verb} {self.target_item.value}'
+            return _(text, item=self.target_item.value)
 
         if self.goal is Goal.TRADE:
-            return f'going to buy {self.target_item.value}'
+            return _('going to buy {item}', item=self.target_item.value)
 
         if self.goal is Goal.HOME:
             if self.fetch_payment is not None:
-                return 'going home for goods to trade'
+                return _('going home for goods to trade')
 
-            return 'going home' if self.employer is None else 'going to the ruler\'s store'
+            return _('going home') if self.employer is None else _("going to the ruler's store")
 
         if self.goal is Goal.JOIN:
-            return 'going to offer work'
+            return _('going to offer work')
 
 
-        return self.goal.value
+        return _(self.goal.value)
 
     @property
     def armed(self):

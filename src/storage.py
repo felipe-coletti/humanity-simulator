@@ -165,6 +165,7 @@ DEFAULT_SETTINGS = {
     'volume': 1.0,
     'effects': 1.0,
     'music': 1.0,
+    'music_on': True,
     'language': 'en'
 }
 

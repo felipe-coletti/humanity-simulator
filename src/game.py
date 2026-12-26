@@ -3,6 +3,7 @@ import pygame
 import random
 import time
 
+from audio import Audio
 from interface.editor import Editor
 from interface.history_panel import HistoryPanel
 from interface.hud import HUD
@@ -40,6 +41,8 @@ class Game:
         pygame.display.set_caption(SCREEN_TITLE)
         self.camera = None
         self._apply_display()
+        self.audio = Audio()
+        self.audio.apply(storage.load_settings())
 
         self.clock = pygame.time.Clock()
         self.running = True
@@ -126,7 +129,12 @@ class Game:
                 self.running = False
 
             elif self.menu is not None:
-                choice = self.menu.handle_event(event)
+                menu = self.menu
+                choice = menu.handle_event(event)
+
+                if menu.sound:
+                    self.audio.play(menu.sound)
+                    menu.sound = None
 
                 if choice is None:
                     continue
@@ -211,6 +219,7 @@ class Game:
 
         if what == 'settings':
             screen = storage.load_settings()
+            self.audio.apply(screen)
 
             if (screen['fullscreen'], screen['window']) != self._display:
                 self._apply_display()
@@ -273,6 +282,13 @@ class Game:
             self.focus = None if clicked == self.focus else clicked
 
     def update(self, dt):
+        # The menu's track in the menus and the editor; in a world, the
+        # music of its seed, which goes on behind the pause menu.
+        in_world = self.world is not None and self.editor is None
+        self.audio.play_music(self.world.seed if in_world else 'menu')
+        self.audio.ambience(self.rain.active, in_world and self.menu is None)
+        self.audio.update(dt)
+
         if self.menu is not None:
             return
 
@@ -287,6 +303,7 @@ class Game:
             self.world.advance(dt)
             self.history.follow(self.world)
             self.rain.update(dt, self.camera)
+            self.audio.follow(self.world, self.camera)
 
     def draw(self):
         if self.menu is not None:

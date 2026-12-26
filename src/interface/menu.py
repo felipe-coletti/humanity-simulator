@@ -93,6 +93,9 @@ class Menu:
         self.rects = []
         self.settings = storage.load_settings()
         self.back = {}
+
+        # The effect the last event calls for, taken by the game.
+        self.sound = None
         self.open(page)
 
     def open(self, page):
@@ -138,7 +141,8 @@ class Menu:
                 Item('Window size', 'setting', setting='window', enabled=not self.settings['fullscreen']),
                 Item('Volume', 'setting', setting='volume'),
                 Item('Effects', 'setting', setting='effects'),
-                Item('Music', 'setting', setting='music'),
+                Item('Music', 'setting', setting='music_on'),
+                Item('Music volume', 'setting', setting='music', enabled=self.settings['music_on']),
                 Item('Language', 'setting', setting='language')
             ]
 
@@ -206,9 +210,12 @@ class Menu:
         if index != self.selected:
             self.selected = index
             self.deleting = None
+            self.sound = 'move'
 
     def _key(self, event):
         if event.key == pygame.K_ESCAPE:
+            self.sound = 'back'
+
             if self.page == 'main':
                 return ('quit',)
 
@@ -282,6 +289,7 @@ class Menu:
 
         item = self.items[self.selected]
         seed = int(self.seed) if self.seed else None
+        self.sound = 'choose'
 
         if not item.enabled:
             if item.action == 'save new':
@@ -346,7 +354,7 @@ class Menu:
         settings = self.settings
         key = item.setting
 
-        if key == 'fullscreen':
+        if key in ('fullscreen', 'music_on'):
             settings[key] = not settings[key]
         elif key == 'window':
             sizes = [list(size) for size in storage.WINDOW_SIZES]
@@ -380,6 +388,8 @@ class Menu:
 
             if item.setting == 'fullscreen':
                 shown = 'Fullscreen' if value else 'Window'
+            elif item.setting == 'music_on':
+                shown = 'On' if value else 'Off'
             elif item.setting == 'window':
                 shown = f'{value[0]} × {value[1]}'
             elif item.setting == 'language':

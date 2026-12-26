@@ -6,6 +6,7 @@ from settings import TEXT_COLOR
 from simulation.agents.common import STRENGTH_RANGE, Sex
 from simulation.world import ResourceKind, Terrain
 from simulation.world.scenario import erase, paint, place, place_human, remove_human, save
+import storage
 
 
 PANEL_COLOR = (0, 0, 0, 170)
@@ -127,6 +128,8 @@ class Editor:
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.naming.isdigit():
             # A name of digits only would read as a seed in the menu.
             self.message = 'a name needs a letter: digits alone are a seed'
+        elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.naming and not storage.room_for(self.scenarios_dir, self.naming, '.json'):
+            self.message = f'{storage.LIMIT} maps saved: save over one of them, or delete one in Create a custom map'
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.naming:
             self.name = self.naming
             self.naming = None

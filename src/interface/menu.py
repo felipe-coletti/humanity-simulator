@@ -1,8 +1,10 @@
+import time
 from pathlib import Path
 
 import pygame
 
 from settings import SCREEN_TITLE
+import storage
 
 
 # White and black, like the observer.
@@ -11,94 +13,158 @@ MENU_TEXT_COLOR = (0, 0, 0)
 HINT_COLOR = (110, 110, 110)
 ERROR_COLOR = (170, 40, 40)
 SELECTED_COLOR = (225, 225, 225)
+DISABLED_COLOR = (170, 170, 170)
 
 # Digits a seed may have.
 SEED_DIGITS = 9
 
-# Saved maps listed at once; the list scrolls with the selection.
-MAP_ROWS = 8
+# Rows of a list shown at once; the list scrolls with the selection.
+LIST_ROWS = 8
 
 ROW_HEIGHT = 30
+
+TITLES = {
+    'main': SCREEN_TITLE,
+    'continue': 'Continue',
+    'new': 'New game',
+    'create': 'Create a custom map',
+    'pause': 'Paused',
+    'save': 'Save game'
+}
+
+# Esc goes back to these pages; on main it quits, on pause it resumes.
+BACK = {'continue': 'main', 'new': 'main', 'create': 'main', 'save': 'pause'}
+
+
+def clock(seconds):
+    seconds = int(seconds)
+
+    return f'{seconds // 3600}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}'
 
 
 class Item:
     '''
-    A line of a menu screen: a button, the seed field, or a saved map.
+    A line of a menu page: a button, the seed field, or an entry of a
+    list (a map or a saved game).
     '''
 
-    def __init__(self, label, action, field=False, map=None):
+    def __init__(self, label, action, field=False, path=None, listed=False, deletable=False, enabled=True):
         self.label = label
         self.action = action
         self.field = field
-        self.map = map
+        self.path = path
+        self.listed = listed
+        self.deletable = deletable
+        self.enabled = enabled
 
 
 class Menu:
     '''
-    The menus before a world: the main menu (Play, Create a custom map,
-    Quit); Play, with a seed, typed in or left empty for a random one, and
-    the maps saved in the editor; and Create, starting the editor on a map
-    of grass, on a seed's map or on a saved map. Mouse or keyboard: arrows
-    and Enter, Esc going back.
+    The menus. Main: Continue, New game, Create a custom map, Quit.
+    Continue lists the saved games; New game has a seed, typed in or left
+    empty for a random one, apart from the maps; Create starts the editor
+    on a map of grass, a seed's map or a map. In a game, Esc opens the
+    pause menu: Resume, Save game, Main menu, Quit. Delete, pressed twice,
+    deletes a saved game or a custom map. Mouse or keyboard: arrows and
+    Enter, Esc going back.
 
-    handle_event returns what was chosen, or None:
-      ('play', seed, map) and ('edit', seed, map), map a saved map's
-      path, and both seed and map None for a random seed or, editing, a
-      map of grass; or ('quit',).
+    handle_event returns what was chosen, or None: ('continue', path),
+    ('play', seed, map), ('edit', seed, map), ('save', path or None),
+    ('resume',), ('main',) or ('quit',). A map is a path; seed and map
+    both None are a random seed or, editing, a map of grass.
     '''
 
-    def __init__(self, scenarios_dir):
+    def __init__(self, scenarios_dir, page='main'):
         self.title_font = pygame.font.Font(None, 56)
         self.heading_font = pygame.font.Font(None, 26)
         self.font = pygame.font.Font(None, 30)
         self.small_font = pygame.font.Font(None, 22)
         self.scenarios_dir = Path(scenarios_dir)
-        self.page = 'main'
         self.seed = ''
-        self.error = ''
-        self.selected = 0
-        self.top = 0
         self.rects = []
-
-    @property
-    def maps(self):
-        return sorted(self.scenarios_dir.glob('*.json'), key=lambda path: path.stem)
-
-    @property
-    def items(self):
-        if self.page == 'main':
-            return [
-                Item('Play', 'play page'),
-                Item('Create a custom map', 'create page'),
-                Item('Quit', 'quit')
-            ]
-
-        if self.page == 'play':
-            return [Item('Seed', 'play seed', field=True)] + [Item(path.stem, 'play map', map=path) for path in self.maps]
-
-        return [
-            Item('Map of grass', 'edit grass'),
-            Item('Map of a seed', 'edit seed', field=True)
-        ] + [Item(path.stem, 'edit map', map=path) for path in self.maps]
+        self.open(page)
 
     def open(self, page):
         self.page = page
         self.selected = 0
         self.top = 0
         self.error = ''
+        self.deleting = None
+        self._items = None
+
+    # The maps that come with the game, then the player's own.
+    def _maps(self):
+        built_in = sorted(self.scenarios_dir.glob('*.json'), key=lambda path: path.stem)
+
+        return [(path, False) for path in built_in] + [(path, True) for path in storage.custom_maps()]
+
+    @property
+    def items(self):
+        if self._items is None:
+            self._items = self._build()
+
+        return self._items
+
+    def _build(self):
+        page = self.page
+
+        if page == 'main':
+            return [
+                Item('Continue', 'page continue', enabled=bool(storage.saves())),
+                Item('New game', 'page new'),
+                Item('Create a custom map', 'page create'),
+                Item('Quit', 'quit')
+            ]
+
+        if page == 'pause':
+            return [
+                Item('Resume', 'resume'),
+                Item('Save game', 'page save'),
+                Item('Main menu', 'main'),
+                Item('Quit', 'quit')
+            ]
+
+        if page == 'continue':
+            return [self._save_item(save, 'continue') for save in storage.saves()]
+
+        if page == 'save':
+            saves = storage.saves()
+
+            return [Item('New save', 'save new', enabled=len(saves) < storage.LIMIT)] + [
+                self._save_item(save, 'save over') for save in saves
+            ]
+
+        maps = [
+            Item(path.stem + ('' if custom else '  (comes with the game)'), f'{page} map', path=path, listed=True, deletable=custom)
+            for path, custom in self._maps()
+        ]
+
+        if page == 'new':
+            return [Item('Seed', 'new seed', field=True)] + maps
+
+        return [Item('Map of grass', 'create grass'), Item('Map of a seed', 'create seed', field=True)] + maps
+
+    def _save_item(self, save, action):
+        when = time.strftime('%Y-%m-%d %H:%M', time.localtime(save.saved_at))
+        label = f'{save.label} · {clock(save.time)} · saved {when}'
+
+        if not save.readable:
+            label += '  (another version)'
+
+        return Item(label, action, path=save.path, listed=True, deletable=True, enabled=save.readable or action == 'save over')
 
     def handle_event(self, event):
         if event.type == pygame.MOUSEMOTION:
             hovered = self._item_at(event.pos)
 
             if hovered is not None:
-                self.selected = hovered
+                self._select(hovered)
 
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             clicked = self._item_at(event.pos)
 
             if clicked is not None:
-                self.selected = clicked
+                self._select(clicked)
                 return self._activate()
 
         elif event.type == pygame.MOUSEWHEEL:
@@ -109,12 +175,20 @@ class Menu:
 
         return None
 
+    def _select(self, index):
+        if index != self.selected:
+            self.selected = index
+            self.deleting = None
+
     def _key(self, event):
         if event.key == pygame.K_ESCAPE:
             if self.page == 'main':
                 return ('quit',)
 
-            self.open('main')
+            if self.page == 'pause':
+                return ('resume',)
+
+            self.open(BACK[self.page])
             return None
 
         if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
@@ -122,6 +196,10 @@ class Menu:
 
         if event.key in (pygame.K_UP, pygame.K_DOWN):
             self._move(1 if event.key == pygame.K_DOWN else -1)
+            return None
+
+        if event.key == pygame.K_DELETE:
+            self._delete()
             return None
 
         # Typing a seed goes to the seed field from anywhere on the page.
@@ -132,44 +210,101 @@ class Menu:
 
         if event.key == pygame.K_BACKSPACE:
             self.seed = self.seed[:-1]
-            self.selected = fields[0]
+            self._select(fields[0])
         elif event.unicode.isdigit() and len(self.seed) < SEED_DIGITS:
             self.seed += event.unicode
-            self.selected = fields[0]
+            self._select(fields[0])
 
         self.error = ''
 
         return None
 
+    def _delete(self):
+        '''
+        Deletes the selected saved game or custom map on a second press.
+        '''
+        if not self.items:
+            return
+
+        item = self.items[self.selected]
+
+        if not item.deletable:
+            return
+
+        if self.deleting != self.selected:
+            self.deleting = self.selected
+            self.error = f'press Delete again to delete {item.label.split(" · ")[0]}'
+            return
+
+        storage.delete(item.path)
+        self.error = ''
+        self.deleting = None
+        self._items = None
+        self.selected = min(self.selected, max(0, len(self.items) - 1))
+
     def _move(self, step):
-        self.selected = max(0, min(len(self.items) - 1, self.selected + step))
+        if self.items:
+            self._select(max(0, min(len(self.items) - 1, self.selected + step)))
 
     def _activate(self):
+        if not self.items:
+            return None
+
         item = self.items[self.selected]
         seed = int(self.seed) if self.seed else None
 
-        if item.action == 'play page':
-            self.open('play')
-        elif item.action == 'create page':
-            self.open('create')
-        elif item.action == 'quit':
-            return ('quit',)
-        elif item.action == 'play seed':
+        if not item.enabled:
+            if item.action == 'save new':
+                self.error = f'{storage.LIMIT} games saved: choose one to replace, or delete one with Delete'
+            elif item.action == 'continue':
+                self.error = 'this game was saved by another version and cannot be opened'
+
+            return None
+
+        if item.action.startswith('page '):
+            self.open(item.action[5:])
+            return None
+
+        if item.action in ('quit', 'resume', 'main'):
+            return (item.action,)
+
+        if item.action == 'continue':
+            return ('continue', item.path)
+
+        if item.action == 'save new':
+            return ('save', None)
+
+        if item.action == 'save over':
+            if self.deleting != ('over', self.selected):
+                self.deleting = ('over', self.selected)
+                self.error = 'press Enter again to save over this game'
+                return None
+
+            return ('save', item.path)
+
+        if item.action == 'new seed':
             return ('play', seed, None)
-        elif item.action == 'play map':
-            return ('play', None, item.map)
-        elif item.action == 'edit grass':
+
+        if item.action == 'new map':
+            return ('play', None, item.path)
+
+        if item.action == 'create grass':
             return ('edit', None, None)
-        elif item.action == 'edit seed':
+
+        if item.action == 'create seed':
             if seed is None:
                 self.error = 'type a seed first'
                 return None
 
             return ('edit', seed, None)
-        elif item.action == 'edit map':
-            return ('edit', None, item.map)
+
+        if item.action == 'create map':
+            return ('edit', None, item.path)
 
         return None
+
+    def notice(self, text):
+        self.error = text
 
     def _item_at(self, position):
         for index, rect in self.rects:
@@ -184,7 +319,7 @@ class Menu:
 
         cursor = '_' if pygame.time.get_ticks() // 500 % 2 == 0 else ' '
 
-        if self.page == 'play':
+        if self.page == 'new':
             return f'Seed: {self.seed}{cursor}' + ('' if self.seed else '  (empty for a random one)')
 
         return f'Map of a seed: {self.seed}{cursor}'
@@ -195,42 +330,43 @@ class Menu:
         items = self.items
         self.rects = []
 
-        title = {'main': SCREEN_TITLE, 'play': 'Play', 'create': 'Create a custom map'}[self.page]
-        self._text(screen, self.title_font, title, MENU_TEXT_COLOR, (width // 2, 90))
+        self._text(screen, self.title_font, TITLES[self.page], MENU_TEXT_COLOR, (width // 2, 90))
         y = 170
 
-        # Buttons first, then the saved maps under a heading of their
-        # own, scrolled to keep the selection in view.
-        buttons = [i for i, item in enumerate(items) if item.map is None]
-        maps = [i for i, item in enumerate(items) if item.map is not None]
+        # Buttons first, then the list under a heading of its own,
+        # scrolled to keep the selection in view.
+        buttons = [i for i, item in enumerate(items) if not item.listed]
+        listed = [i for i, item in enumerate(items) if item.listed]
 
         for index in buttons:
             y = self._row(screen, index, items[index], width, y)
 
-        if self.page != 'main':
+        if self.page in ('new', 'create', 'continue', 'save'):
             y += 14
-            heading = 'Saved maps' if maps else 'Saved maps: none yet'
-            self._text(screen, self.heading_font, heading, HINT_COLOR, (width // 2, y + ROW_HEIGHT // 2))
+            name = 'Maps' if self.page in ('new', 'create') else 'Saved games'
+            self._text(screen, self.heading_font, name if listed else f'{name}: none yet', HINT_COLOR, (width // 2, y + ROW_HEIGHT // 2))
             y += ROW_HEIGHT
 
-            if self.selected in maps:
-                position = maps.index(self.selected)
-                self.top = min(max(self.top, position - MAP_ROWS + 1), position)
+            if self.selected in listed:
+                position = listed.index(self.selected)
+                self.top = min(max(self.top, position - LIST_ROWS + 1), position)
 
-            for index in maps[self.top:self.top + MAP_ROWS]:
+            for index in listed[self.top:self.top + LIST_ROWS]:
                 y = self._row(screen, index, items[index], width, y)
 
-        hint = 'click or arrows and Enter · Esc ' + ('quit' if self.page == 'main' else 'back')
+        back = {'main': 'quit', 'pause': 'resume'}.get(self.page, 'back')
+        hint = f'click or arrows and Enter · Delete deletes · Esc {back}'
         self._text(screen, self.small_font, self.error, ERROR_COLOR, (width // 2, height - 70))
         self._text(screen, self.small_font, hint, HINT_COLOR, (width // 2, height - 40))
 
     def _row(self, screen, index, item, width, y):
-        rect = pygame.Rect(width // 2 - 200, y, 400, ROW_HEIGHT)
+        rect = pygame.Rect(width // 2 - 300, y, 600, ROW_HEIGHT)
 
         if index == self.selected:
             pygame.draw.rect(screen, SELECTED_COLOR, rect)
 
-        self._text(screen, self.font, self._label(item), MENU_TEXT_COLOR, rect.center)
+        color = MENU_TEXT_COLOR if item.enabled else DISABLED_COLOR
+        self._text(screen, self.font, self._label(item), color, rect.center)
         self.rects.append((index, rect))
 
         return y + ROW_HEIGHT + 4

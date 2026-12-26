@@ -286,10 +286,11 @@ class Game:
 
     def update(self, dt):
         # The menu's track in the menus and the editor; in a world, the
-        # music of its seed, which goes on behind the pause menu.
+        # music of its seed, which goes on behind the pause menu and
+        # while the world is paused. The wind and the rain stop with it.
         in_world = self.world is not None and self.editor is None
         self.audio.play_music(self.world.seed if in_world else 'menu')
-        self.audio.ambience(self.rain.active, in_world and self.menu is None)
+        self.audio.ambience(self.rain.active, in_world and self.menu is None and not self.paused)
         self.audio.update(dt)
 
         if self.menu is not None:

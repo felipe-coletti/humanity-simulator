@@ -129,15 +129,17 @@ class Game:
                 self.running = False
 
             elif self.menu is not None:
-                if event.type == pygame.KEYDOWN:
-                    action = self.menu.handle_key(event)
+                choice = self.menu.handle_event(event)
 
-                    if action == 'start':
-                        self.new_world(self.menu.chosen_seed, self.menu.chosen_scenario)
-                    elif action == 'edit':
-                        self.open_editor(self.menu.chosen_seed, self.menu.chosen_scenario)
-                    elif action == 'quit':
-                        self.running = False
+                if choice is None:
+                    continue
+
+                if choice[0] == 'play':
+                    self.new_world(*choice[1:])
+                elif choice[0] == 'edit':
+                    self.open_editor(*choice[1:])
+                elif choice[0] == 'quit':
+                    self.running = False
 
             elif self.editor is not None:
                 if event.type == pygame.MOUSEWHEEL:

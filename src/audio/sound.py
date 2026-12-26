@@ -189,6 +189,9 @@ class Audio:
         self.last_work = 0.0
         self.clock = 0.0
 
+        # Whether the rain and the wind are meant to be heard.
+        self.ambient = {}
+
         if not self.enabled:
             return
 
@@ -259,11 +262,19 @@ class Audio:
         if not self.enabled:
             return
 
-        for channel, sound, on in ((self.rain_channel, self.rain, raining and outdoors), (self.wind_channel, self.wind, outdoors)):
-            if on and not channel.get_busy():
-                channel.play(sound, loops=-1, fade_ms=600)
-            elif not on and channel.get_busy():
-                channel.fadeout(600)
+        for name, channel, sound, on in (
+            ('rain', self.rain_channel, self.rain, raining and outdoors),
+            ('wind', self.wind_channel, self.wind, outdoors)
+        ):
+            # Only on a change: a fade asked again every frame would
+            # never end.
+            if on != self.ambient.get(name, False):
+                self.ambient[name] = on
+
+                if on:
+                    channel.play(sound, loops=-1, fade_ms=600)
+                else:
+                    channel.fadeout(600)
 
             channel.set_volume(self._level('effects'))
 

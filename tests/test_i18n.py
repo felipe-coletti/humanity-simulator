@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 import i18n
-from i18n import CONSTANTS, WORDS, Phrase, joined, render
+from i18n import CONSTANTS, FEMININE, WORDS, Phrase, joined, render
 
 
 SOURCE = Path(i18n.__file__).resolve().parent
@@ -53,10 +53,11 @@ class CatalogTest(unittest.TestCase):
 
             with self.subTest(language=language):
                 self.assertEqual(sorted(texts - set(catalog)), [])
-                self.assertEqual(sorted(set(catalog) - texts), [])
+                self.assertEqual(sorted(set(catalog) - texts - {text + FEMININE for text in texts}), [])
 
-                for english, translated in catalog.items():
-                    self.assertEqual(blanks(english), blanks(translated), english)
+                for key, translated in catalog.items():
+                    english = key.removesuffix(FEMININE)
+                    self.assertEqual(blanks(english), blanks(translated), key)
 
 
 class WordsTest(unittest.TestCase):
@@ -88,6 +89,14 @@ class RenderTest(unittest.TestCase):
         debt = Phrase('{debtor} defaulted on its debt to the store of {owner}.', debtor='#4', owner=Phrase('ruler {id}', id='#3'))
 
         self.assertEqual(render(debt, 'pt'), '#4 deu calote na dívida com o armazém do governante #3.')
+
+    def test_a_text_about_a_woman_takes_its_feminine_form(self):
+        ruler = Phrase('ruler {id}', feminine=True, id='#1')
+        built = Phrase('{debtor} defaulted on its debt to the store of {owner}.', debtor='#4', owner=ruler)
+
+        self.assertEqual(render(built, 'pt'), '#4 deu calote na dívida com o armazém da governante #1.')
+        self.assertEqual(render(Phrase('{challenger} challenged {who}.', challenger='#5', who=ruler), 'es'), '#5 desafió a la gobernante #1.')
+        self.assertEqual(render(ruler, 'en'), 'ruler #1')
 
     def test_names_are_listed(self):
         self.assertEqual(render(joined(['#1', '#2', '#3']), 'pt'), '#1, #2 e #3')

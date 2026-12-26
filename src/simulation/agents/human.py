@@ -5,7 +5,7 @@ split by subject into the classes it inherits from.
 
 from dataclasses import dataclass, field
 
-from i18n import _
+from i18n import _, she
 from simulation.humanity.economy import Inventory, Item
 from simulation.world.crafting import can_craft
 from simulation.agents.needs import Needs
@@ -206,7 +206,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
             return world.label(id) if world is not None else id
 
         if not self.alive:
-            return _('dead')
+            return _('dead', she(self))
 
         if self.goal is Goal.GATHER and self.restocking and self.employer is not None:
             text = 'working ({item})' if self.working else 'going to work ({item})'
@@ -266,7 +266,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
             if self.fetch_payment is not None:
                 return _('going home for goods to trade')
 
-            return _('going home') if self.employer is None else _("going to the ruler's store")
+            ruler = next((h for h in world.humans if h.id == self.employer), None) if world is not None else None
+
+            return _('going home') if self.employer is None else _("going to the ruler's store", she(ruler))
 
         if self.goal is Goal.JOIN:
             return _('going to offer work')

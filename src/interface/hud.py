@@ -7,7 +7,7 @@ from rendering.territories import COLORS
 from simulation.humanity.territory.buildings import INSTITUTION_COST, STORE_COST, STORE_LIMIT
 from simulation.world.history import clock
 
-from i18n import _ as tr
+from i18n import _ as tr, she
 from settings import TEXT_COLOR
 
 
@@ -121,7 +121,7 @@ class HUD:
         territory = world.territories.at(x, y)
 
         if territory is not None:
-            rows.append(_title(tr('Territory of ruler '), _number(world, territory.owner)))
+            rows.append(_title(tr('Territory of ruler ', _she(world, territory.owner)), _number(world, territory.owner)))
             rows.append(_row(tr('produces {items}', items=', '.join(tr(item.value) for item in territory.items))))
 
             if territory.site is None:
@@ -137,7 +137,7 @@ class HUD:
 
         for human in world.humans_at(x, y):
             if not human.alive:
-                rows.append(_title(tr('Human '), _number(world, human.id), (tr(' dead'), TEXT_COLOR)))
+                rows.append(_title(tr('Human '), _number(world, human.id), (tr(' dead', she(human)), TEXT_COLOR)))
                 continue
 
             rows.append(_title(tr('Human '), _number(world, human.id), *HUD._family(world, human)))
@@ -185,7 +185,7 @@ class HUD:
             pieces.append((tr(', pregnant'), TEXT_COLOR))
 
         if human.heir is not None:
-            pieces += [(tr(', heir '), TEXT_COLOR), _number(world, human.heir)]
+            pieces += [(tr(', heir ', _she(world, human.heir)), TEXT_COLOR), _number(world, human.heir)]
 
         return pieces
 
@@ -238,12 +238,12 @@ class HUD:
             return _row(tr('ruler'))
 
         if human.guard:
-            return _row(tr('guard of ruler '), _number(world, human.employer))
+            return _row(tr('guard of ruler ', _she(world, human.employer)), _number(world, human.employer))
 
         if human.employer is not None:
-            defiant = tr(', defiant') if human.defiant else ''
+            defiant = tr(', defiant', she(human)) if human.defiant else ''
 
-            return _row(tr('works for ruler '), _number(world, human.employer), (defiant, TEXT_COLOR))
+            return _row(tr('works for ruler ', _she(world, human.employer)), _number(world, human.employer), (defiant, TEXT_COLOR))
 
         if human.aspiring:
             return _row(tr('free, aspiring'))
@@ -342,6 +342,10 @@ def _number(world, id):
     color = COLORS[territory.id % len(COLORS)] if territory is not None else TEXT_COLOR
 
     return (world.label(id), color)
+
+
+def _she(world, id):
+    return she(next((h for h in world.humans if h.id == id), None))
 
 
 def _parent(world, id):

@@ -247,6 +247,17 @@ class Territories:
         for tile in tiles:
             self._by_tile[tile] = territory
 
+    def restore(self, owner, item, center, tiles):
+        '''
+        A territory as a map keeps it, on tiles of its own.
+        '''
+        territory = Territory(self._next_id, owner, item, center)
+        self._next_id += 1
+        self._territories.append(territory)
+        self._take(territory, set(tiles))
+
+        return territory
+
     def claim(self, owner, item, center, size=CLAIM_SIZE):
         '''
         Claims a square around the center. Returns the territory, or

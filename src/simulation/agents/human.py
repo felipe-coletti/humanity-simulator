@@ -159,6 +159,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
     # and when it grew up.
     sex: Sex = Sex.FEMALE
     mother: int | None = None
+
+    # The name the editor gave it, shown instead of its number.
+    display_name: str | None = None
     father: int | None = None
     born_at: float = 0.0
     grows_at: float | None = None
@@ -192,6 +195,16 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
 
     @property
     def activity(self):
+        return self.doing()
+
+    def doing(self, world=None):
+        '''
+        What it is doing, in words; with the world, the humans it names
+        are shown as the world shows them.
+        '''
+        def who(id):
+            return world.label(id) if world is not None else id
+
         if not self.alive:
             return _('dead')
 
@@ -218,13 +231,13 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
             return _('waiting for {item} to ripen', item=self.target_item.value)
 
         if self.goal is Goal.SEEDS:
-            return _('going to buy seeds from human {id}', id=self.trade_with)
+            return _('going to buy seeds from human {id}', id=who(self.trade_with))
 
         if self.goal is Goal.SECRET:
-            return _('going to trade in secret with human {id}', id=self.trade_with)
+            return _('going to trade in secret with human {id}', id=who(self.trade_with))
 
         if self.goal is Goal.COLLECT:
-            return _('going to collect a debt from human {id}', id=self.collect_from)
+            return _('going to collect a debt from human {id}', id=who(self.collect_from))
 
         if self.goal is Goal.SMUGGLE:
             return _('going to buy {item} in secret', item=self.target_item.value)
@@ -236,10 +249,10 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
             return _('going to steal {item}', item=self.target_item.value)
 
         if self.goal is Goal.ESCORT:
-            return _('escorting human {id}', id=self.employer)
+            return _('escorting human {id}', id=who(self.employer))
 
         if self.goal is Goal.CHALLENGE:
-            return _('going to challenge human {id}', id=self.rival)
+            return _('going to challenge human {id}', id=who(self.rival))
 
         if self.goal is Goal.CLAIM:
             text = 'going to extend over {item}' if self.expanding else 'going to claim {item}'
@@ -432,7 +445,7 @@ def spawn_humans(world, count):
         if not world.terrain_at(x, y).walkable:
             continue
 
-        human = Human(len(world.humans) + len(humans), x, y)
+        human = Human(world.next_human_id + len(humans), x, y)
         human.satiety = rng.uniform(SEEK_THRESHOLD, FULL)
         human.hydration = rng.uniform(SEEK_THRESHOLD, FULL)
         human.rest_time = rng.uniform(*REST_SECONDS)

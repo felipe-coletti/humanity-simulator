@@ -133,7 +133,7 @@ class HUD:
             shown = accounts_at(world, territory)
 
             if shown:
-                rows += _listed(tr('accounts'), [f'#{id} {owed:+.1f}' for id, owed in shown])
+                rows += _listed(tr('accounts'), [f'{world.label(id)} {owed:+.1f}' for id, owed in shown])
 
         for human in world.humans_at(x, y):
             if not human.alive:
@@ -146,7 +146,7 @@ class HUD:
             if parents:
                 rows.append(parents)
             rows.append(HUD._rank(world, human))
-            rows.append(_row(human.activity))
+            rows.append(_row(human.doing(world)))
             rows.append(_row(tr('satiety {satiety} · hydration {hydration}', satiety=f'{human.satiety:.0f}', hydration=f'{human.hydration:.0f}')))
             carrying = [f'{tr(item.value)} {count}' for item, count in human.inventory.items()]
             rows += _listed(tr('carrying'), carrying or [tr('nothing')])
@@ -278,7 +278,7 @@ def info_sections(world, camera, rain):
     if institution is None:
         source = [tr('by force')]
     elif not institution.built:
-        owed = ', '.join(f'#{id} {units}' for id, units in sorted(institution.owed.items()) if units)
+        owed = ', '.join(f'{world.label(id)} {units}' for id, units in sorted(institution.owed.items()) if units)
         source = [
             tr('by force'), tr('institution founded {time}', time=clock(institution.founded_at)),
             tr('building: wood {wood} of {cost}', wood=institution.wood, cost=INSTITUTION_COST), tr('owed: {owed}', owed=owed or tr('none'))
@@ -341,7 +341,7 @@ def _number(world, id):
 
     color = COLORS[territory.id % len(COLORS)] if territory is not None else TEXT_COLOR
 
-    return (f'#{id}', color)
+    return (world.label(id), color)
 
 
 def _parent(world, id):

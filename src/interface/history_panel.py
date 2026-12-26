@@ -3,7 +3,7 @@ import pygame
 from i18n import _ as tr
 
 from rendering.territories import COLORS
-from simulation.world.history import NUMBER, clock
+from simulation.world.history import LABEL, clock
 
 from settings import TEXT_COLOR
 
@@ -98,11 +98,11 @@ class HistoryPanel:
     @staticmethod
     def _pieces(word, territories):
         '''
-        The word in colored pieces: only a human's number is colored,
-        not the punctuation around it.
+        The word in colored pieces: only a human's number or name is
+        colored, not the punctuation around it.
         '''
-        match = NUMBER.search(word)
-        territory = territories.get(int(match.group(1))) if match else None
+        match = LABEL.search(word)
+        territory = territories.get(match.group(0)) if match else None
 
         if territory is None:
             return ((word, TEXT_COLOR),)

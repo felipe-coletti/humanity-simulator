@@ -233,6 +233,40 @@ class World:
             and (x, y) not in self.graves
         )
 
+    @property
+    def next_human_id(self):
+        '''
+        The number the next human gets: one past the highest, counting
+        the display names written as numbers, as #12. A map can keep
+        numbers with gaps, as #11 after #5.
+        '''
+        return max(self.named_numbers | {human.id for human in self.humans}, default=-1) + 1
+
+    @property
+    def named_numbers(self):
+        '''
+        The numbers display names take, written as #12.
+        '''
+        return {
+            int(human.display_name[1:]) for human in self.humans
+            if human.display_name and human.display_name[0] == '#' and human.display_name[1:].isdigit()
+        }
+
+    def label(self, id):
+        '''
+        How a human is shown: its display name, given in the editor, or
+        else its number.
+        '''
+        if id is None:
+            return None
+
+        human = next((h for h in self.humans if h.id == id), None)
+
+        if human is not None and human.display_name:
+            return human.display_name
+
+        return f'#{id}'
+
     def human(self, id):
         return next(human for human in self.humans if human.id == id)
 

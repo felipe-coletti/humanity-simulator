@@ -130,7 +130,12 @@ class Sequencer:
                     continue
 
             samples = tone(note_frequency(midi), length + INSTRUMENTS[instrument]['release'], **INSTRUMENTS[instrument])
-            sound = pygame.mixer.Sound(buffer=to_bytes(samples))
+
+            # The mixer can close under it, as the game quits.
+            try:
+                sound = pygame.mixer.Sound(buffer=to_bytes(samples))
+            except pygame.error:
+                return
 
             with self.lock:
                 self.cache[key] = sound

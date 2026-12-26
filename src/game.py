@@ -4,6 +4,7 @@ import random
 import time
 
 from audio import Audio
+from i18n import _ as tr, set_language
 from interface.editor import Editor
 from interface.history_panel import HistoryPanel
 from interface.hud import HUD
@@ -43,6 +44,7 @@ class Game:
         self._apply_display()
         self.audio = Audio()
         self.audio.apply(storage.load_settings())
+        set_language(storage.load_settings()['language'])
 
         self.clock = pygame.time.Clock()
         self.running = True
@@ -220,6 +222,7 @@ class Game:
         if what == 'settings':
             screen = storage.load_settings()
             self.audio.apply(screen)
+            set_language(screen['language'])
 
             if (screen['fullscreen'], screen['window']) != self._display:
                 self._apply_display()
@@ -246,7 +249,7 @@ class Game:
         try:
             world, history = storage.load_game(path)
         except Exception:
-            self.menu.notice('this game could not be opened')
+            self.menu.notice(tr('this game could not be opened'))
             return
 
         self.new_world(world=world)
@@ -263,11 +266,11 @@ class Game:
         try:
             storage.save_game(name, self.world, self.history, label)
         except storage.LimitReached:
-            self.menu.notice(f'{storage.LIMIT} games saved: choose one to replace, or delete one with Delete')
+            self.menu.notice(tr('{limit} games saved: choose one to replace, or delete one with Delete', limit=storage.LIMIT))
             return
 
         self.menu = Menu(SCENARIOS_DIR, page='pause')
-        self.menu.notice('game saved')
+        self.menu.notice(tr('game saved'))
 
     def _click(self, position):
         '''

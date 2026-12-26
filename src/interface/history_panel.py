@@ -1,5 +1,7 @@
 import pygame
 
+from i18n import _ as tr
+
 from rendering.territories import COLORS
 from simulation.world.history import NUMBER, clock
 
@@ -50,7 +52,7 @@ class HistoryPanel:
         backing.fill(BACKING_COLOR)
         screen.blit(backing, (x, TOP))
 
-        self._text(screen, TITLE, (x + MARGIN, TOP + MARGIN))
+        self._text(screen, tr(TITLE), (x + MARGIN, TOP + MARGIN))
 
         rows = []
 
@@ -63,7 +65,7 @@ class HistoryPanel:
         shown = rows[max(0, end - fits):end]
 
         if not shown:
-            shown = [((('Nothing has happened yet.', TEXT_COLOR),),)]
+            shown = [(((tr('Nothing has happened yet.'), TEXT_COLOR),),)]
 
         top = TOP + 2 * MARGIN + LINE_HEIGHT
 

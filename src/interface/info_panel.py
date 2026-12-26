@@ -1,5 +1,6 @@
 import pygame
 
+from i18n import _ as tr
 from interface.hud import info_sections
 
 from settings import TEXT_COLOR
@@ -42,7 +43,7 @@ class InfoPanel:
 
         x = 2 * MARGIN
         y = TOP + MARGIN
-        self._text(screen, TITLE, (x, y))
+        self._text(screen, tr(TITLE), (x, y))
 
         for title, rows in info_sections(world, camera, rain):
             y += LINE_HEIGHT + MARGIN // 2

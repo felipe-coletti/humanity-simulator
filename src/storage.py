@@ -22,7 +22,7 @@ LIMIT = 10
 
 # Raised whenever the state of a world changes shape, so older saves are
 # told apart instead of opening wrong.
-SAVE_VERSION = 1
+SAVE_VERSION = 2
 
 APP_NAME = 'humanity-simulator'
 

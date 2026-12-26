@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pygame
 
+from i18n import _ as tr
+
 from settings import SCREEN_TITLE
 import storage
 
@@ -166,7 +168,7 @@ class Menu:
             ]
 
         maps = [
-            Item(path.stem + ('' if custom else '  (comes with the game)'), f'{page} map', path=path, listed=True, deletable=custom)
+            Item(path.stem + ('' if custom else '  ' + tr('(comes with the game)')), f'{page} map', path=path, listed=True, deletable=custom)
             for path, custom in self._maps()
         ]
 
@@ -177,10 +179,10 @@ class Menu:
 
     def _save_item(self, save, action):
         when = time.strftime('%Y-%m-%d %H:%M', time.localtime(save.saved_at))
-        label = f'{save.label} · {clock(save.time)} · saved {when}'
+        label = f'{save.label} · {clock(save.time)} · ' + tr('saved {when}', when=when)
 
         if not save.readable:
-            label += '  (another version)'
+            label += '  ' + tr('(another version)')
 
         return Item(label, action, path=save.path, listed=True, deletable=True, enabled=save.readable or action == 'save over')
 
@@ -270,7 +272,7 @@ class Menu:
 
         if self.deleting != self.selected:
             self.deleting = self.selected
-            self.error = f'press Delete again to delete {item.label.split(" · ")[0]}'
+            self.error = tr('press Delete again to delete {name}', name=item.label.split(' · ')[0])
             return
 
         storage.delete(item.path)
@@ -293,9 +295,9 @@ class Menu:
 
         if not item.enabled:
             if item.action == 'save new':
-                self.error = f'{storage.LIMIT} games saved: choose one to replace, or delete one with Delete'
+                self.error = tr('{limit} games saved: choose one to replace, or delete one with Delete', limit=storage.LIMIT)
             elif item.action == 'continue':
-                self.error = 'this game was saved by another version and cannot be opened'
+                self.error = tr('this game was saved by another version and cannot be opened')
 
             return None
 
@@ -318,7 +320,7 @@ class Menu:
         if item.action == 'save over':
             if self.deleting != ('over', self.selected):
                 self.deleting = ('over', self.selected)
-                self.error = 'press Enter again to save over this game'
+                self.error = tr('press Enter again to save over this game')
                 return None
 
             return ('save', item.path)
@@ -334,7 +336,7 @@ class Menu:
 
         if item.action == 'create seed':
             if seed is None:
-                self.error = 'type a seed first'
+                self.error = tr('type a seed first')
                 return None
 
             return ('edit', seed, None)
@@ -387,9 +389,9 @@ class Menu:
             value = self.settings[item.setting]
 
             if item.setting == 'fullscreen':
-                shown = 'Fullscreen' if value else 'Window'
+                shown = tr('Fullscreen') if value else tr('Window')
             elif item.setting == 'music_on':
-                shown = 'On' if value else 'Off'
+                shown = tr('On') if value else tr('Off')
             elif item.setting == 'window':
                 shown = f'{value[0]} × {value[1]}'
             elif item.setting == 'language':
@@ -397,17 +399,17 @@ class Menu:
             else:
                 shown = f'{round(value * 100)}%'
 
-            return f'{item.label}:  < {shown} >'
+            return f'{tr(item.label)}:  < {shown} >'
 
         if not item.field:
-            return item.label
+            return tr(item.label)
 
         cursor = '_' if pygame.time.get_ticks() // 500 % 2 == 0 else ' '
 
         if self.page == 'new':
-            return f'Seed: {self.seed}{cursor}' + ('' if self.seed else '  (empty for a random one)')
+            return tr('Seed: {seed}', seed=self.seed + cursor) + ('' if self.seed else '  ' + tr('(empty for a random one)'))
 
-        return f'Map of a seed: {self.seed}{cursor}'
+        return tr('Map of a seed: {seed}', seed=self.seed + cursor)
 
     def draw(self, screen):
         screen.fill(MENU_BACKGROUND)
@@ -415,7 +417,7 @@ class Menu:
         items = self.items
         self.rects = []
 
-        self._text(screen, self.title_font, TITLES[self.page], MENU_TEXT_COLOR, (width // 2, 90))
+        self._text(screen, self.title_font, tr(TITLES[self.page]), MENU_TEXT_COLOR, (width // 2, 90))
         y = 170
 
         # Buttons first, then the list under a heading of its own,
@@ -428,8 +430,8 @@ class Menu:
 
         if self.page in ('new', 'create', 'continue', 'save'):
             y += 14
-            name = 'Maps' if self.page in ('new', 'create') else 'Saved games'
-            self._text(screen, self.heading_font, name if listed else f'{name}: none yet', HINT_COLOR, (width // 2, y + ROW_HEIGHT // 2))
+            name = tr('Maps') if self.page in ('new', 'create') else tr('Saved games')
+            self._text(screen, self.heading_font, name if listed else tr('{name}: none yet', name=name), HINT_COLOR, (width // 2, y + ROW_HEIGHT // 2))
             y += ROW_HEIGHT
 
             if self.selected in listed:
@@ -439,12 +441,14 @@ class Menu:
             for index in listed[self.top:self.top + LIST_ROWS]:
                 y = self._row(screen, index, items[index], width, y)
 
-        back = {'main': 'quit', 'pause': 'resume'}.get(self.page, 'back')
-
         if self.page == 'settings':
-            hint = 'click or left and right arrows change · kept at once · Esc back'
+            hint = tr('click or left and right arrows change · kept at once · Esc back')
+        elif self.page == 'main':
+            hint = tr('click or arrows and Enter · Delete deletes · Esc quit')
+        elif self.page == 'pause':
+            hint = tr('click or arrows and Enter · Delete deletes · Esc resume')
         else:
-            hint = f'click or arrows and Enter · Delete deletes · Esc {back}'
+            hint = tr('click or arrows and Enter · Delete deletes · Esc back')
         self._text(screen, self.small_font, self.error, ERROR_COLOR, (width // 2, height - 70))
         self._text(screen, self.small_font, hint, HINT_COLOR, (width // 2, height - 40))
 

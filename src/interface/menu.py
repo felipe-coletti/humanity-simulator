@@ -19,8 +19,9 @@ TEXT_LIMIT = 32
 class Menu:
     '''
     The start screen: the title and the seed to start from, typed in or
-    left empty for a random one, or the name of a scenario: a seed with
-    changes to its map, from the scenarios folder.
+    left empty for a random one, or the name of a scenario: a map made in
+    the editor, from the scenarios folder. Tab opens the editor on the
+    same choice, an empty one giving a map of grass.
     '''
 
     def __init__(self, scenarios_dir):
@@ -37,14 +38,14 @@ class Menu:
 
     def handle_key(self, event):
         '''
-        Returns 'start', 'quit' or None.
+        Returns 'start', 'edit', 'quit' or None.
         '''
-        if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+        if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_TAB):
             if self.text and not self.text.isdigit() and self.text not in self.scenarios:
                 self.error = f'no scenario named {self.text}'
                 return None
 
-            return 'start'
+            return 'edit' if event.key == pygame.K_TAB else 'start'
 
         if event.key == pygame.K_ESCAPE:
             return 'quit'
@@ -89,7 +90,7 @@ class Menu:
             (self.small_font, 'type a seed, leave it empty for a random one, or type a scenario', HINT_COLOR, 40),
             (self.small_font, f'scenarios: {scenarios}', HINT_COLOR, 62),
             (self.small_font, self.error, ERROR_COLOR, 84),
-            (self.small_font, 'Enter start · Esc quit', HINT_COLOR, 110),
+            (self.small_font, 'Enter start · Tab edit the map (empty: a map of grass) · Esc quit', HINT_COLOR, 110),
         )
 
         for font, text, color, offset in lines:

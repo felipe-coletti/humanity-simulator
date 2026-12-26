@@ -1,44 +1,93 @@
-import json
+import random
 import tempfile
 import unittest
 from pathlib import Path
 
-from simulation.world import ResourceKind, generate_world
-from simulation.world.scenario import apply, generate_scenario, load
+from simulation.world import ResourceKind, Terrain, generate_world
+from simulation.world.scenario import blank, build, capture, erase, generate_scenario, load, paint, place, place_human, save
 
 
 SCENARIOS = Path(__file__).resolve().parent.parent / 'scenarios'
 
 
-class ScenarioTest(unittest.TestCase):
-    def test_a_move_carries_the_resources_of_a_region(self):
-        world = generate_world(80, 60, 966467917, 0)
-        before = {p for p, n in world.resources.items() if n.kind is ResourceKind.STONE and 15 <= p[0] <= 23 and 37 <= p[1] <= 44}
-        apply(world, [{'move': 'stone', 'from': [15, 37], 'to': [23, 44], 'by': [40, 0]}])
+def story(world, steps=3000):
+    for _ in range(steps):
+        world.update(0.1)
 
-        self.assertFalse(any(world.resource_at(*p) for p in before))
-        self.assertTrue(all(world.resource_at(x + 40, y).kind is ResourceKind.STONE for x, y in before))
+    return [(e.time, e.kind, e.data) for e in world.events], [(h.id, h.tile, round(h.satiety, 3)) for h in world.humans]
+
+
+class ScenarioTest(unittest.TestCase):
+    def test_a_seed_saved_unchanged_tells_the_seed_story(self):
+        seed = generate_world(80, 60, 966467917, 12)
+        saved = build(capture(generate_world(80, 60, 966467917, 12), generated=12))
+
+        self.assertEqual(story(seed), story(saved))
 
     def test_a_scenario_tells_the_same_story_every_time(self):
-        def story():
-            world = generate_scenario(SCENARIOS / 'stones-east.json', 80, 60, 12)
+        def run():
+            return story(generate_scenario(SCENARIOS / 'stones-east.json'), 600)
 
-            for _ in range(600):
-                world.update(0.1)
-
-            return [(h.id, h.tile, round(h.satiety, 3)) for h in world.humans]
-
-        self.assertEqual(story(), story())
+        self.assertEqual(run(), run())
 
     def test_a_scenario_is_named_after_its_file_and_keeps_its_seed(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'empty.json'
-            path.write_text(json.dumps({'seed': 7}))
-            world = generate_scenario(path, 30, 20, 0)
+            save(blank(30, 20, 7), path)
+            world = generate_scenario(path)
 
         self.assertEqual(world.seed, 7)
         self.assertEqual(world.scenario, 'empty')
-        self.assertEqual(load(SCENARIOS / 'stones-east.json')[0], 966467917)
+        self.assertEqual((world.width, world.height), (30, 20))
+        self.assertEqual(load(SCENARIOS / 'stones-east.json')['seed'], 966467917)
+
+    def test_a_saved_map_comes_back_the_same(self):
+        world = blank(10, 8, 3)
+        paint(world, 2, 2, Terrain.WATER)
+        paint(world, 3, 2, Terrain.DIRT)
+        place(world, ResourceKind.WHEAT, 4, 4, ripe=False)
+        place(world, ResourceKind.TREE, 5, 4)
+        human = place_human(world, 6, 6, random.Random(1))
+        human.ambition = 0.5
+
+        self.assertEqual(capture(build(capture(world))), capture(world))
+
+
+class EditingTest(unittest.TestCase):
+    def setUp(self):
+        self.world = blank(10, 8, 3)
+
+    def test_water_takes_away_what_stands_on_it(self):
+        place(self.world, ResourceKind.STONE, 2, 2)
+        place_human(self.world, 2, 2, random.Random(1))
+        paint(self.world, 2, 2, Terrain.WATER)
+
+        self.assertIsNone(self.world.resource_at(2, 2))
+        self.assertEqual(self.world.humans, [])
+
+    def test_nothing_is_placed_on_water(self):
+        paint(self.world, 2, 2, Terrain.WATER)
+
+        self.assertIsNone(place(self.world, ResourceKind.STONE, 2, 2))
+        self.assertIsNone(place_human(self.world, 2, 2, random.Random(1)))
+
+    def test_a_plant_is_placed_grown_or_green(self):
+        self.assertTrue(place(self.world, ResourceKind.TREE, 1, 1).mature)
+        self.assertEqual(place(self.world, ResourceKind.WHEAT, 2, 1, ripe=False).stage, 0)
+
+    def test_erasing_takes_the_humans_first_and_numbers_the_rest(self):
+        place(self.world, ResourceKind.STONE, 3, 3)
+        place_human(self.world, 1, 1, random.Random(1))
+        place_human(self.world, 3, 3, random.Random(2))
+        place_human(self.world, 5, 5, random.Random(3))
+        erase(self.world, 3, 3)
+
+        self.assertEqual([(h.id, h.tile) for h in self.world.humans], [(0, (1, 1)), (1, (5, 5))])
+        self.assertIsNotNone(self.world.resource_at(3, 3))
+
+        erase(self.world, 3, 3)
+
+        self.assertIsNone(self.world.resource_at(3, 3))
 
 
 if __name__ == '__main__':

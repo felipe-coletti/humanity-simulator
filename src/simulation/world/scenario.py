@@ -14,6 +14,7 @@ tells the seed's own story.
 import json
 from pathlib import Path
 
+from i18n import Phrase
 from simulation.humanity.economy.items import Item
 from simulation.humanity.territory.territory import refresh_found
 from simulation.world.generation import generate_world
@@ -34,8 +35,8 @@ TERRAIN_OF = {char: terrain for terrain, char in TERRAIN_CHARS.items()}
 HUMAN_FIELDS = ('x', 'y', 'ambition', 'strength', 'satiety', 'hydration', 'rest_time')
 
 # Kept only when a human has them: a number that is not its place in
-# the list, its parents and what it carries.
-HUMAN_EXTRAS = ('id', 'mother', 'father', 'inventory')
+# the list, its display name, its parents and what it carries.
+HUMAN_EXTRAS = ('id', 'display_name', 'mother', 'father', 'inventory')
 
 
 def _human(human, index):
@@ -44,7 +45,7 @@ def _human(human, index):
     if human.id != index:
         attributes['id'] = human.id
 
-    for name in ('mother', 'father'):
+    for name in ('display_name', 'mother', 'father'):
         if getattr(human, name) is not None:
             attributes[name] = getattr(human, name)
 
@@ -114,6 +115,7 @@ def build(data):
         for name in HUMAN_FIELDS[2:]:
             setattr(human, name, attributes[name])
 
+        human.display_name = attributes.get('display_name')
         human.mother = attributes.get('mother')
         human.father = attributes.get('father')
 
@@ -231,6 +233,36 @@ def erase(world, x, y):
         world.remove_resource(x, y)
 
 
+NAME_LIMIT = 12
+
+
+def name_human(world, human, name):
+    '''
+    Gives a human a display name, or takes it away with an empty one.
+    Returns why the name cannot be given, or None. Letters, digits, #
+    and -, unique on the map.
+    '''
+    name = name.strip()
+
+    if not name:
+        human.display_name = None
+        _number(world)
+        return None
+
+    if len(name) > NAME_LIMIT or not all(char.isalnum() or char in '#-' for char in name):
+        return Phrase('letters, digits, # and -, up to {limit}', limit=NAME_LIMIT)
+
+    if any(world.label(other.id) == name for other in world.humans if other is not human):
+        return Phrase('another human is shown as {name}', name=name)
+
+    human.display_name = name
+
+    # A name written as a number moves an unnamed human shown alike.
+    _number(world)
+
+    return None
+
+
 def remove_human(world, human):
     world.humans.remove(human)
     _number(world)
@@ -248,9 +280,13 @@ def _remove_humans(world, x, y):
 
 
 def _number(world):
-    # Ids follow the order of the humans, from 0. Parents and rulers
-    # follow their new numbers; a ruler taken away leaves its land.
-    new = {human.id: id for id, human in enumerate(world.humans)}
+    # Ids follow the order of the humans, from 0, skipping the numbers
+    # display names show, so no two humans are shown alike. A display
+    # name stays as it is. Parents and rulers follow their new numbers;
+    # a ruler taken away leaves its land.
+    taken = world.named_numbers
+    free = (id for id in range(len(world.humans) + len(taken) + 1) if id not in taken)
+    new = {human.id: next(free) for human in world.humans}
 
     for human in world.humans:
         human.id = new[human.id]

@@ -148,7 +148,7 @@ class Game:
                     self.camera.change_zoom(1 if event.y > 0 else -1)
                     continue
 
-                if event.type == pygame.KEYDOWN and event.key in ZOOM_IN_KEYS + ZOOM_OUT_KEYS and self.editor.naming is None:
+                if event.type == pygame.KEYDOWN and event.key in ZOOM_IN_KEYS + ZOOM_OUT_KEYS and not self.editor.typing:
                     self.camera.change_zoom(1 if event.key in ZOOM_IN_KEYS else -1)
                     continue
 
@@ -298,7 +298,7 @@ class Game:
 
         # The observer keeps moving while the world is paused, and in
         # the editor unless a name is being typed.
-        if self.editor is None or self.editor.naming is None:
+        if self.editor is None or not self.editor.typing:
             self.observer.update(dt, pygame.key.get_pressed(), self.world)
 
         self.camera.follow(self.observer.x, self.observer.y, self.world)

@@ -53,8 +53,24 @@ class HistoryTest(unittest.TestCase):
         world.record(Kind.THEFT, human=2, territory=territory.id, item=Item.STONE)
         history.follow(world)
 
-        self.assertEqual(history.lines[0].territories, {0: territory.id, 1: territory.id})
+        # By how the line shows them: their number, or a display name.
+        self.assertEqual(history.lines[0].territories, {'#0': territory.id, '#1': territory.id})
         self.assertEqual(history.lines[1].territories, {})
+
+    def test_a_display_name_is_told_and_keeps_its_territory(self):
+        world = World(20, 20, seed=1)
+        from simulation.agents import Human
+
+        ruler = Human(0, 2, 2)
+        ruler.display_name = 'Ana'
+        world.humans.append(ruler)
+        world.territories.claim(ruler.id, Item.STONE, (5, 5))
+        world.record(Kind.CLAIM, ruler=0, territory=0, item=Item.STONE)
+        history = History()
+        history.follow(world)
+
+        self.assertEqual(history.lines[0].text, 'Ana claimed land for stone.')
+        self.assertEqual(history.lines[0].territories, {'Ana': 0})
 
     def test_every_pregnancy_and_birth_is_told(self):
         world = World(10, 10, seed=1)

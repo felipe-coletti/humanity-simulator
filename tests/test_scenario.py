@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from simulation.world import ResourceKind, Terrain, generate_world
-from simulation.world.scenario import blank, build, capture, erase, generate_scenario, load, paint, place, place_human, save
+from simulation.world.scenario import blank, build, capture, erase, generate_scenario, load, name_human, paint, place, place_human, save
 
 
 SCENARIOS = Path(__file__).resolve().parent.parent / 'scenarios'
@@ -26,7 +26,7 @@ class ScenarioTest(unittest.TestCase):
 
     def test_a_scenario_tells_the_same_story_every_time(self):
         def run():
-            return story(generate_scenario(SCENARIOS / 'stones-east.json'), 600)
+            return story(generate_scenario(SCENARIOS / 'lake.json'), 600)
 
         self.assertEqual(run(), run())
 
@@ -39,7 +39,7 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(world.seed, 7)
         self.assertEqual(world.scenario, 'empty')
         self.assertEqual((world.width, world.height), (30, 20))
-        self.assertEqual(load(SCENARIOS / 'stones-east.json')['seed'], 966467917)
+        self.assertEqual(load(SCENARIOS / 'lake.json')['seed'], 966467917)
 
     def test_a_saved_map_comes_back_the_same(self):
         world = blank(10, 8, 3)
@@ -81,15 +81,29 @@ class KeptTest(unittest.TestCase):
     def test_the_map_comes_back_the_same(self):
         self.assertEqual(capture(build(load(SCENARIOS / 'lake.json'))), load(SCENARIOS / 'lake.json'))
 
-    def test_renumbering_keeps_parents_and_land_with_their_humans(self):
-        mother = next(h for h in self.world.humans if h.id == 3)
-        erase(self.world, *next(h for h in self.world.humans if h.id == 2).tile)
+    def test_taking_a_human_away_keeps_the_others_names_parents_and_land(self):
+        mother = next(h for h in self.world.humans if h.display_name == '#3')
+        ruler = next(h for h in self.world.humans if h.display_name == '#1')
+        erase(self.world, *next(h for h in self.world.humans if h.display_name == '#2').tile)
 
-        child = next(h for h in self.world.humans if h.sex.value == 'female' and h.mother is not None)
+        child = next(h for h in self.world.humans if h.display_name == '#12')
 
+        self.assertEqual([h.display_name for h in self.world.humans], ['#1', '#3', '#5', '#11', '#12'])
         self.assertEqual(child.mother, mother.id)
         self.assertIsNone(child.father)
-        self.assertIsNotNone(self.world.territories.of(0))
+        self.assertIsNotNone(self.world.territories.of(ruler.id))
+        self.assertEqual(self.world.next_human_id, 13)
+
+    def test_numbers_skip_the_names_written_as_numbers(self):
+        human = place_human(self.world, 30, 30, random.Random(1))
+
+        self.assertEqual(self.world.label(human.id), '#13')
+        self.assertIsNone(name_human(self.world, human, 'Ana'))
+        self.assertEqual(self.world.label(human.id), 'Ana')
+        self.assertIsNotNone(name_human(self.world, human, '#5'))
+        self.assertIsNotNone(name_human(self.world, human, 'a name too long'))
+        self.assertIsNone(name_human(self.world, human, ''))
+        self.assertNotIn(self.world.label(human.id), ['#1', '#2', '#3', '#5', '#11', '#12'])
 
 
 class EditingTest(unittest.TestCase):

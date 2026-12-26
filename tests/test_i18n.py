@@ -74,18 +74,18 @@ class WordsTest(unittest.TestCase):
 
 class RenderTest(unittest.TestCase):
     def test_a_phrase_is_shown_in_the_language_asked(self):
-        phrase = Phrase('#{ruler} claimed land for {item}.', ruler=3, item='wheat')
+        phrase = Phrase('{ruler} claimed land for {item}.', ruler='#3', item='wheat')
 
         self.assertEqual(render(phrase, 'en'), '#3 claimed land for wheat.')
         self.assertEqual(render(phrase, 'pt'), '#3 tomou posse de terra por trigo.')
         self.assertEqual(render(phrase, 'es'), '#3 reclamó tierra por trigo.')
 
     def test_an_article_joins_its_preposition(self):
-        phrase = Phrase('#{challenger} challenged {who}.', challenger=5, who=Phrase('ruler #{id}', id=3))
+        phrase = Phrase('{challenger} challenged {who}.', challenger='#5', who=Phrase('ruler {id}', id='#3'))
 
         self.assertEqual(render(phrase, 'es'), '#5 desafió al gobernante #3.')
 
-        debt = Phrase('#{debtor} defaulted on its debt to the store of {owner}.', debtor=4, owner=Phrase('ruler #{id}', id=3))
+        debt = Phrase('{debtor} defaulted on its debt to the store of {owner}.', debtor='#4', owner=Phrase('ruler {id}', id='#3'))
 
         self.assertEqual(render(debt, 'pt'), '#4 deu calote na dívida com o armazém do governante #3.')
 

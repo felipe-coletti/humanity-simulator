@@ -50,7 +50,8 @@ class Line:
         return text[0].upper() + text[1:]
 
 
-NUMBER = re.compile(r'#(\d+)')
+# A human as the history shows it: a number or a display name.
+LABEL = re.compile(r'[#\w-]+')
 
 
 def clock(seconds):
@@ -93,7 +94,7 @@ class History:
         if kind is Kind.DEATH:
             if data['human'] in self._rulers:
                 self._rulers.discard(data['human'])
-                return P('Ruler #{id} died.', id=data['human'])
+                return P('Ruler {id} died.', id=world.label(data['human']))
 
             return self._first(kind, P('First death: {who}.', who=self.who(world, data['human'])))
 
@@ -101,27 +102,31 @@ class History:
             if data['bound']:
                 return self._first(
                     'bound',
-                    P('First debtor put to work: #{worker}, unable to pay, works for {who}.', worker=data['worker'], who=self.who(world, data['ruler']))
+                    P('First debtor put to work: {worker}, unable to pay, works for {who}.', worker=world.label(data['worker']), who=self.who(world, data['ruler']))
                 )
 
-            return self._first(kind, P('First worker: #{worker} works for {who} in exchange for food.', worker=data['worker'], who=self.who(world, data['ruler'])))
+            return self._first(kind, P('First worker: {worker} works for {who} in exchange for food.', worker=world.label(data['worker']), who=self.who(world, data['ruler'])))
 
         return self._first(kind, FIRSTS.get(kind, lambda *args: None)(self, world, data))
 
     @staticmethod
     def _belonging(world, text):
         territories = {}
+        humans = {world.label(human.id): human for human in world.humans}
 
-        for number in NUMBER.findall(text):
-            id = int(number)
-            territory = world.territories.of(id)
-            human = next((h for h in world.humans if h.id == id), None)
+        for label in LABEL.findall(text):
+            human = humans.get(label)
 
-            if territory is None and human is not None and human.alive and human.employer is not None:
+            if human is None:
+                continue
+
+            territory = world.territories.of(human.id)
+
+            if territory is None and human.alive and human.employer is not None:
                 territory = world.territories.of(human.employer)
 
             if territory is not None:
-                territories[id] = territory.id
+                territories[label] = territory.id
 
         return territories
 
@@ -136,23 +141,23 @@ class History:
     def _milestone(self, world, kind, data):
         if kind is Kind.CLAIM:
             self._rulers.add(data['ruler'])
-            return P('#{ruler} claimed land for {item}.', ruler=data['ruler'], item=data['item'].value)
+            return P('{ruler} claimed land for {item}.', ruler=world.label(data['ruler']), item=data['item'].value)
 
         if kind is Kind.CONFLICT:
-            return P('#{challenger} challenged {who}.', challenger=data['challenger'], who=self.who(world, data['ruler']))
+            return P('{challenger} challenged {who}.', challenger=world.label(data['challenger']), who=self.who(world, data['ruler']))
 
         if kind is Kind.OWNER_CHANGED:
             self._rulers.discard(data['before'])
             self._rulers.add(data['after'])
-            return P('#{after} took the land of ruler #{before}.', after=data['after'], before=data['before'])
+            return P('{after} took the land of ruler {before}.', after=world.label(data['after']), before=world.label(data['before']))
 
         if kind is Kind.INHERITANCE:
             self._rulers.discard(data['ruler'])
             self._rulers.add(data['heir'])
-            return P('#{heir} inherited the land of ruler #{ruler}.', heir=data['heir'], ruler=data['ruler'])
+            return P('{heir} inherited the land of ruler {ruler}.', heir=world.label(data['heir']), ruler=world.label(data['ruler']))
 
         if kind is Kind.UNIFIED:
-            return P('Ruler #{ruler} joined its lands into one.', ruler=data['ruler'])
+            return P('Ruler {ruler} joined its lands into one.', ruler=world.label(data['ruler']))
 
         if kind is Kind.BREAD_MONOPOLY:
             # Those who claimed the wheat are the ones who try to keep it.
@@ -163,10 +168,10 @@ class History:
             else:
                 text = '{who} planted its own wheat: rulers {names}, who claimed the wheat, now trade only bread.'
 
-            return P(text, who=self.who(world, data['ruler']), names=joined([f'#{id}' for id in claimed]))
+            return P(text, who=self.who(world, data['ruler']), names=joined([world.label(id) for id in claimed]))
 
         if kind is Kind.INSTITUTION:
-            founders = [f'#{id}' for id in data['founders']]
+            founders = [world.label(id) for id in data['founders']]
 
             if len(founders) > 1:
                 return P('Rulers {names} founded the economic institution, to set prices by scarcity once it is built.', names=joined(founders))
@@ -174,7 +179,7 @@ class History:
             return P('Ruler {names} founded the economic institution, to set prices by scarcity once it is built.', names=founders[0])
 
         if kind is Kind.INSTITUTION_BUILT:
-            founders = [f'#{id}' for id in data['founders']]
+            founders = [world.label(id) for id in data['founders']]
 
             if len(founders) > 1:
                 return P('The institution of rulers {names} was built: prices now come from scarcity.', names=joined(founders))
@@ -185,30 +190,30 @@ class History:
             return P('The economic institution took over credit.')
 
         if kind is Kind.DEFAULT:
-            return P('#{debtor} defaulted on its debt to the store of {owner}.', debtor=data['debtor'], owner=self._owner(world, data['territory']))
+            return P('{debtor} defaulted on its debt to the store of {owner}.', debtor=world.label(data['debtor']), owner=self._owner(world, data['territory']))
 
         if kind is Kind.WORKER_BOUGHT:
-            return P('{who} bought #{worker} from #{owner}.', who=self.who(world, data['by']), worker=data['worker'], owner=data['owner'])
+            return P('{who} bought {worker} from {owner}.', who=self.who(world, data['by']), worker=world.label(data['worker']), owner=world.label(data['owner']))
 
         if kind is Kind.PREGNANCY:
-            return P('#{mother} is pregnant by #{father}.', mother=data['mother'], father=data['father'])
+            return P('{mother} is pregnant by {father}.', mother=world.label(data['mother']), father=world.label(data['father']))
 
         if kind is Kind.BIRTH:
-            parents = dict(child=data['child'], mother=data['mother'], father=data['father'])
+            parents = dict(child=world.label(data['child']), mother=world.label(data['mother']), father=world.label(data['father']))
 
             if data['father'] is None:
-                return P('#{child} was born to #{mother}.', **parents)
+                return P('{child} was born to {mother}.', **parents)
 
             if data.get('weaker'):
-                return P('#{child} was born to #{mother} and #{father}, weaker for being of kin.', **parents)
+                return P('{child} was born to {mother} and {father}, weaker for being of kin.', **parents)
 
-            return P('#{child} was born to #{mother} and #{father}.', **parents)
+            return P('{child} was born to {mother} and {father}.', **parents)
 
         if kind is Kind.BUILT:
             return P('{who} built its store.', who=self.who(world, data['ruler']))
 
         if kind is Kind.WORKER_TAKEN:
-            return P('{who} took #{worker} from #{owner} by force.', who=self.who(world, data['by']), worker=data['worker'], owner=data['owner'])
+            return P('{who} took {worker} from {owner} by force.', who=self.who(world, data['by']), worker=world.label(data['worker']), owner=world.label(data['owner']))
 
     def who(self, world, id):
         '''
@@ -218,14 +223,14 @@ class History:
 
         if territory is not None:
             self._rulers.add(id)
-            return P('ruler #{id}', id=id)
+            return P('ruler {id}', id=world.label(id))
 
         human = next((h for h in world.humans if h.id == id), None)
 
         if human is not None and human.employer is not None:
-            return P('#{id}, worker of #{employer}', id=id, employer=human.employer)
+            return P('{id}, worker of {employer}', id=world.label(id), employer=world.label(human.employer))
 
-        return f'#{id}'
+        return world.label(id)
 
     def _owner(self, world, territory_id):
         territory = world.territories.get(territory_id)
@@ -235,14 +240,14 @@ class History:
 
 FIRSTS = {
     Kind.TRADE: lambda history, world, data: P('First trade, for {item}.', item=data['item'].value),
-    Kind.CREDIT_SALE: lambda history, world, data: P('First sale on credit, to #{human}.', human=data['human']),
-    Kind.COLLECTION: lambda history, world, data: P('First debt collected by force, from #{debtor}.', debtor=data['debtor']),
-    Kind.RULE_BROKEN: lambda history, world, data: P('First rule broken, by #{human} ({rule}).', human=data['human'], rule=data['rule']),
-    Kind.CAUGHT: lambda history, world, data: P('First worker caught: #{human}, by {who}.', human=data['human'], who=history.who(world, data['ruler'])),
+    Kind.CREDIT_SALE: lambda history, world, data: P('First sale on credit, to {human}.', human=world.label(data['human'])),
+    Kind.COLLECTION: lambda history, world, data: P('First debt collected by force, from {debtor}.', debtor=world.label(data['debtor'])),
+    Kind.RULE_BROKEN: lambda history, world, data: P('First rule broken, by {human} ({rule}).', human=world.label(data['human']), rule=data['rule']),
+    Kind.CAUGHT: lambda history, world, data: P('First worker caught: {human}, by {who}.', human=world.label(data['human']), who=history.who(world, data['ruler'])),
     Kind.SECRET_TRADE: lambda history, world, data: P('First secret trade, for {item}.', item=data['item'].value),
-    Kind.SECRET_BUY: lambda history, world, data: P('First secret purchase at a store, by #{human}.', human=data['human']),
-    Kind.THEFT: lambda history, world, data: P('First theft: #{human} took {item}.', human=data['human'], item=data['item'].value),
-    Kind.THIEF_CAUGHT: lambda history, world, data: P('First thief caught: #{human}.', human=data['human']),
+    Kind.SECRET_BUY: lambda history, world, data: P('First secret purchase at a store, by {human}.', human=world.label(data['human'])),
+    Kind.THEFT: lambda history, world, data: P('First theft: {human} took {item}.', human=world.label(data['human']), item=data['item'].value),
+    Kind.THIEF_CAUGHT: lambda history, world, data: P('First thief caught: {human}.', human=world.label(data['human'])),
     Kind.ARMS_BOUGHT: lambda history, world, data: P('A ruler bought arms for the first time: {who}.', who=history.who(world, data['ruler'])),
-    Kind.GUARD_ARMED: lambda history, world, data: P('First armed guard: #{guard}, for {who}.', guard=data['guard'], who=history.who(world, data['ruler'])),
+    Kind.GUARD_ARMED: lambda history, world, data: P('First armed guard: {guard}, for {who}.', guard=world.label(data['guard']), who=history.who(world, data['ruler'])),
 }

@@ -7,7 +7,7 @@ from i18n import _ as tr
 from settings import TEXT_COLOR
 from simulation.agents.common import STRENGTH_RANGE, Sex
 from simulation.world import ResourceKind, Terrain
-from simulation.world.scenario import erase, paint, place, place_human, remove_human, save
+from simulation.world.scenario import NAME_LIMIT as HUMAN_NAME_LIMIT, erase, name_human, paint, place, place_human, remove_human, save
 import storage
 
 
@@ -63,6 +63,9 @@ class Editor:
         self.name = name
         self.message = ''
 
+        # The display name typed for the selected human, while typing.
+        self.labeling = None
+
         self.font = pygame.font.Font(None, 22)
         self.held = False
 
@@ -72,6 +75,9 @@ class Editor:
         '''
         if event.type == pygame.KEYDOWN and self.naming is not None:
             return self._type_name(event)
+
+        if event.type == pygame.KEYDOWN and self.labeling is not None:
+            return self._type_label(event)
 
         if event.type == pygame.KEYDOWN:
             return self._key(event)
@@ -123,6 +129,32 @@ class Editor:
         elif key in (pygame.K_DELETE, pygame.K_BACKSPACE):
             remove_human(self.world, human)
             self.selected = None
+        elif key == pygame.K_t:
+            self.labeling = human.display_name or ''
+            self.message = ''
+
+    @property
+    def typing(self):
+        return self.naming is not None or self.labeling is not None
+
+    def _type_label(self, event):
+        if event.key == pygame.K_ESCAPE:
+            self.labeling = None
+            self.message = ''
+        elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            refused = name_human(self.world, self.selected, self.labeling)
+
+            if refused is None:
+                self.labeling = None
+                self.message = ''
+            else:
+                self.message = str(refused)
+        elif event.key == pygame.K_BACKSPACE:
+            self.labeling = self.labeling[:-1]
+        elif event.unicode and (event.unicode.isalnum() or event.unicode in '#-') and len(self.labeling) < HUMAN_NAME_LIMIT:
+            self.labeling += event.unicode
+
+        return None
 
     def _type_name(self, event):
         if event.key == pygame.K_ESCAPE:
@@ -210,11 +242,18 @@ class Editor:
             lines.append((
                 tr(
                     'human {id}: {sex} · ambition {ambition} · strength {strength}',
-                    id=human.id, sex=human.sex.value, ambition=f'{human.ambition:.2f}', strength=f'{human.strength:.2f}'
+                    id=world.label(human.id), sex=human.sex.value, ambition=f'{human.ambition:.2f}', strength=f'{human.strength:.2f}'
                 ),
                 TEXT_COLOR
             ))
-            lines.append((tr('X sex · J/K ambition · N/M strength · Delete remove'), HINT_COLOR))
+            lines.append((tr('X sex · J/K ambition · N/M strength · T name · Delete remove'), HINT_COLOR))
+
+        if self.labeling is not None:
+            cursor = '_' if pygame.time.get_ticks() // 500 % 2 == 0 else ' '
+            lines.append((tr('name: {name}  (Enter keep · empty shows the number · Esc cancel)', name=self.labeling + cursor), TEXT_COLOR))
+
+            if self.message:
+                lines.append((self.message, ERROR_COLOR))
 
         if self.naming is not None and self.message:
             lines.append((self.message, ERROR_COLOR))
@@ -222,7 +261,7 @@ class Editor:
         if self.naming is not None:
             cursor = '_' if pygame.time.get_ticks() // 500 % 2 == 0 else ' '
             lines.append((tr('save as: {name}  (Enter save · Esc cancel)', name=self.naming + cursor), TEXT_COLOR))
-        elif self.message:
+        elif self.message and self.labeling is None:
             lines.append((self.message, HINT_COLOR))
 
         if not world.resources or not world.humans:

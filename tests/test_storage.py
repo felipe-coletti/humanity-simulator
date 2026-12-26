@@ -66,5 +66,15 @@ class StorageTest(unittest.TestCase):
             storage.load_game(path)
 
 
+    def test_settings_not_understood_fall_back_to_the_defaults(self):
+        (storage.data_dir() / 'settings.json').write_text('{"volume": 3, "window": [1, 2], "language": "xx", "music": 0.5}')
+        settings = storage.load_settings()
+
+        self.assertEqual(settings['window'], list(storage.WINDOW_SIZES[0]))
+        self.assertEqual(settings['language'], 'en')
+        self.assertEqual(settings['volume'], 1.0)
+        self.assertEqual(settings['music'], 0.5)
+
+
 if __name__ == '__main__':
     unittest.main()

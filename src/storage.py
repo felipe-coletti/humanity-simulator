@@ -149,3 +149,57 @@ def load_game(path):
 
 def delete(path):
     Path(path).unlink(missing_ok=True)
+
+
+# Settings: the window, sound volumes and language, kept in settings.json
+# in the player's folder.
+
+WINDOW_SIZES = ((960, 640), (1280, 720), (1600, 900), (1920, 1080))
+
+# The languages offered, by code, each in its own name.
+LANGUAGES = {'en': 'English', 'pt': 'Português', 'es': 'Español'}
+
+DEFAULT_SETTINGS = {
+    'fullscreen': False,
+    'window': list(WINDOW_SIZES[0]),
+    'volume': 1.0,
+    'effects': 1.0,
+    'music': 1.0,
+    'language': 'en'
+}
+
+
+def load_settings():
+    '''
+    The saved settings, with the defaults for anything missing or not
+    understood.
+    '''
+    import json
+
+    settings = dict(DEFAULT_SETTINGS)
+
+    try:
+        saved = json.loads((data_dir() / 'settings.json').read_text())
+    except (OSError, ValueError):
+        return settings
+
+    for key, default in DEFAULT_SETTINGS.items():
+        if key in saved and isinstance(saved[key], type(default)):
+            settings[key] = saved[key]
+
+    if tuple(settings['window']) not in WINDOW_SIZES:
+        settings['window'] = list(WINDOW_SIZES[0])
+
+    if settings['language'] not in LANGUAGES:
+        settings['language'] = 'en'
+
+    for key in ('volume', 'effects', 'music'):
+        settings[key] = min(1.0, max(0.0, float(settings[key])))
+
+    return settings
+
+
+def save_settings(settings):
+    import json
+
+    (data_dir() / 'settings.json').write_text(json.dumps(settings, indent=1) + '\n')

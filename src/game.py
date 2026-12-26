@@ -18,7 +18,6 @@ from settings import (
     FPS,
     HUMAN_COUNT,
     MAX_DT,
-    SCREEN_SIZE,
     SCENARIOS_DIR,
     SCREEN_TITLE,
     TILE_SIZE,
@@ -38,14 +37,9 @@ ZOOM_OUT_KEYS = (pygame.K_MINUS, pygame.K_KP_MINUS)
 
 class Game:
     def __init__(self):
-        self.window = pygame.display.set_mode(SCREEN_SIZE)
-
-        # Everything is drawn on this opaque frame and copied to the
-        # window once: on some systems the window keeps its own alpha,
-        # and text or sprites blitted onto it straight lose their
-        # transparency.
-        self.screen = pygame.Surface(self.window.get_size())
         pygame.display.set_caption(SCREEN_TITLE)
+        self.camera = None
+        self._apply_display()
 
         self.clock = pygame.time.Clock()
         self.running = True
@@ -53,7 +47,6 @@ class Game:
 
         self.sprites = Sprites()
         self.renderer = WorldRenderer(self.sprites)
-        self.camera = Camera(self.screen.get_size())
         self.rain = Rain(len(self.sprites.rain))
         self.hud = HUD()
         self.history_panel = HistoryPanel()
@@ -187,8 +180,42 @@ class Game:
                 elif event.key in ZOOM_OUT_KEYS:
                     self.camera.change_zoom(-1)
 
+    def _apply_display(self):
+        '''
+        Opens the window as the settings say: full screen at the
+        display's own size, or a window of the chosen size.
+        '''
+        settings = storage.load_settings()
+        self._display = (settings['fullscreen'], settings['window'])
+
+        if settings['fullscreen']:
+            self.window = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+        else:
+            self.window = pygame.display.set_mode(tuple(settings['window']))
+
+        # Everything is drawn on this opaque frame and copied to the
+        # window once: on some systems the window keeps its own alpha,
+        # and text or sprites blitted onto it straight lose their
+        # transparency.
+        self.screen = pygame.Surface(self.window.get_size())
+
+        # A new camera for the new size, keeping the zoom.
+        zoom = self.camera.zoom if self.camera is not None else None
+        self.camera = Camera(self.screen.get_size())
+
+        if zoom is not None:
+            self.camera.zoom = zoom
+
     def _choose(self, choice):
         what = choice[0]
+
+        if what == 'settings':
+            screen = storage.load_settings()
+
+            if (screen['fullscreen'], screen['window']) != self._display:
+                self._apply_display()
+
+            return
 
         if what == 'play':
             self.new_world(*choice[1:])

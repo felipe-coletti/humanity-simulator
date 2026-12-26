@@ -1,8 +1,6 @@
 from pathlib import Path
 
-SCREEN_WIDTH = 960
-SCREEN_HEIGHT = 640
-SCREEN_SIZE = (SCREEN_WIDTH, SCREEN_HEIGHT)
+# The window's size and full screen are chosen in Settings (see storage).
 SCREEN_TITLE = 'Humanity Simulator'
 
 BACKGROUND_COLOR = (20, 22, 26)

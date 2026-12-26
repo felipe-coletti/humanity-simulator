@@ -114,5 +114,37 @@ class MenuTest(unittest.TestCase):
         self.assertEqual(key(menu, pygame.K_RETURN)[0], 'save')
 
 
+    def test_settings_change_with_the_arrows_and_are_kept(self):
+        pick(self.menu, 'Settings')
+        pick(self.menu, 'Volume')
+
+        self.assertAlmostEqual(storage.load_settings()['volume'], 0.0)
+
+        key(self.menu, pygame.K_RIGHT)
+
+        self.assertAlmostEqual(storage.load_settings()['volume'], 0.1)
+
+        index = next(i for i, item in enumerate(self.menu.items) if item.setting == 'language')
+        self.menu.selected = index
+
+        self.assertEqual(key(self.menu, pygame.K_RIGHT), ('settings',))
+        self.assertEqual(storage.load_settings()['language'], 'pt')
+
+    def test_the_window_size_waits_for_the_window(self):
+        pick(self.menu, 'Settings')
+        pick(self.menu, 'Screen')
+
+        self.assertTrue(storage.load_settings()['fullscreen'])
+        self.assertIsNone(pick(self.menu, 'Window size'))
+        self.assertEqual(storage.load_settings()['window'], list(storage.WINDOW_SIZES[0]))
+
+    def test_settings_go_back_where_they_were_opened(self):
+        menu = Menu(self.built_in.name, page='pause')
+        pick(menu, 'Settings')
+        key(menu, pygame.K_ESCAPE)
+
+        self.assertEqual(menu.page, 'pause')
+
+
 if __name__ == '__main__':
     unittest.main()

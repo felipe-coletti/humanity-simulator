@@ -29,8 +29,12 @@ TITLES = {
     'new': 'New game',
     'create': 'Create a custom map',
     'pause': 'Paused',
-    'save': 'Save game'
+    'save': 'Save game',
+    'settings': 'Settings'
 }
+
+# Volumes change by this, with the arrows or a click.
+VOLUME_STEP = 0.1
 
 # Esc goes back to these pages; on main it quits, on pause it resumes.
 BACK = {'continue': 'main', 'new': 'main', 'create': 'main', 'save': 'pause'}
@@ -48,9 +52,11 @@ class Item:
     list (a map or a saved game).
     '''
 
-    def __init__(self, label, action, field=False, path=None, listed=False, deletable=False, enabled=True):
+    def __init__(self, label, action, field=False, path=None, listed=False, deletable=False, enabled=True, setting=None):
         self.label = label
         self.action = action
+        # The setting it changes, with the arrows or a click.
+        self.setting = setting
         self.field = field
         self.path = path
         self.listed = listed
@@ -64,14 +70,17 @@ class Menu:
     Continue lists the saved games; New game has a seed, typed in or left
     empty for a random one, apart from the maps; Create starts the editor
     on a map of grass, a seed's map or a map. In a game, Esc opens the
-    pause menu: Resume, Save game, Main menu, Quit. Delete, pressed twice,
+    pause menu: Resume, Save game, Settings, Main menu, Quit. Settings, in
+    both: the window, the volumes and the language, changed with the left
+    and right arrows or a click, and kept at once. Delete, pressed twice,
     deletes a saved game or a custom map. Mouse or keyboard: arrows and
     Enter, Esc going back.
 
     handle_event returns what was chosen, or None: ('continue', path),
     ('play', seed, map), ('edit', seed, map), ('save', path or None),
-    ('resume',), ('main',) or ('quit',). A map is a path; seed and map
-    both None are a random seed or, editing, a map of grass.
+    ('resume',), ('main',), ('settings',) when a setting changed, or
+    ('quit',). A map is a path; seed and map both None are a random seed
+    or, editing, a map of grass.
     '''
 
     def __init__(self, scenarios_dir, page='main'):
@@ -82,9 +91,15 @@ class Menu:
         self.scenarios_dir = Path(scenarios_dir)
         self.seed = ''
         self.rects = []
+        self.settings = storage.load_settings()
+        self.back = {}
         self.open(page)
 
     def open(self, page):
+        # Settings go back to wherever they were opened from.
+        if page == 'settings':
+            self.back['settings'] = self.page
+
         self.page = page
         self.selected = 0
         self.top = 0
@@ -113,13 +128,25 @@ class Menu:
                 Item('Continue', 'page continue', enabled=bool(storage.saves())),
                 Item('New game', 'page new'),
                 Item('Create a custom map', 'page create'),
+                Item('Settings', 'page settings'),
                 Item('Quit', 'quit')
+            ]
+
+        if page == 'settings':
+            return [
+                Item('Screen', 'setting', setting='fullscreen'),
+                Item('Window size', 'setting', setting='window', enabled=not self.settings['fullscreen']),
+                Item('Volume', 'setting', setting='volume'),
+                Item('Effects', 'setting', setting='effects'),
+                Item('Music', 'setting', setting='music'),
+                Item('Language', 'setting', setting='language')
             ]
 
         if page == 'pause':
             return [
                 Item('Resume', 'resume'),
                 Item('Save game', 'page save'),
+                Item('Settings', 'page settings'),
                 Item('Main menu', 'main'),
                 Item('Quit', 'quit')
             ]
@@ -188,8 +215,11 @@ class Menu:
             if self.page == 'pause':
                 return ('resume',)
 
-            self.open(BACK[self.page])
+            self.open(self.back.get('settings', 'main') if self.page == 'settings' else BACK[self.page])
             return None
+
+        if event.key in (pygame.K_LEFT, pygame.K_RIGHT) and self.items and self.items[self.selected].setting:
+            return self._change(self.items[self.selected], 1 if event.key == pygame.K_RIGHT else -1)
 
         if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             return self._activate()
@@ -261,6 +291,9 @@ class Menu:
 
             return None
 
+        if item.setting:
+            return self._change(item, 1)
+
         if item.action.startswith('page '):
             self.open(item.action[5:])
             return None
@@ -303,6 +336,34 @@ class Menu:
 
         return None
 
+    def _change(self, item, step):
+        '''
+        Changes a setting by a step, keeps it, and tells the game.
+        '''
+        if not item.enabled:
+            return None
+
+        settings = self.settings
+        key = item.setting
+
+        if key == 'fullscreen':
+            settings[key] = not settings[key]
+        elif key == 'window':
+            sizes = [list(size) for size in storage.WINDOW_SIZES]
+            settings[key] = sizes[(sizes.index(settings[key]) + step) % len(sizes)]
+        elif key == 'language':
+            codes = list(storage.LANGUAGES)
+            settings[key] = codes[(codes.index(settings[key]) + step) % len(codes)]
+        else:
+            # A click past full goes back to silence.
+            value = round(settings[key] + step * VOLUME_STEP, 2)
+            settings[key] = 0.0 if value > 1.0 + 1e-9 and step > 0 else min(1.0, max(0.0, value))
+
+        storage.save_settings(settings)
+        self._items = None
+
+        return ('settings',)
+
     def notice(self, text):
         self.error = text
 
@@ -314,6 +375,20 @@ class Menu:
         return None
 
     def _label(self, item):
+        if item.setting:
+            value = self.settings[item.setting]
+
+            if item.setting == 'fullscreen':
+                shown = 'Fullscreen' if value else 'Window'
+            elif item.setting == 'window':
+                shown = f'{value[0]} × {value[1]}'
+            elif item.setting == 'language':
+                shown = storage.LANGUAGES[value]
+            else:
+                shown = f'{round(value * 100)}%'
+
+            return f'{item.label}:  < {shown} >'
+
         if not item.field:
             return item.label
 
@@ -355,7 +430,11 @@ class Menu:
                 y = self._row(screen, index, items[index], width, y)
 
         back = {'main': 'quit', 'pause': 'resume'}.get(self.page, 'back')
-        hint = f'click or arrows and Enter · Delete deletes · Esc {back}'
+
+        if self.page == 'settings':
+            hint = 'click or left and right arrows change · kept at once · Esc back'
+        else:
+            hint = f'click or arrows and Enter · Delete deletes · Esc {back}'
         self._text(screen, self.small_font, self.error, ERROR_COLOR, (width // 2, height - 70))
         self._text(screen, self.small_font, hint, HINT_COLOR, (width // 2, height - 40))
 

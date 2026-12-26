@@ -190,7 +190,7 @@ def _give_birth(world):
 
         father = _get(world, mother.pregnant_by)
         parents = [mother] + ([father] if father is not None else [])
-        child = Human(len(world.humans), *mother.tile)
+        child = Human(world.next_human_id, *mother.tile)
         child.sex = rng.choice((Sex.MALE, Sex.FEMALE))
         child.strength = min(STRENGTH_RANGE[1] * 1.5, max(
             STRENGTH_RANGE[0] / 2,

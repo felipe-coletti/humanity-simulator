@@ -2,7 +2,8 @@
 Scenarios: maps made in the editor, one JSON file each.
 
 A scenario holds the whole map: its size, the terrain of every tile,
-every resource and every human with its attributes. It also holds the
+every resource and every human with its attributes, and the territories
+it starts with, if any. It also holds the
 seed every random choice made while the world runs comes from, so a
 scenario tells the same story every time. A map started from a seed
 keeps that seed and how many humans the seed placed: its draws pick up
@@ -13,6 +14,8 @@ tells the seed's own story.
 import json
 from pathlib import Path
 
+from simulation.humanity.economy.items import Item
+from simulation.humanity.territory.territory import refresh_found
 from simulation.world.generation import generate_world
 from simulation.world.resources import ResourceKind
 from simulation.world.terrain import Terrain
@@ -30,13 +33,33 @@ TERRAIN_OF = {char: terrain for terrain, char in TERRAIN_CHARS.items()}
 # Attributes kept for each human, besides its sex.
 HUMAN_FIELDS = ('x', 'y', 'ambition', 'strength', 'satiety', 'hydration', 'rest_time')
 
+# Kept only when a human has them: a number that is not its place in
+# the list, its parents and what it carries.
+HUMAN_EXTRAS = ('id', 'mother', 'father', 'inventory')
+
+
+def _human(human, index):
+    attributes = {'sex': human.sex.value, **{name: getattr(human, name) for name in HUMAN_FIELDS}}
+
+    if human.id != index:
+        attributes['id'] = human.id
+
+    for name in ('mother', 'father'):
+        if getattr(human, name) is not None:
+            attributes[name] = getattr(human, name)
+
+    if human.inventory.items():
+        attributes['inventory'] = {item.value: count for item, count in human.inventory.items()}
+
+    return attributes
+
 
 def capture(world, generated=None):
     '''
     The scenario of a world before its first step. generated is how many
     humans its seed placed, when the map was started from a seed.
     '''
-    return {
+    data = {
         'seed': world.seed,
         'generated': generated,
         'width': world.width,
@@ -47,11 +70,20 @@ def capture(world, generated=None):
             # In the world's own order, which its draws follow.
             for (x, y), node in world.resources.items()
         ],
-        'humans': [
-            {'sex': human.sex.value, **{name: getattr(human, name) for name in HUMAN_FIELDS}}
-            for human in world.humans
-        ]
+        'humans': [_human(human, index) for index, human in enumerate(world.humans)]
     }
+
+    # A territory whose ruler is no longer on the map goes with it.
+    ids = {human.id for human in world.humans}
+    territories = [
+        {'owner': t.owner, 'item': t.item.value, 'center': list(t.center), 'tiles': sorted(list(tile) for tile in t.tiles)}
+        for t in world.territories if t.owner in ids
+    ]
+
+    if territories:
+        data['territories'] = territories
+
+    return data
 
 
 def build(data):
@@ -76,13 +108,23 @@ def build(data):
         world.add_resource(ResourceKind(kind), x, y, stage)
 
     for attributes in data['humans']:
-        human = Human(len(world.humans), attributes['x'], attributes['y'])
+        human = Human(attributes.get('id', len(world.humans)), attributes['x'], attributes['y'])
         human.sex = Sex(attributes['sex'])
 
         for name in HUMAN_FIELDS[2:]:
             setattr(human, name, attributes[name])
 
+        human.mother = attributes.get('mother')
+        human.father = attributes.get('father')
+
+        for item, count in attributes.get('inventory', {}).items():
+            human.inventory.add(Item(item), count)
+
         world.humans.append(human)
+
+    for kept in data.get('territories', []):
+        territory = world.territories.restore(kept['owner'], Item(kept['item']), tuple(kept['center']), [tuple(tile) for tile in kept['tiles']])
+        refresh_found(world, territory)
 
     return world
 
@@ -169,7 +211,7 @@ def place_human(world, x, y, rng):
     if not world.in_bounds(x, y) or not world.terrain_at(x, y).walkable:
         return None
 
-    human = Human(len(world.humans), x, y)
+    human = Human(world.next_human_id, x, y)
     human.satiety = rng.uniform(SEEK_THRESHOLD, FULL)
     human.hydration = rng.uniform(SEEK_THRESHOLD, FULL)
     human.rest_time = rng.uniform(*REST_SECONDS)
@@ -206,6 +248,17 @@ def _remove_humans(world, x, y):
 
 
 def _number(world):
-    # Ids follow the order of the humans, from 0.
-    for id, human in enumerate(world.humans):
-        human.id = id
+    # Ids follow the order of the humans, from 0. Parents and rulers
+    # follow their new numbers; a ruler taken away leaves its land.
+    new = {human.id: id for id, human in enumerate(world.humans)}
+
+    for human in world.humans:
+        human.id = new[human.id]
+        human.mother = new.get(human.mother)
+        human.father = new.get(human.father)
+
+    for territory in list(world.territories):
+        if territory.owner in new:
+            territory.owner = new[territory.owner]
+        else:
+            world.territories.release(territory)

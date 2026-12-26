@@ -216,5 +216,7 @@
  "Paused": "En pausa",
  "WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · N new world · Esc menu": "WASD mueve · Shift rápido · rueda/+- zoom · clic enfoca · Espacio pausa · I info · H historia · R lluvia · N nuevo mundo · Esc menú",
  "History (H to close, wheel to scroll)": "Historia (H cierra, rueda desplaza)",
- "Info (I to close)": "Info (I cierra)"
+ "Info (I to close)": "Info (I cierra)",
+ "hidden": "escondió material",
+ "gathered": "recogió a escondidas"
 }

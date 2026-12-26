@@ -233,6 +233,14 @@ class World:
             and (x, y) not in self.graves
         )
 
+    @property
+    def next_human_id(self):
+        '''
+        The number the next human gets: one past the highest. A map
+        can keep numbers with gaps, as #11 after #5.
+        '''
+        return max((human.id for human in self.humans), default=-1) + 1
+
     def human(self, id):
         return next(human for human in self.humans if human.id == id)
 

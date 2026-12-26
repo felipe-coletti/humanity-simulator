@@ -432,7 +432,7 @@ def spawn_humans(world, count):
         if not world.terrain_at(x, y).walkable:
             continue
 
-        human = Human(len(world.humans) + len(humans), x, y)
+        human = Human(world.next_human_id + len(humans), x, y)
         human.satiety = rng.uniform(SEEK_THRESHOLD, FULL)
         human.hydration = rng.uniform(SEEK_THRESHOLD, FULL)
         human.rest_time = rng.uniform(*REST_SECONDS)

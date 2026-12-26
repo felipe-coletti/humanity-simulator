@@ -53,6 +53,45 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(capture(build(capture(world))), capture(world))
 
 
+class KeptTest(unittest.TestCase):
+    '''
+    The lake map keeps its humans' numbers, parents and goods, and the
+    land its ruler starts with.
+    '''
+
+    def setUp(self):
+        self.world = generate_scenario(SCENARIOS / 'lake.json')
+
+    def test_numbers_parents_and_goods_are_kept(self):
+        humans = {h.id: h for h in self.world.humans}
+
+        self.assertEqual(sorted(humans), [1, 2, 3, 5, 11, 12])
+        self.assertEqual((humans[12].mother, humans[12].father), (3, 2))
+        self.assertTrue(humans[1].armed)
+
+    def test_the_ruler_starts_with_its_land(self):
+        territory = self.world.territories.of(1)
+
+        self.assertEqual(len(territory.tiles), 100)
+        self.assertIs(self.world.territories.at(*territory.center), territory)
+
+    def test_the_next_born_follows_the_highest_number(self):
+        self.assertEqual(self.world.next_human_id, 13)
+
+    def test_the_map_comes_back_the_same(self):
+        self.assertEqual(capture(build(load(SCENARIOS / 'lake.json'))), load(SCENARIOS / 'lake.json'))
+
+    def test_renumbering_keeps_parents_and_land_with_their_humans(self):
+        mother = next(h for h in self.world.humans if h.id == 3)
+        erase(self.world, *next(h for h in self.world.humans if h.id == 2).tile)
+
+        child = next(h for h in self.world.humans if h.sex.value == 'female' and h.mother is not None)
+
+        self.assertEqual(child.mother, mother.id)
+        self.assertIsNone(child.father)
+        self.assertIsNotNone(self.world.territories.of(0))
+
+
 class EditingTest(unittest.TestCase):
     def setUp(self):
         self.world = blank(10, 8, 3)

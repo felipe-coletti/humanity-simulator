@@ -112,7 +112,7 @@ WORDS = (
     'grass', 'dirt', 'female', 'male',
     'rest', 'wander', 'gather', 'craft', 'claim', 'trade', 'home', 'join', 'plant', 'seeds',
     'secret', 'escort', 'collect', 'smuggle', 'arm', 'challenge', 'raise', 'wait',
-    'secret buy', 'secret trade',
+    'secret buy', 'secret trade', 'hidden', 'gathered',
     'green wheat', 'ripe wheat', 'human', 'eraser',
 )
 

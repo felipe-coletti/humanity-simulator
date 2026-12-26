@@ -59,6 +59,19 @@ class CatalogTest(unittest.TestCase):
                     self.assertEqual(blanks(english), blanks(translated), english)
 
 
+class WordsTest(unittest.TestCase):
+    def test_every_broken_rule_is_a_word(self):
+        rules = set()
+
+        for path in SOURCE.rglob('*.py'):
+            for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
+                if isinstance(node, ast.keyword) and node.arg == 'rule' and isinstance(node.value, ast.Constant):
+                    rules.add(node.value.value)
+
+        self.assertTrue(rules)
+        self.assertEqual(sorted(rules - set(WORDS)), [])
+
+
 class RenderTest(unittest.TestCase):
     def test_a_phrase_is_shown_in_the_language_asked(self):
         phrase = Phrase('#{ruler} claimed land for {item}.', ruler=3, item='wheat')

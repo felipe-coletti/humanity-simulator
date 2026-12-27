@@ -1,13 +1,13 @@
 '''
-Caring for kin, by the rules of Christmas (see simulation.christmas).
+Caring for kin, as a mindset may have it (see simulation.mindsets).
 A human who counts the children it raises walks at their pace, waiting
 for a child left behind, checks before a trip that what it carries
 lasts them too, and lets them eat and drink first. An adult who sees
-whoever raised it, or kin, short of food or water it carries beyond
+someone its mindset gives to short of food or water it carries beyond
 its reserve may go and give them a unit.
 '''
 
-from simulation.christmas import holds
+from simulation.mindsets import decide
 from simulation.agents.common import FOODS, RESERVE, WALK_SPEED, Goal
 from simulation.world.events import Kind
 from simulation.world.pathfinding import find_path
@@ -25,7 +25,7 @@ CHILD_PACE = 2.0
 
 class Caring:
     def _raised_children(self, world):
-        if world is None or not holds(world, 'everyone cares for children'):
+        if world is None or not decide(world, self, 'cares_for_children'):
             return []
 
         return [h for h in world.humans if h.alive and h.child and h.raised_by == self.id]
@@ -68,20 +68,18 @@ class Caring:
 
     def _share(self, world):
         '''
-        An adult who sees whoever raised it, or kin, in need of what it
-        carries beyond its reserve may go and give them a unit: once per
-        need, with a chance of 1 minus its ambition.
+        An adult who sees someone its mindset gives to in need of what
+        it carries beyond its reserve may go and give them a unit: once
+        per need, with a chance of 1 minus its ambition.
         '''
-        from simulation.agents.family import kin
-
-        if self.child or not holds(world, 'kin share'):
+        if self.child:
             return False
 
         for other in world.humans:
             if other is self or not other.alive or other.child:
                 continue
 
-            if not (self.raiser == other.id or kin(self, other)):
+            if not decide(world, self, 'gives_to', other):
                 continue
 
             for attribute in ('satiety', 'hydration'):

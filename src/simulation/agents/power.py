@@ -2,7 +2,7 @@
 Ambition: claiming land, growing it and challenging rulers.
 '''
 
-from simulation.christmas import holds
+from simulation.mindsets import decide
 from simulation.humanity.economy import Item
 from simulation.humanity.territory.conflict import fight
 from simulation.humanity.territory.rules import attached_source, claimable_source
@@ -26,8 +26,8 @@ class Power:
             self.rival = None
             return False
 
-        # On Christmas nobody attacks; a rival waits for the next day.
-        if holds(world, 'no attacks'):
+        # A mindset may keep force from being weighed; a rival waits.
+        if not decide(world, self, 'weighs_force'):
             return False
 
         rival = self._rival(world, only_rival)
@@ -97,7 +97,7 @@ class Power:
         '''
         rival = self._rival(world, only_rival=True)
 
-        if rival is None or not self.armed or holds(world, 'no attacks'):
+        if rival is None or not self.armed or not decide(world, self, 'weighs_force'):
             return False
 
         if abs(rival.x - self.x) > 1 or abs(rival.y - self.y) > 1:

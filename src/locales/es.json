@@ -144,7 +144,7 @@
  "First rule broken, by {human} ({rule}).": "Primera regla rota, por {human} ({rule}).",
  "First worker caught: {human}, by {who}.": "Primer trabajador atrapado: {human}, por {who}.",
  "First secret trade, for {item}.": "Primer trueque secreto, por {item}.",
- "First help between kin: {giver} gave {item} to {receiver}.": "Primera ayuda entre parientes: {giver} dio {item} a {receiver}.",
+ "First help: {giver} gave {item} to {receiver}.": "Primera ayuda: {giver} dio {item} a {receiver}.",
  "First secret purchase at a store, by {human}.": "Primera compra secreta en un almacén, por {human}.",
  "First theft: {human} took {item}.": "Primer robo: {human} se llevó {item}.",
  "First thief caught: {human}.": "Primer ladrón atrapado: {human}.",

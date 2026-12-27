@@ -17,7 +17,7 @@ defends better; an heir is the one ally whose interest is the ruler's
 land.
 '''
 
-from simulation.christmas import holds
+from simulation.mindsets import decide
 from simulation.agents.appearance import give_looks
 from simulation.humanity.economy.barter import choose_payment
 from simulation.humanity.economy.credit import DEBT_TERM, WORK_RATE
@@ -236,23 +236,10 @@ def close_kin(world, a, b):
 
 def _thinkable(world, female, male):
     '''
-    On Christmas a pair is not so much as drawn for conception when they
-    are close kin, or when either keeps to a living lover who is not the
-    other. Any other day, every pair is.
+    Whether a pair is drawn for conception at all: each, by its mindset,
+    must weigh the other.
     '''
-    if holds(world, 'no incest') and close_kin(world, female, male):
-        return False
-
-    if holds(world, 'one lover') and (_taken(world, female, male) or _taken(world, male, female)):
-        return False
-
-    return True
-
-
-def _taken(world, human, partner):
-    lover = first_lover(world, human)
-
-    return lover is not None and lover is not partner
+    return decide(world, female, 'weighs_mate', male) and decide(world, male, 'weighs_mate', female)
 
 
 def first_lover(world, human):
@@ -469,7 +456,7 @@ def _acquire(world, ruler, worker):
 
     # On Christmas force is not so much as weighed: the worker is paid
     # for.
-    if not holds(world, 'no attacks'):
+    if decide(world, ruler, 'weighs_force'):
         mine = [human.fighting_strength() for human in order([ruler] + guards_of(world, ruler))]
         theirs = [human.fighting_strength() for human in order([owner] + guards_of(world, owner))]
 

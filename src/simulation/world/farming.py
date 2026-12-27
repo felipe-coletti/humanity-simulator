@@ -63,6 +63,7 @@ def use_up_graves(world):
 
         if node is not None and node.growth_rate > 1 and node.mature:
             world.human(world.graves.pop(tile)).grave = None
+            world.grave_goods.pop(tile, None)
             node.growth_rate = 1.0
 
 

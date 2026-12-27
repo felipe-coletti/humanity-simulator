@@ -15,6 +15,7 @@ tile as it really is.
 '''
 
 from simulation.world.gathering import SOURCES as RESOURCE_OF, can_gather
+from simulation.world.graves import holds
 from simulation.world.pathfinding import find_path
 from simulation.humanity.economy import Item
 from simulation.agents.common import WANDER_DISTANCE, Facing, Goal
@@ -109,6 +110,13 @@ class Knowledge:
                     self._remember(world, x, y)
 
     def _remember(self, world, x, y):
+        goods = world.grave_goods.get((x, y))
+
+        if goods:
+            self.grave_memory[(x, y)] = frozenset(goods)
+        else:
+            self.grave_memory.pop((x, y), None)
+
         node = world.resource_at(x, y)
 
         if node is None:
@@ -235,6 +243,15 @@ class Knowledge:
         believed = self._believed(world, x, y)
 
         return believed is not None and believed[0] is RESOURCE_OF.get(item)
+
+    def _believes_in_grave(self, world, x, y, item):
+        '''
+        Whether it thinks a grave on the tile holds the item.
+        '''
+        if self._sees(x, y):
+            return holds(world, x, y, item)
+
+        return item in self.grave_memory.get((x, y), ())
 
     def _believes_gatherable(self, world, x, y, item):
         '''

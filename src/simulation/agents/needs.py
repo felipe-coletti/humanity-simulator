@@ -18,6 +18,7 @@ from simulation.humanity.economy import Item
 from simulation.humanity.territory import may_gather
 from simulation.world import gathering
 from simulation.world.pathfinding import find_path
+from simulation.mindsets import decide
 from simulation.agents.actions import _spare
 
 
@@ -172,6 +173,14 @@ class Needs:
         if self._go_home_for(attribute, world, self._employer_territory(world)):
             return True
 
+        # What lies in graves: before anything else, or, by a mindset
+        # that does not turn to graves first, only when nothing else
+        # works.
+        graves_first = decide(world, self, 'graves_first')
+
+        if graves_first and self._go_grave_for(attribute, world):
+            return True
+
         if self._go_gather(SOURCES[attribute], world):
             return True
 
@@ -187,6 +196,9 @@ class Needs:
         for territory in (self._own_territory(world), self._employer_territory(world)):
             if self._go_home_for(attribute, world, territory, far=True):
                 return True
+
+        if not graves_first and self._go_grave_for(attribute, world, far=True):
+            return True
 
         if not urgent:
             return False

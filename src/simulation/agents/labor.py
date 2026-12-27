@@ -7,9 +7,11 @@ from simulation.humanity.territory.buildings import STORE_COST, bring_wood, room
 from simulation.world.events import Kind
 from simulation.humanity.economy import Item
 from simulation.world.pathfinding import find_path
+from simulation.mindsets import decide
 from simulation.agents.common import (
     FOODS,
     RESERVE,
+    SOURCES,
     RULER_CARRY,
     HARDSHIP_LIMIT,
     Goal,
@@ -57,7 +59,8 @@ class Labor:
     def _tend_store(self, world):
         '''
         A ruler inside their territory takes from the store what it
-        needs, and leaves there what it has to sell. A worker inside
+        needs, and leaves there what it has to sell and whatever else it
+        carries beyond its reserve and what it pays with. A worker inside
         their ruler's territory takes their keep: food and water up to
         the reserve, nothing more.
         '''
@@ -68,6 +71,9 @@ class Labor:
             if self._take_from(employer_territory.store) and self.in_grace:
                 self.grace = None
                 self.in_grace = False
+
+            if decide(world, self, 'leaves_surplus'):
+                self._leave_surplus(employer_territory, world)
 
         if not self._at_home(world):
             return
@@ -85,7 +91,30 @@ class Labor:
         for item in territory.items:
             self._carry_to_store(item, store, room(territory))
 
-    def _carry_to_store(self, item, store, space=float('inf')):
+        if decide(world, self, 'leaves_surplus'):
+            self._leave_surplus(territory, world)
+
+    def _leave_surplus(self, territory, world):
+        '''
+        Leaves in the store whatever else it carries beyond its reserve
+        and what it pays with.
+        '''
+        for item, _ in self.inventory.items():
+            if item not in territory.items and not self._holds_back(item, territory, world):
+                self._carry_to_store(item, territory.store, room(territory), take=False)
+
+    @staticmethod
+    def _holds_back(item, territory, world):
+        '''
+        What a ruler keeps on itself: its spear, its fertilizer, and the
+        wheat it plants while another rules wheat.
+        '''
+        if item in (Item.SPEAR, Item.FERTILIZER):
+            return True
+
+        return item is Item.WHEAT and Item.WHEAT not in territory.claimed and world.territories.ruled(Item.WHEAT)
+
+    def _carry_to_store(self, item, store, space=float('inf'), take=True):
         # Stone and wood are carried to trade. Food and water are kept up
         # to the reserve, counting the other goods that do the same job.
         attribute = next((a for a, goods in FOODS.items() if item in goods), None)
@@ -96,12 +125,14 @@ class Labor:
             others = self._supply(attribute) - self.inventory.count(item)
             carry = max(0, RESERVE[attribute] - others)
 
+        # What it set aside to pay with stays with it too.
+        carry += self.set_aside.get(item, 0)
         surplus = min(self.inventory.count(item) - carry, space)
 
         if surplus > 0:
             self.inventory.remove(item, surplus)
             store.add(item, surplus)
-        else:
+        elif take:
             while self.inventory.count(item) < carry and self.inventory.space > 0 and store.remove(item):
                 self.inventory.add(item, 1)
 
@@ -175,10 +206,31 @@ class Labor:
         if room(territory) <= 0:
             return False
 
+        if self._gather_keep(territory, world):
+            return True
+
         if Item.WHEAT not in territory.claimed and self._go_gather_into(territory, world, Item.WHEAT):
             return True
 
         return self._go_gather_into(territory, world)
+
+    def _gather_keep(self, territory, world):
+        '''
+        With workers to keep and no food, or no water, in the store, the
+        ruler and its workers gather what is missing for it, wherever
+        they may gather for the ruler.
+        '''
+        if territory is None or room(territory) <= 0:
+            return False
+
+        if not any(human.alive and not human.child and human.employer == territory.owner for human in world.humans):
+            return False
+
+        for attribute, goods in FOODS.items():
+            if not any(territory.store.has(good) for good in goods) and self._go_gather_for(territory, SOURCES[attribute], world):
+                return True
+
+        return False
 
     def _go_home_for(self, attribute, world, territory, far=False):
         '''
@@ -384,9 +436,16 @@ class Labor:
         '''
         Walks to gather the item for the territory's store or, with no
         item given, whichever of its resources the store is shortest of
-        and can be gathered now.
+        and can be gathered now; what lies in its graves first or, by a
+        mindset that does not turn to graves first, last.
         '''
-        for item in [item] if item is not None else by_need(world, territory):
+        items = [item] if item is not None else by_need(world, territory)
+        graves_first = decide(world, self, 'graves_first')
+
+        if graves_first and self._go_grave_into(territory, world, items):
+            return True
+
+        for item in items:
             path = find_path(
                 world,
                 self.tile,
@@ -396,7 +455,7 @@ class Labor:
             if path is not None:
                 break
         else:
-            return False
+            return not graves_first and self._go_grave_into(territory, world, items)
 
         self.goal = Goal.GATHER
         self.target_item = item

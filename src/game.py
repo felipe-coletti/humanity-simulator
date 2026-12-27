@@ -40,6 +40,9 @@ ZOOM_OUT_KEYS = (pygame.K_MINUS, pygame.K_KP_MINUS)
 
 # Christmas whatever the date, to try it: HUMANITY_SIMULATOR_CHRISTMAS=1.
 CHRISTMAS = os.environ.get('HUMANITY_SIMULATOR_CHRISTMAS') == '1'
+# Seconds the decoration mode lets an empty world show before it starts
+# another.
+EMPTY_WAIT = 5.0
 
 
 class Game:
@@ -54,6 +57,10 @@ class Game:
         self.clock = pygame.time.Clock()
         self.running = True
         self.paused = False
+        # The world alone, whole, with no panels or observer: see
+        # toggle_decoration.
+        self.decoration = False
+        self._empty_for = 0.0
 
         self.sprites = Sprites()
         self.renderer = WorldRenderer(self.sprites)
@@ -82,7 +89,18 @@ class Game:
             self.world = generate_world(WORLD_WIDTH, WORLD_HEIGHT, seed, HUMAN_COUNT)
 
         self.history = History()
+        self._empty_for = 0.0
         self._watch()
+
+    def toggle_decoration(self, on=None):
+        '''
+        The decoration mode shows the whole world, without the panels,
+        the clock, the observer or the mouse, and when the world is left
+        empty starts another from a random seed.
+        '''
+        self.decoration = not self.decoration if on is None else on
+        self.focus = None
+        pygame.mouse.set_visible(not self.decoration)
 
     def open_editor(self, seed=None, scenario=None):
         '''
@@ -166,6 +184,13 @@ class Game:
                     self.world = None
                     self.menu = Menu(SCENARIOS_DIR)
 
+            elif self.decoration:
+                # Only the mode's own keys, pause and quitting work.
+                if event.type == pygame.KEYDOWN and event.key in (pygame.K_TAB, pygame.K_ESCAPE):
+                    self.toggle_decoration(False)
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                    self.paused = not self.paused
+
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 self._click(event.pos)
 
@@ -188,6 +213,8 @@ class Game:
                     self.history_panel.toggle()
                 elif event.key == pygame.K_r:
                     self.rain.toggle(self.world)
+                elif event.key == pygame.K_TAB:
+                    self.toggle_decoration(True)
                 elif event.key == pygame.K_n:
                     self.new_world()
                 elif event.key in ZOOM_IN_KEYS:
@@ -244,7 +271,11 @@ class Game:
             self._save(choice[1])
         elif what == 'resume':
             self.menu = None
+        elif what == 'decoration':
+            self.menu = None
+            self.toggle_decoration(True)
         elif what == 'main':
+            self.toggle_decoration(False)
             self.world = None
             self.menu = Menu(SCENARIOS_DIR)
         elif what == 'quit':
@@ -303,10 +334,14 @@ class Game:
 
         # The observer keeps moving while the world is paused, and in
         # the editor unless a name is being typed.
-        if self.editor is None or not self.editor.typing:
-            self.observer.update(dt, pygame.key.get_pressed(), self.world)
+        if self.decoration:
+            camera = self._whole_camera()
+        else:
+            if self.editor is None or not self.editor.typing:
+                self.observer.update(dt, pygame.key.get_pressed(), self.world)
 
-        self.camera.follow(self.observer.x, self.observer.y, self.world)
+            self.camera.follow(self.observer.x, self.observer.y, self.world)
+            camera = self.camera
 
         # On Christmas, by the computer's date, the world takes its
         # mindset for the day, and snow falls instead of rain.
@@ -317,8 +352,38 @@ class Game:
         if self.editor is None and not self.paused:
             self.world.advance(dt)
             self.history.follow(self.world)
-            self.rain.update(dt, self.camera, self.world)
-            self.audio.follow(self.world, self.camera)
+            self.rain.update(dt, camera, self.world)
+            self.audio.follow(self.world, camera)
+
+            if self.decoration:
+                self._after_the_last(dt)
+
+    def _after_the_last(self, dt):
+        '''
+        In the decoration mode, a world left with no one alive gives way
+        to another, from a random seed.
+        '''
+        if any(human.alive for human in self.world.humans):
+            self._empty_for = 0.0
+            return
+
+        self._empty_for += dt
+
+        if self._empty_for >= EMPTY_WAIT:
+            self.new_world()
+
+    def _whole_camera(self):
+        '''
+        A camera on the whole world at native size.
+        '''
+        size = (self.world.width * TILE_SIZE, self.world.height * TILE_SIZE)
+
+        if getattr(self, '_whole', None) is None or self._whole.screen_width != size[0] or self._whole.screen_height != size[1]:
+            self._whole = Camera(size)
+            self._whole.zoom = 1
+            self._whole_canvas = pygame.Surface(size)
+
+        return self._whole
 
     def draw(self):
         if self.menu is not None:
@@ -327,6 +392,11 @@ class Game:
             return
 
         self.screen.fill(BACKGROUND_COLOR)
+
+        if self.decoration and self.editor is None:
+            self._draw_whole()
+            self._present()
+            return
 
         self.renderer.draw(
             self.screen,
@@ -356,6 +426,29 @@ class Game:
 
     def _drops(self):
         return self.sprites.snow if self.rain.snow else self.sprites.rain
+    def _draw_whole(self):
+        '''
+        The whole world, drawn at native size and scaled to fit the
+        screen, centered: by a whole factor when one fits, otherwise by
+        the largest that does.
+        '''
+        camera = self._whole_camera()
+        canvas = self._whole_canvas
+        self.renderer.draw(
+            canvas,
+            self.world,
+            camera,
+            pygame.time.get_ticks(),
+            weather=(lambda surface, view: self.rain.draw(surface, self.sprites.rain, view),),
+            shade=self.rain.shade
+        )
+
+        screen_width, screen_height = self.screen.get_size()
+        fit = min(screen_width / canvas.get_width(), screen_height / canvas.get_height())
+        scale = int(fit) if fit >= 1 else fit
+        size = (round(canvas.get_width() * scale), round(canvas.get_height() * scale))
+        position = ((screen_width - size[0]) // 2, (screen_height - size[1]) // 2)
+        self.screen.blit(pygame.transform.scale(canvas, size), position)
 
     def _present(self):
         self.window.blit(self.screen, (0, 0))

@@ -16,6 +16,7 @@ tile as it really is.
 
 from simulation.world.gathering import SOURCES as RESOURCE_OF, can_gather
 from simulation.world.graves import holds
+from simulation.world.farming import PLANTABLE
 from simulation.world.pathfinding import find_path
 from simulation.humanity.economy import Item
 from simulation.agents.common import WANDER_DISTANCE, Facing, Goal
@@ -243,6 +244,19 @@ class Knowledge:
         believed = self._believed(world, x, y)
 
         return believed is not None and believed[0] is RESOURCE_OF.get(item)
+
+    def _believes_plantable(self, world, x, y):
+        '''
+        Whether it thinks the tile free to plant: seen, plantable ground
+        with no building, and no resource on it when last seen.
+        '''
+        if not self._seen(world, x, y):
+            return False
+
+        if world.terrain_at(x, y) not in PLANTABLE or (x, y) in world.territories.built:
+            return False
+
+        return self._believed(world, x, y) is None
 
     def _believes_in_grave(self, world, x, y, item):
         '''

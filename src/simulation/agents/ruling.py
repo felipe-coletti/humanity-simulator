@@ -327,8 +327,10 @@ class Ruling:
         if decide(world, self, 'uses_flowers') and not self.inventory.has(Item.FERTILIZER) and self._get_fertilizer(world, territory):
             return True
 
+        # Only tiles it saw empty, as far as it remembers; one taken
+        # meanwhile is seen on arriving, and the next one is tried.
         def plantable(x, y):
-            return (x, y) in territory.tiles and can_plant(world, x, y)
+            return (x, y) in territory.tiles and self._believes_plantable(world, x, y)
 
         def on_grave(x, y):
             return (x, y) in world.graves and plantable(x, y)

@@ -215,8 +215,6 @@ class Game:
                     self.rain.toggle(self.world)
                 elif event.key == pygame.K_TAB:
                     self.toggle_decoration(True)
-                elif event.key == pygame.K_n:
-                    self.new_world()
                 elif event.key in ZOOM_IN_KEYS:
                     self.camera.change_zoom(1)
                 elif event.key in ZOOM_OUT_KEYS:

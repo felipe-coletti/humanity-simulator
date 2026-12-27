@@ -466,7 +466,6 @@ A map of grass gets a random seed for its draws. Number keys pick the tool: 1 gr
 | Mouse wheel, `+` and `-` | Zoom. |
 | Space | Pause the simulation; the observer keeps moving. |
 | R | Toggle rain (visual only). Rain also comes by itself: after 10 to 20 minutes of the world's time without it, drawn, it rains for 2 to 5, drawn too, from the world's seed apart from the story's draws, so a seed rains at the same times. Turned on with R, it falls as long as a drawn rain; turned off, it holds off until the rain falling ends, and the next comes when drawn. A saved game keeps the times of its rains, not a toggle. |
-| N | Generate a new world. |
 | Tab | Decoration mode, also in the pause menu: the whole world fills the screen, without the panels, the clock, the observer or the mouse, scaled by the largest whole factor that fits, or by a fraction below 1 when the world is larger than the screen; with no one left alive for 5 seconds, another world starts from a random seed. Tab or Esc leaves it; Space still pauses. |
 | Esc | Open the pause menu. |
 
@@ -643,3 +642,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | What the dead carried stays in their grave, to be taken by the land's rules: for needs and for the store first, and on Christmas only when there is no other way. |
 | 2026-12-27 | A store keeps anything: rulers leave any surplus there, set aside what they take to pay with, and with workers gather the food or water it lacks; on Christmas workers leave their surplus too. |
 | 2026-12-27 | Decoration mode, on Tab or in the pause menu: the whole world alone, and a new one when it is left empty. |
+| 2026-12-27 | The N key no longer makes a new world during a game; a new game starts from the main menu. |

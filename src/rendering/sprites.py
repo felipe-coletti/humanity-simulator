@@ -115,10 +115,10 @@ class Sprites:
         self.player = load_strip('characters', 'player.png', frames=4)
         self.rain = load_strip('effects', 'rain.png', frames=4)
 
-        # Grown humans, a sheet for each sex: rows facing down, right and
-        # up; standing, then two steps. Facing left is facing right
-        # mirrored.
-        self.grown = {sex: self._grown(f'{sex}.png') for sex in ('male', 'female')}
+        # Grown humans, a sheet for each sex and one for a pregnant
+        # woman: rows facing down, right and up; standing, then two
+        # steps. Facing left is facing right mirrored.
+        self.grown = {look: self._grown(f'{look}.png') for look in ('male', 'female', 'pregnant_female')}
         self._painted = {}
         # The sprite points up and to the right; held to the side the
         # holder faces, and straight up when it faces or turns away from
@@ -145,14 +145,15 @@ class Sprites:
         The sprite of a grown human, its shirt in the color, white for
         the free; None while its sex has no sprite yet.
         '''
-        sheet = self.grown.get(human.sex.value)
+        look = 'pregnant_female' if human.pregnant else human.sex.value
+        sheet = self.grown.get(look)
 
         if sheet is None:
             return None
 
         skin = SKIN_TONES[human.skin if human.skin is not None else 2]
         hair = HAIR_TONES[human.hair if human.hair is not None else 2]
-        key = (human.sex.value, human.facing.name, frame, shirt, focus, skin, hair)
+        key = (look, human.facing.name, frame, shirt, focus, skin, hair)
 
         if key not in self._painted:
             sprite = sheet[human.facing.name.lower()][frame]

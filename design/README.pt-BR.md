@@ -156,6 +156,7 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `characters/player.png` | Criado, com direções | Entidade observadora branca e abstrata; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
 | `characters/human/male.png` | Pronto, com direções e passos | Um homem adulto; 3 × 3 quadros de 16 × 16: linhas de frente, para a direita e de costas, colunas parado e dois passos, cada passo mostrado por 0,2 s enquanto anda. Para a esquerda é para a direita espelhado. Quatro cores são pintadas para cada humano: a camiseta branca, (255, 255, 255), na cor do território, branca para os livres; a pele, (235, 217, 118), e o cabelo, (119, 95, 74), nos seus tons; e o contorno, (40, 40, 40), branco em foco. Cada humano tem um de seis tons de pele e um de seis tons de cabelo, do mais claro ao mais escuro: os primeiros humanos sorteiam os seus, e um filho sorteia cada um entre os dos pais; os sorteios são próprios, da semente e do número do humano, e não mudam nenhuma história. Um mapa os guarda. Os tons estão em `src/rendering/sprites.py`, os sorteios em `src/simulation/agents/appearance.py`. |
 | `characters/human/female.png` | Pronto, com direções e passos | Uma mulher adulta, no mesmo arranjo e pintura de `male.png`. |
+| `characters/human/pregnant_female.png` | Pronto, com direções e passos | Uma mulher grávida, mostrada da gravidez ao parto; no mesmo arranjo e pintura de `male.png`. |
 | `characters/human/child.png` | Pendente | Uma criança. Desenhada como retângulo menor por enquanto. |
 | `items/bread.png` | Pendente | Produto alimentar recém-proposto. |
 | `objects/flag.png` | Criado | Bandeira no centro de um território cujo estoque ainda não foi construído; o pano branco assume a cor do território. 16 × 16. |
@@ -600,3 +601,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | O sprite do homem vai para `characters/human/`; a camiseta fica na cor do território, o contorno só no foco, e a pele e o cabelo nos tons do humano, sorteados e herdados. |
 | 2026-12-27 | O contorno do humano em foco é desenhado por cima do que o cobre. |
 | 2026-12-27 | `female.png`: as mulheres adultas são desenhadas com o seu sprite, como os homens. |
+| 2026-12-27 | `pregnant_female.png`: uma mulher grávida é desenhada com ele até o parto. |

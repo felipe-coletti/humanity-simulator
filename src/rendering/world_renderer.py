@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pygame
 
 from rendering.humans import draw_human
@@ -10,12 +12,35 @@ from simulation.world import Terrain
 
 FOCUS_COLOR = (255, 255, 255)
 
+# Room around the human in focus to trace its outline.
+TRACE_SIZE = 48
+
 class WorldRenderer:
     def __init__(self, sprites):
         self.sprites = sprites
         self._canvas = None
         self._scaled = None
         self.territories = TerritoryRenderer()
+
+    def _trace_focus(self, canvas, world, camera, focus):
+        '''
+        The outline of the human in focus, over whatever covers it.
+        '''
+        human = next((h for h in world.humans if h.id == focus and h.alive), None)
+
+        if human is None:
+            return
+
+        # Drawn alone, without its spear, and its outline traced.
+        alone = pygame.Surface((TRACE_SIZE, TRACE_SIZE), pygame.SRCALPHA)
+        origin = SimpleNamespace(
+            x=round(human.x * TILE_SIZE + TILE_SIZE / 2) - TRACE_SIZE // 2,
+            y=round((human.y + 1) * TILE_SIZE) - TRACE_SIZE + TILE_SIZE // 2
+        )
+        draw_human(alone, human, origin, self.sprites, FOCUS_COLOR, time=world.time, focus=True, spear=False)
+
+        for x, y in pygame.mask.from_surface(alone).outline():
+            canvas.set_at((x + origin.x - camera.x, y + origin.y - camera.y), FOCUS_COLOR)
 
     def _canvas_for(self, size):
         if self._canvas is None or self._canvas.get_size() != size:
@@ -125,6 +150,7 @@ class WorldRenderer:
                 draw_human(canvas, thing, camera, self.sprites, outline, upright, world.time, territory_color(territory) if territory else None, thing.id == focus)
 
         self.territories.draw_flags(canvas, world, camera)
+        self._trace_focus(canvas, world, camera, focus)
 
         for overlay in overlays:
             overlay(canvas, camera)

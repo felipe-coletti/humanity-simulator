@@ -22,12 +22,12 @@ CHILD_WIDTH = 4
 CHILD_HEIGHT = 7
 
 
-def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=0.0, color=None, focus=False):
+def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=0.0, color=None, focus=False, spear=True):
     '''
     outline: of the rectangle, for a ruler or a worker that of the
     territory, white in focus.
     color: the territory's, for a sprite's shirt; focus: whether the
-    sprite is outlined in white.
+    sprite is outlined in white; spear: whether to draw the one held.
     upright: list that receives where a spear held straight up stands,
     (x, y) of its foot on the canvas, to be drawn after scaling.
     time: the world's, for the steps of the walk.
@@ -57,7 +57,9 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
         canvas.blit(sprite, (left, base_y + 2 - sprite.get_height()))
         rect = pygame.Rect(0, 0, WIDTH, sprite.get_height())
         rect.midbottom = (center_x, base_y + 2)
-        _spear(canvas, human, sprites, rect, base_y, upright)
+        if spear:
+            _spear(canvas, human, sprites, rect, base_y, upright)
+
         return
 
     rect = pygame.Rect(0, 0, *((CHILD_WIDTH, CHILD_HEIGHT) if human.child else (WIDTH, HEIGHT)))
@@ -76,7 +78,9 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
         pygame.draw.rect(canvas, FRONT_COLOR, front)
 
     pygame.draw.rect(canvas, outline, rect, 1)
-    _spear(canvas, human, sprites, rect, base_y, upright)
+
+    if spear:
+        _spear(canvas, human, sprites, rect, base_y, upright)
 
 
 def _spear(canvas, human, sprites, rect, base_y, upright):

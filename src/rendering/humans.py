@@ -8,7 +8,7 @@ from simulation.agents.common import Facing
 # Seconds each step of the walk shows, while a human walks.
 STEP_SECONDS = 0.2
 
-# Placeholder until a sprite exists (for women and children): a
+# Placeholder until a sprite exists (for children): a
 # rectangle with a darker band on the side the human is facing.
 OUTLINE_COLOR = (40, 40, 40)
 BODY_COLOR = (196, 160, 124)

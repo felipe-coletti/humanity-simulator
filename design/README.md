@@ -155,7 +155,7 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `items/spear.png` | Done | Spear. |
 | `characters/player.png` | Done, with directions | White, abstract observing entity; 4 frames of 16 × 16 (down, left, right, up). |
 | `characters/human/male.png` | Done, with directions and walk | A grown man; 3 × 3 frames of 16 × 16: rows facing down, right and up, columns standing and two steps, each step shown for 0.2 s while walking. Facing left is facing right mirrored. Four colors are painted for each human: the white shirt, (255, 255, 255), in its territory's color, white for the free; the skin, (235, 217, 118), and the hair, (119, 95, 74), in its tones; and the outline, (40, 40, 40), white in focus. Each human has one of six skin tones and one of six hair tones, from the lightest: the first humans draw theirs, and a child draws each between its parents'; the draws are their own, from the seed and the human's number, and change no story. A map keeps them. The tones are in `src/rendering/sprites.py`, the draws in `src/simulation/agents/appearance.py`. |
-| `characters/human/female.png` | Pending | A grown woman, laid out and painted as `male.png`. Drawn as a rectangle for now. |
+| `characters/human/female.png` | Done, with directions and walk | A grown woman, laid out and painted as `male.png`. |
 | `characters/human/child.png` | Pending | A child. Drawn as a smaller rectangle for now. |
 | `items/bread.png` | Pending | Newly proposed food product. |
 | `objects/flag.png` | Done | Flag at the center of a territory whose store is not built yet; the white cloth takes the territory's color. 16 × 16. |
@@ -599,3 +599,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | `male.png`: grown men are drawn with their sprite, walking in two steps, outlined in their territory's color. |
 | 2026-12-27 | The man's sprite moves to `characters/human/`; its shirt takes the territory's color, its outline only the focus, and its skin and hair the human's tones, drawn and inherited. |
 | 2026-12-27 | The outline of the human in focus is drawn over whatever covers it. |
+| 2026-12-27 | `female.png`: grown women are drawn with their sprite, as men are. |

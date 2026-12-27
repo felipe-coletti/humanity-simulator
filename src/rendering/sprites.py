@@ -115,15 +115,10 @@ class Sprites:
         self.player = load_strip('characters', 'player.png', frames=4)
         self.rain = load_strip('effects', 'rain.png', frames=4)
 
-        # A grown man: rows facing down, right and up; standing, then two
-        # steps. Facing left is facing right mirrored.
-        down, right, up = load_sheet('characters', 'human', 'male.png', columns=3, rows=3)
-        self.male = {
-            'down': down,
-            'right': right,
-            'left': [pygame.transform.flip(frame, True, False) for frame in right],
-            'up': up
-        }
+        # Grown humans, a sheet for each sex: rows facing down, right and
+        # up; standing, then two steps. Facing left is facing right
+        # mirrored.
+        self.grown = {sex: self._grown(f'{sex}.png') for sex in ('male', 'female')}
         self._painted = {}
         # The sprite points up and to the right; held to the side the
         # holder faces, and straight up when it faces or turns away from
@@ -150,18 +145,31 @@ class Sprites:
         The sprite of a grown human, its shirt in the color, white for
         the free; None while its sex has no sprite yet.
         '''
-        if human.sex.value != 'male':
+        sheet = self.grown.get(human.sex.value)
+
+        if sheet is None:
             return None
 
         skin = SKIN_TONES[human.skin if human.skin is not None else 2]
         hair = HAIR_TONES[human.hair if human.hair is not None else 2]
-        key = (human.facing.name, frame, shirt, focus, skin, hair)
+        key = (human.sex.value, human.facing.name, frame, shirt, focus, skin, hair)
 
         if key not in self._painted:
-            sprite = self.male[human.facing.name.lower()][frame]
+            sprite = sheet[human.facing.name.lower()][frame]
             self._painted[key] = painted_human(sprite, shirt or CLOTH, CLOTH if focus else HUMAN_OUTLINE, skin, hair)
 
         return self._painted[key]
+
+    @staticmethod
+    def _grown(name):
+        down, right, up = load_sheet('characters', 'human', name, columns=3, rows=3)
+
+        return {
+            'down': down,
+            'right': right,
+            'left': [pygame.transform.flip(frame, True, False) for frame in right],
+            'up': up
+        }
 
     def upright_spear(self, zoom):
         '''

@@ -30,8 +30,9 @@ TOOLTIP_COLOR = (0, 0, 0, 215)
 class HUD:
     '''
     Always on screen: the seed, the living and the territories at the
-    top, the controls at the bottom, Paused at the top right, and a box
-    by the mouse describing what is under it.
+    top, the time gone by at the top right, with Paused beside it while
+    the world is paused, the controls at the bottom, and a box by the
+    mouse describing what is under it.
     '''
 
     def __init__(self):
@@ -48,9 +49,13 @@ class HUD:
         self._text(screen, top, (MARGIN, MARGIN))
         self._text(screen, tr(CONTROLS), (MARGIN, screen.get_height() - MARGIN - LINE_HEIGHT))
 
+        time = clock(world.time)
+        right = screen.get_width() - MARGIN - self.font.size(time)[0]
+        self._text(screen, time, (right, MARGIN))
+
         if paused:
-            width = self.font.size(tr(PAUSED))[0]
-            self._text(screen, tr(PAUSED), (screen.get_width() - MARGIN - width, MARGIN))
+            width = self.font.size(tr(PAUSED) + '   ')[0]
+            self._text(screen, tr(PAUSED), (right - width, MARGIN))
 
         self._tooltip(screen, world, mouse_pos, tile)
 
@@ -288,7 +293,6 @@ def info_sections(world, camera, rain):
 
     return [
         (tr('World'), [
-            tr('time {time}', time=clock(world.time)),
             tr('zoom {zoom}x', zoom=camera.zoom) + (' · ' + tr('rain') if rain else ''),
             tr('workers {count}', count=sum(h.employer is not None for h in alive)),
             tr('trades {trades} · births {births}', trades=world.trades, births=world.births)

@@ -2,6 +2,7 @@
 What rulers do for their land: guards, collecting debts, bread and wheat fields.
 '''
 
+from simulation.christmas import holds
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import choose_payment, tradable, trade
 from simulation.humanity.economy.credit import ally_of, balance, creditor, enforceable, overdue, postpone, settle
@@ -62,7 +63,8 @@ class Ruling:
         '''
         territory = self._own_territory(world)
 
-        if territory is None:
+        # On Christmas no debt is collected by force.
+        if territory is None or holds(world, 'no attacks'):
             self.collect_from = None
             return False
 

@@ -232,6 +232,9 @@ class Actions:
         if self.goal is Goal.RAISE:
             self._deliver_wood(world)
 
+        if self.goal is Goal.SHARE:
+            self._give(world)
+
         if self.goal is Goal.DELIVER:
             self._unload(world)
 

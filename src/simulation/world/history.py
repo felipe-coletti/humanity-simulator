@@ -253,6 +253,7 @@ FIRSTS = {
     Kind.RULE_BROKEN: lambda history, world, data: P('First rule broken, by {human} ({rule}).', human=world.label(data['human']), rule=data['rule']),
     Kind.CAUGHT: lambda history, world, data: P('First worker caught: {human}, by {who}.', feminine=F(world, data['human']), human=world.label(data['human']), who=history.who(world, data['ruler'])),
     Kind.SECRET_TRADE: lambda history, world, data: P('First secret trade, for {item}.', item=data['item'].value),
+    Kind.SHARED: lambda history, world, data: P('First help between kin: {giver} gave {item} to {receiver}.', giver=world.label(data['giver']), item=data['item'].value, receiver=world.label(data['receiver'])),
     Kind.SECRET_BUY: lambda history, world, data: P('First secret purchase at a store, by {human}.', human=world.label(data['human'])),
     Kind.THEFT: lambda history, world, data: P('First theft: {human} took {item}.', human=world.label(data['human']), item=data['item'].value),
     Kind.THIEF_CAUGHT: lambda history, world, data: P('First thief caught: {human}.', feminine=F(world, data['human']), human=world.label(data['human'])),

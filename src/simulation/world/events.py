@@ -34,6 +34,7 @@ class Kind(Enum):
     WORKER_BOUGHT = 'worker bought'
     WORKER_TAKEN = 'worker taken'
     JOINED = 'joined'
+    SHARED = 'shared'
 
     # Life.
     PREGNANCY = 'pregnancy'

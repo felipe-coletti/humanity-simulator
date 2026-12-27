@@ -2,7 +2,7 @@
 Workers breaking the rules: hiding, trading and buying in secret, stealing.
 '''
 
-from simulation.christmas import holds
+from simulation.mindsets import decide
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import choose_payment, trade
 from simulation.humanity.economy.credit import may_owe
@@ -48,8 +48,8 @@ class Defiance:
         if self.employer is None:
             return False
 
-        # On Christmas nobody so much as weighs it.
-        if holds(world, 'no betrayal'):
+        # A mindset may keep it from being weighed at all.
+        if not decide(world, self, 'weighs_betrayal'):
             self.revolt_against = None
             return False
 

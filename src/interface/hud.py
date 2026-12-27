@@ -1,6 +1,6 @@
 import pygame
 
-from simulation.christmas import bread_monopoly
+from simulation.mindsets import bread_monopoly
 from simulation.humanity.economy.credit import accounts_at, debtors
 from simulation.humanity.economy.prices import price_list
 

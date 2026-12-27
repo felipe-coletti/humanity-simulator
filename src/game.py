@@ -28,7 +28,7 @@ from settings import (
     WORLD_SEED,
     WORLD_WIDTH
 )
-from simulation.christmas import is_christmas
+from simulation.mindsets.christmas import CHRISTMAS as CHRISTMAS_MINDSET, is_christmas
 from simulation.world import generate_world
 from simulation.world.scenario import blank, build, capture, generate_scenario, load
 from simulation.world.history import History
@@ -308,9 +308,11 @@ class Game:
 
         self.camera.follow(self.observer.x, self.observer.y, self.world)
 
-        # The day's rules follow the computer's date, and snow falls
-        # instead of rain.
-        self.world.christmas = self.rain.snow = CHRISTMAS or is_christmas()
+        # On Christmas, by the computer's date, the world takes its
+        # mindset for the day, and snow falls instead of rain.
+        christmas = CHRISTMAS or is_christmas()
+        self.world.mindset = CHRISTMAS_MINDSET if christmas else None
+        self.rain.snow = christmas
 
         if self.editor is None and not self.paused:
             self.world.advance(dt)

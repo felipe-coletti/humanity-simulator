@@ -2,7 +2,7 @@
 What rulers do for their land: guards, collecting debts, bread and wheat fields.
 '''
 
-from simulation.christmas import bread_monopoly, holds
+from simulation.mindsets import bread_monopoly, decide
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import choose_payment, tradable, trade
 from simulation.humanity.economy.credit import ally_of, balance, creditor, enforceable, overdue, postpone, settle
@@ -63,8 +63,8 @@ class Ruling:
         '''
         territory = self._own_territory(world)
 
-        # On Christmas no debt is collected by force.
-        if territory is None or holds(world, 'no attacks'):
+        # A mindset may keep force from being weighed.
+        if territory is None or not decide(world, self, 'weighs_force'):
             self.collect_from = None
             return False
 
@@ -320,18 +320,27 @@ class Ruling:
             territory.store.remove(Item.WHEAT)
             self.inventory.add(Item.WHEAT, 1)
 
+        graves_first = decide(world, self, 'graves_first')
+
         # Fertilizer first: made from two flowers, taken from the store
         # or, with flowers in its land, gathered for it.
-        if not self.inventory.has(Item.FERTILIZER) and self._get_fertilizer(world, territory):
+        if decide(world, self, 'uses_flowers') and not self.inventory.has(Item.FERTILIZER) and self._get_fertilizer(world, territory):
             return True
 
         def plantable(x, y):
             return (x, y) in territory.tiles and can_plant(world, x, y)
 
-        path = find_path(world, self.tile, lambda x, y: (x, y) in world.graves and plantable(x, y))
+        def on_grave(x, y):
+            return (x, y) in world.graves and plantable(x, y)
+
+        def off_graves(x, y):
+            return (x, y) not in world.graves and plantable(x, y)
+
+        first, then = (on_grave, plantable) if graves_first else (off_graves, on_grave)
+        path = find_path(world, self.tile, first)
 
         if path is None:
-            path = find_path(world, self.tile, plantable)
+            path = find_path(world, self.tile, then)
 
         if path is None:
             return False
@@ -478,7 +487,7 @@ class Ruling:
 
         self.inventory.remove(Item.WHEAT)
         self.seeds = max(0, self.seeds - 1)
-        fertilized = self.inventory.remove(Item.FERTILIZER)
+        fertilized = decide(world, self, 'uses_flowers') and self.inventory.remove(Item.FERTILIZER)
         node = plant(world, x, y, fertilized)
 
         # A ruler of something else grows their own wheat: the wheat
@@ -486,8 +495,8 @@ class Ruling:
         territory = self._own_territory(world)
         rival = territory is not None and Item.WHEAT not in territory.claimed
 
-        # On Christmas the rulers do not so much as think of it.
-        if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None and not holds(world, 'no bread monopoly'):
+        # A mindset may keep the rulers from so much as thinking of it.
+        if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None and decide(world, None, 'keeps_bread_monopoly'):
             world.bread_monopoly = world.time
             world.record(Kind.BREAD_MONOPOLY, ruler=self.id)
 

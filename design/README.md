@@ -148,7 +148,7 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `terrain/grass.png` | Done | Natural terrain. |
 | `terrain/dirt.png` | Done | Bare soil. |
 | `terrain/water.png` | Done, animated | Terrain and source of water; 16 frames of 16 × 16. |
-| `effects/rain.png` | Done, animated | Raindrop splash effect; 4 frames of 16 × 16. |
+| `effects/rain.png` | Done, animated | Raindrop splash effect; 4 frames of 16 × 16. While it rains the world darkens, as under a black layer of 20% opacity, over 3 seconds of the world's time, and lightens as long when it stops; the HUD, the panels, the glow of the human in focus and the observer stay as they are. |
 | `resources/stone.png` | Done | Stone. |
 | `resources/tree.png` | Done, with stages | Renewable source of wood; 6 stages of 16 × 32. |
 | `resources/wheat.png` | Done, with stages | Source of wheat; 3 stages of 16 × 16. |
@@ -612,3 +612,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | Graves are drawn with the ground: a human stepping onto one walks over it. |
 | 2026-12-27 | Behind what covers it, the human in focus shows its sprite's whole outline, thick corners and the line between the legs included, not only the silhouette's edge. |
 | 2026-12-27 | `player.png` is renamed `observer.png`, the name the code gives it. |
+| 2026-12-27 | The world darkens by 20% while it rains, fading in and out over 3 seconds. |

@@ -148,7 +148,7 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `terrain/grass.png` | Criado | Terreno natural. |
 | `terrain/dirt.png` | Criado | Terra exposta. |
 | `terrain/water.png` | Criado, animado | Terreno e fonte de água; 16 frames de 16 × 16. |
-| `effects/rain.png` | Criado, animado | Efeito de impacto de gotas; 4 frames de 16 × 16. |
+| `effects/rain.png` | Criado, animado | Efeito de impacto de gotas; 4 frames de 16 × 16. Enquanto chove, o mundo escurece, como sob uma camada preta de 20% de opacidade, em 3 segundos do tempo do mundo, e clareia no mesmo tempo quando para; o HUD, os painéis, o brilho do humano em foco e o observador ficam como estão. |
 | `resources/stone.png` | Criado | Pedra. |
 | `resources/tree.png` | Criado, com estágios | Fonte renovável de madeira; 6 estágios de 16 × 32. |
 | `resources/wheat.png` | Criado, com estágios | Fonte de trigo; 3 estágios de 16 × 16. |
@@ -612,3 +612,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | Os túmulos são desenhados com o chão: um humano que pisa num deles passa por cima. |
 | 2026-12-27 | Atrás do que o cobre, o humano em foco mostra o contorno inteiro do sprite, com os cantos grossos e a linha entre as pernas, não só a borda da silhueta. |
 | 2026-12-27 | `player.png` passa a se chamar `observer.png`, o nome que o código dá a ele. |
+| 2026-12-27 | O mundo escurece 20% enquanto chove, aos poucos, em 3 segundos. |

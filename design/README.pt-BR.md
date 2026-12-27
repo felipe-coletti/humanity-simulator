@@ -602,3 +602,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | O contorno do humano em foco é desenhado por cima do que o cobre. |
 | 2026-12-27 | `female.png`: as mulheres adultas são desenhadas com o seu sprite, como os homens. |
 | 2026-12-27 | `pregnant_female.png`: uma mulher grávida é desenhada com ele até o parto. |
+| 2026-12-27 | A lança segurada de lado passa pela mão do sprite, 5 pixels mais perto do corpo. |

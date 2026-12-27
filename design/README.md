@@ -602,3 +602,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | The outline of the human in focus is drawn over whatever covers it. |
 | 2026-12-27 | `female.png`: grown women are drawn with their sprite, as men are. |
 | 2026-12-27 | `pregnant_female.png`: a pregnant woman is drawn with it until the birth. |
+| 2026-12-27 | The spear held to the side passes through the sprite's hand, 5 pixels closer to the body. |

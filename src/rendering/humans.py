@@ -8,6 +8,10 @@ from simulation.agents.common import Facing
 # Seconds each step of the walk shows, while a human walks.
 STEP_SECONDS = 0.2
 
+# How far the spear held to the side is moved toward the body: on a
+# sprite it passes through the hand, at the arm.
+HAND_SHIFT = 5
+
 # Placeholder until a sprite exists (for children): a
 # rectangle with a darker band on the side the human is facing.
 OUTLINE_COLOR = (40, 40, 40)
@@ -58,7 +62,7 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
         rect = pygame.Rect(0, 0, WIDTH, sprite.get_height())
         rect.midbottom = (center_x, base_y + 2)
         if spear:
-            _spear(canvas, human, sprites, rect, base_y, upright)
+            _spear(canvas, human, sprites, rect, base_y, upright, HAND_SHIFT)
 
         return
 
@@ -83,7 +87,7 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
         _spear(canvas, human, sprites, rect, base_y, upright)
 
 
-def _spear(canvas, human, sprites, rect, base_y, upright):
+def _spear(canvas, human, sprites, rect, base_y, upright, shift=0):
     # Drawn apart from the body, held on the side away from the viewer
     # when facing up.
     if human.armed:
@@ -98,8 +102,8 @@ def _spear(canvas, human, sprites, rect, base_y, upright):
         spear = sprites.spears[human.facing.name.lower()]
 
         if human.facing is Facing.LEFT:
-            spear_x = rect.left - spear.get_width() + 4
+            spear_x = rect.left - spear.get_width() + 4 + shift
         else:
-            spear_x = rect.right - 4
+            spear_x = rect.right - 4 - shift
 
         canvas.blit(spear, (spear_x, base_y - spear.get_height()))

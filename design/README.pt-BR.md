@@ -455,7 +455,7 @@ Um mapa de grama recebe uma semente aleatória para os sorteios. As teclas numé
 | WASD ou setas | Mover o observador (Shift acelera). |
 | Roda do mouse, `+` e `-` | Zoom. |
 | Espaço | Pausar a simulação; o observador continua se movendo. |
-| R | Ligar ou desligar a chuva (apenas visual). |
+| R | Ligar ou desligar a chuva (apenas visual). A chuva também vem sozinha: depois de 10 a 20 minutos do tempo do mundo sem ela, sorteados, chove por 2 a 5, sorteados também, a partir da semente do mundo e à parte dos sorteios da história, então uma semente chove nas mesmas horas. Ligada com R, ela cai pelo tempo de uma chuva sorteada; desligada, espera a chuva que está caindo acabar, e a próxima vem quando sorteada. Um jogo salvo guarda as horas das suas chuvas, não um R apertado. |
 | N | Gerar um novo mundo. |
 | Esc | Abrir o menu de pausa. |
 
@@ -613,3 +613,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | Atrás do que o cobre, o humano em foco mostra o contorno inteiro do sprite, com os cantos grossos e a linha entre as pernas, não só a borda da silhueta. |
 | 2026-12-27 | `player.png` passa a se chamar `observer.png`, o nome que o código dá a ele. |
 | 2026-12-27 | O mundo escurece 20% enquanto chove, aos poucos, em 3 segundos. |
+| 2026-12-27 | A chuva vem sozinha, a partir da semente: a cada 10 a 20 minutos, por 2 a 5; R continua ligando e desligando. |

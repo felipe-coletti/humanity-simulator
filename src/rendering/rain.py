@@ -7,8 +7,10 @@ from settings import TILE_SIZE
 DROPS_PER_TILE_SECOND = 0.04
 FRAME_SECONDS = 0.08
 
-# Snow, on Christmas, falls slower: each flake's frames last longer.
-SNOW_FRAME_SECONDS = 0.25
+# The rain falling, drawn over the world tile by tile, turns a frame
+# this often; snow, on Christmas, falls slower.
+FALL_SECONDS = 0.08
+SNOW_FALL_SECONDS = 0.25
 
 
 # Rain comes by itself: after a dry spell of these seconds of the
@@ -59,9 +61,11 @@ GLOOM_SECONDS = 3.0
 
 class Rain:
     '''
-    Visual only: each drop plays its splash animation once, at its own
-    position and starting time. Its effect on the economy is still an
-    open decision.
+    Visual only: the rain falling over the world, a sheet repeated tile
+    by tile and appearing as the world darkens, and each drop's splash,
+    played once at its own position and starting time. Snow falls the
+    same way, slower, with no splashes. Its effect on the economy is
+    still an open decision.
 
     It falls when the world's weather says, unless toggled: turned on,
     it falls as long as a drawn rain would; turned off, it holds off
@@ -81,10 +85,8 @@ class Rain:
         self.gloom = 0.0
         # Snow instead of rain, on Christmas.
         self.snow = False
-
-    @property
-    def frame_seconds(self):
-        return SNOW_FRAME_SECONDS if self.snow else FRAME_SECONDS
+        # Seconds passed, for the frames of what falls.
+        self.clock = 0.0
 
     def _follow(self, world):
         if world is not self._world:
@@ -125,15 +127,16 @@ class Rain:
         else:
             self.active = self._weather.rain_at(now) is not None
 
+        self.clock += dt
         step = dt / GLOOM_SECONDS
         self.gloom = min(1.0, self.gloom + step) if self.active else max(0.0, self.gloom - step)
 
         for drop in self.drops:
             drop[2] += dt
 
-        self.drops = [d for d in self.drops if d[2] < self.frame_count * self.frame_seconds]
+        self.drops = [d for d in self.drops if d[2] < self.frame_count * FRAME_SECONDS]
 
-        if not self.active:
+        if not self.active or self.snow:
             return
 
         view_width, view_height = camera.view_size
@@ -148,7 +151,26 @@ class Rain:
                 0.0
             ])
 
-    def draw(self, surface, frames, camera):
+    def draw(self, surface, sprites, camera):
+        if self.gloom > 0:
+            self._draw_fall(surface, sprites.snow if self.snow else sprites.rain_fall, camera)
+
         for x, y, age in self.drops:
-            frame = frames[min(self.frame_count - 1, int(age / self.frame_seconds))]
+            frame = sprites.rain[min(self.frame_count - 1, int(age / FRAME_SECONDS))]
             surface.blit(frame, (int(x - camera.x) - TILE_SIZE // 2, int(y - camera.y) - TILE_SIZE // 2))
+
+    def _draw_fall(self, surface, frames, camera):
+        '''
+        The frame of the moment, repeated over the surface tile by tile,
+        fixed to the world; as clear as the world is dark.
+        '''
+        seconds = SNOW_FALL_SECONDS if self.snow else FALL_SECONDS
+        frame = frames[int(self.clock / seconds) % len(frames)]
+        frame.set_alpha(round(255 * self.gloom))
+        width, height = surface.get_size()
+        left = -int(camera.x) % TILE_SIZE - TILE_SIZE
+        top = -int(camera.y) % TILE_SIZE - TILE_SIZE
+
+        for y in range(top, height, TILE_SIZE):
+            for x in range(left, width, TILE_SIZE):
+                surface.blit(frame, (x, y))

@@ -403,7 +403,7 @@ class Game:
             self.world,
             self.camera,
             pygame.time.get_ticks(),
-            weather=(lambda canvas, camera: self.rain.draw(canvas, self._drops(), camera),),
+            weather=(lambda canvas, camera: self.rain.draw(canvas, self.sprites, camera),),
             shade=self.rain.shade,
             overlays=(lambda canvas, camera: self.observer.draw(canvas, self.sprites.observer, camera),),
             focus=self.focus if self.editor is None else self.editor.focus
@@ -424,8 +424,6 @@ class Game:
 
         self._present()
 
-    def _drops(self):
-        return self.sprites.snow if self.rain.snow else self.sprites.rain
     def _draw_whole(self):
         '''
         The whole world, drawn at native size and scaled to fit the
@@ -439,7 +437,7 @@ class Game:
             self.world,
             camera,
             pygame.time.get_ticks(),
-            weather=(lambda surface, view: self.rain.draw(surface, self.sprites.rain, view),),
+            weather=(lambda surface, view: self.rain.draw(surface, self.sprites, view),),
             shade=self.rain.shade
         )
 

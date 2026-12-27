@@ -35,6 +35,10 @@ RULES = {
     # nephew, or whoever raised a child and that child (see
     # family.close_kin).
     'no incest': True,
+    # No bread monopoly: the rulers do not start one, and one already
+    # begun holds off for the day, so stores sell wheat and nobody bakes
+    # for them (see bread_monopoly).
+    'no bread monopoly': True,
 }
 
 
@@ -42,6 +46,14 @@ def is_christmas(date=None):
     date = date or datetime.date.today()
 
     return (date.month, date.day) == DAY
+
+
+def bread_monopoly(world):
+    '''
+    Whether the bread monopoly holds now: once begun it holds for good,
+    but on Christmas.
+    '''
+    return world.bread_monopoly is not None and not holds(world, 'no bread monopoly')
 
 
 def holds(world, rule):

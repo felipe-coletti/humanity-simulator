@@ -2,7 +2,7 @@
 What rulers do for their land: guards, collecting debts, bread and wheat fields.
 '''
 
-from simulation.christmas import holds
+from simulation.christmas import bread_monopoly, holds
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import choose_payment, tradable, trade
 from simulation.humanity.economy.credit import ally_of, balance, creditor, enforceable, overdue, postpone, settle
@@ -255,7 +255,7 @@ class Ruling:
         store's wheat into bread, the only food it sells, fetching water
         for it when the store has none.
         '''
-        if world.bread_monopoly is None:
+        if not bread_monopoly(world):
             return False
 
         territory = self._own_territory(world) or self._employer_territory(world)
@@ -486,7 +486,8 @@ class Ruling:
         territory = self._own_territory(world)
         rival = territory is not None and Item.WHEAT not in territory.claimed
 
-        if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None:
+        # On Christmas the rulers do not so much as think of it.
+        if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None and not holds(world, 'no bread monopoly'):
             world.bread_monopoly = world.time
             world.record(Kind.BREAD_MONOPOLY, ruler=self.id)
 

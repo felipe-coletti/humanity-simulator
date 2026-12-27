@@ -2,6 +2,7 @@
 Buying food and water at the stores, and getting the means to pay.
 '''
 
+from simulation.christmas import bread_monopoly
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import choose_payment, tradable, trade
 from simulation.humanity.economy.credit import balance, may_owe
@@ -29,7 +30,7 @@ class Trading:
         '''
         goods = FOODS[attribute]
 
-        if attribute == 'satiety' and world.bread_monopoly is not None and self._free(world):
+        if attribute == 'satiety' and bread_monopoly(world) and self._free(world):
             goods = tuple(good for good in goods if good is not Item.WHEAT)
 
         # A defiant worker keeps the stone and wood for its spear.

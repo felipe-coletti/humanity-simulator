@@ -251,3 +251,40 @@ class CloseKinTest(unittest.TestCase):
             _mate(world, 1.0)
 
         self.assertFalse(granddaughter.pregnant)
+
+
+class BreadMonopolyTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(20, 20, seed=1)
+        self.world.bread_monopoly = 100.0
+
+    def test_on_christmas_a_begun_monopoly_holds_off(self):
+        from simulation.christmas import bread_monopoly
+        from simulation.humanity.economy.barter import tradable
+
+        self.assertTrue(bread_monopoly(self.world))
+        self.assertFalse(tradable(self.world, Item.WHEAT))
+
+        self.world.christmas = True
+
+        self.assertFalse(bread_monopoly(self.world))
+        self.assertTrue(tradable(self.world, Item.WHEAT))
+
+    def test_on_christmas_planting_does_not_begin_it(self):
+        world = World(20, 20, seed=1)
+        world.christmas = True
+        wheat_ruler = add_human(world, 1, 1)
+        world.territories.claim(wheat_ruler.id, Item.WHEAT, (2, 2))
+        rival = add_human(world, 15, 15)
+        world.territories.claim(rival.id, Item.WATER, (15, 15))
+        rival.inventory.add(Item.WHEAT, 1)
+
+        self.assertIsNotNone(rival.plant_wheat(world))
+        self.assertIsNone(world.bread_monopoly)
+
+        world.christmas = False
+        rival.inventory.add(Item.WHEAT, 1)
+        rival.x += 1
+        rival.plant_wheat(world)
+
+        self.assertIsNotNone(world.bread_monopoly)

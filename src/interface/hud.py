@@ -1,5 +1,6 @@
 import pygame
 
+from simulation.christmas import bread_monopoly
 from simulation.humanity.economy.credit import accounts_at, debtors
 from simulation.humanity.economy.prices import price_list
 
@@ -227,7 +228,12 @@ class HUD:
 
     @staticmethod
     def _society(world):
-        monopoly = tr('no bread monopoly') if world.bread_monopoly is None else tr('bread monopoly since {time}', time=clock(world.bread_monopoly))
+        if world.bread_monopoly is None:
+            monopoly = tr('no bread monopoly')
+        elif not bread_monopoly(world):
+            monopoly = tr('bread monopoly held off for Christmas')
+        else:
+            monopoly = tr('bread monopoly since {time}', time=clock(world.bread_monopoly))
 
         return tr(
             '{monopoly} · conflicts {conflicts} · owners changed {owners} · guards {guards}',

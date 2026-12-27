@@ -164,3 +164,90 @@ class SharingTest(unittest.TestCase):
         self.world.christmas = False
 
         self.assertFalse(self.son._share(self.world))
+
+
+class OneLoverTest(unittest.TestCase):
+    def setUp(self):
+        from simulation.agents import Sex
+        from simulation.agents.family import _mate
+
+        self.mate = _mate
+        self.world = World(20, 20, seed=1)
+        self.world.christmas = True
+        self.female = add_human(self.world, 5, 5, sex=Sex.FEMALE)
+        self.lover = add_human(self.world, 15, 15, sex=Sex.MALE)
+        self.other = add_human(self.world, 6, 5, sex=Sex.MALE)
+        add_human(self.world, 5, 5, sex=Sex.MALE, mother=self.female.id, father=self.lover.id, born_at=0)
+
+    def conceives(self):
+        for _ in range(3000):
+            for human in (self.female, self.other):
+                human.satiety = human.hydration = 100
+
+            self.mate(self.world, 1.0)
+
+            if self.female.pregnant:
+                return True
+
+        return False
+
+    def test_on_christmas_one_keeps_to_its_living_lover(self):
+        self.assertFalse(self.conceives())
+
+    def test_once_the_lover_dies_another_may_follow(self):
+        self.lover.alive = False
+
+        self.assertTrue(self.conceives())
+
+    def test_on_other_days_nothing_holds_it(self):
+        self.world.christmas = False
+
+        self.assertTrue(self.conceives())
+
+
+class CloseKinTest(unittest.TestCase):
+    def setUp(self):
+        from simulation.agents import Sex
+
+        self.world = World(20, 20, seed=1)
+        self.sex = Sex
+        self.grandfather = add_human(self.world, 1, 1, sex=Sex.MALE)
+        self.grandmother = add_human(self.world, 1, 1, sex=Sex.FEMALE)
+        self.mother = add_human(self.world, 1, 1, sex=Sex.FEMALE, mother=1, father=0)
+        self.uncle = add_human(self.world, 1, 1, sex=Sex.MALE, mother=1, father=0)
+        self.father = add_human(self.world, 1, 1, sex=Sex.MALE)
+        self.daughter = add_human(self.world, 1, 1, sex=Sex.FEMALE, mother=2, father=4)
+        self.son = add_human(self.world, 1, 1, sex=Sex.MALE, mother=2, father=4)
+        self.stranger = add_human(self.world, 1, 1, sex=Sex.MALE)
+
+    def test_who_is_close_kin(self):
+        from simulation.agents.family import close_kin
+
+        for a, b in (
+            (self.daughter, self.grandfather),
+            (self.daughter, self.father),
+            (self.daughter, self.son),
+            (self.daughter, self.uncle),
+        ):
+            self.assertTrue(close_kin(self.world, a, b))
+            self.assertTrue(close_kin(self.world, b, a))
+
+        self.assertFalse(close_kin(self.world, self.daughter, self.stranger))
+        self.assertFalse(close_kin(self.world, self.mother, self.father))
+
+    def test_on_christmas_close_kin_have_no_child(self):
+        from simulation.agents.family import _mate
+
+        world = World(20, 20, seed=1)
+        world.christmas = True
+        grandfather = add_human(world, 5, 5, sex=self.sex.MALE)
+        mother = add_human(world, 15, 15, sex=self.sex.FEMALE, father=grandfather.id)
+        granddaughter = add_human(world, 6, 5, sex=self.sex.FEMALE, mother=mother.id)
+
+        for _ in range(3000):
+            for human in (grandfather, granddaughter):
+                human.satiety = human.hydration = 100
+
+            _mate(world, 1.0)
+
+        self.assertFalse(granddaughter.pregnant)

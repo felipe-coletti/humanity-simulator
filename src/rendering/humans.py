@@ -15,8 +15,9 @@ STEP_SECONDS = 0.2
 # sprite it passes through the hand, at the arm.
 HAND_SHIFT = 5
 
-# Where a sprite's hand is, from its center, facing or turned away from
-# the viewer: the spear held straight up stands there.
+# How far a sprite's hand is from its center, facing or turned away from
+# the viewer: the spear held straight up stands there, on the side of
+# the hand that holds it.
 UPRIGHT_HAND = 2
 
 # Placeholder for a human whose sprite is missing: a
@@ -67,11 +68,19 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
         # The sprite stands on the bottom of the tile; its body is as
         # wide as the rectangle, which places the spear.
         left = center_x - sprite.get_width() // 2
-        canvas.blit(sprite, (left, base_y + 2 - sprite.get_height()))
         rect = pygame.Rect(0, 0, WIDTH, sprite.get_height())
         rect.midbottom = (center_x, base_y + 2)
-        if spear:
-            _spear(canvas, human, sprites, rect, base_y, (center_x + UPRIGHT_HAND, base_y + 1), upright, HAND_SHIFT)
+        held = spear and human.armed
+
+        # In the hand on the far side, the body covers part of it.
+        if held and _behind(human):
+            _spear(canvas, human, sprites, rect, base_y, None, upright, HAND_SHIFT)
+
+        canvas.blit(sprite, (left, base_y + 2 - sprite.get_height()))
+
+        if held and not _behind(human):
+            foot = (center_x + _hand_side(human) * UPRIGHT_HAND, base_y + 1)
+            _spear(canvas, human, sprites, rect, base_y, foot, upright, HAND_SHIFT)
 
         return
 
@@ -93,7 +102,28 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
     pygame.draw.rect(canvas, outline, rect, 1)
 
     if spear:
-        _spear(canvas, human, sprites, rect, base_y, (rect.right, base_y), upright)
+        _spear(canvas, human, sprites, rect, base_y, (rect.right if _hand_side(human) > 0 else rect.left, base_y), upright)
+
+
+def _hand_side(human):
+    '''
+    The side of the screen its spear hand is on, facing or turned away
+    from the viewer: 1 for the right, -1 for the left. Facing the
+    viewer, its right hand is on the screen's left.
+    '''
+    side = 1 if human.facing is Facing.UP else -1
+
+    return -side if human.left_handed else side
+
+
+def _behind(human):
+    '''
+    Seen in profile, whether its spear hand is on the far side of the
+    body: a right-handed human's when facing left.
+    '''
+    far = Facing.RIGHT if human.left_handed else Facing.LEFT
+
+    return human.facing is far
 
 
 def _spear(canvas, human, sprites, rect, base_y, foot, upright, shift=0):

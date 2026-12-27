@@ -158,7 +158,7 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `characters/human/adult/female/female.png` | Pronto, com direções e passos | Uma mulher adulta, no mesmo arranjo e pintura de `male.png`. |
 | `characters/human/adult/female/pregnant.png` | Pronto, com direções e passos | Uma mulher grávida, mostrada da gravidez ao parto; no mesmo arranjo e pintura de `male.png`. |
 | `characters/human/child/male.png` | Pronto, com direções e passos | Um menino, no mesmo arranjo e pintura dos adultos; menor, com os pés na última linha, como os de um adulto. |
-| `characters/human/child/female.png` | Pendente | Uma menina. Desenhada como retângulo menor por enquanto. |
+| `characters/human/child/female.png` | Pronto, com direções e passos | Uma menina, no mesmo arranjo e pintura de `child/male.png`. |
 | `items/bread.png` | Pendente | Produto alimentar recém-proposto. |
 | `objects/flag.png` | Criado | Bandeira no centro de um território cujo estoque ainda não foi construído; o pano branco assume a cor do território. 16 × 16. |
 | `objects/market.png` | Pendente | O prédio da instituição enquanto define os preços pela escassez, o mercado; 3 × 3 tiles, 48 × 48. Desenhado em código por enquanto. |
@@ -606,3 +606,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | A lança segurada de lado passa pela mão do sprite, 5 pixels mais perto do corpo. |
 | 2026-12-27 | A lança em pé fica na mão, atrás do corpo quando de costas e coberta pelo que está na frente. |
 | 2026-12-27 | Os sprites humanos se dividem em `adult/` (com `female/` guardando `female.png` e `pregnant.png`) e `child/`; os meninos são desenhados com `child/male.png`, e os passos de costas dos adultos começam pela outra perna. |
+| 2026-12-27 | `child/female.png`: as meninas são desenhadas com o seu sprite; agora todo humano tem um. |

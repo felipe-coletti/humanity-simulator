@@ -86,6 +86,7 @@ HUMAN_SHEETS = {
     ('adult', 'female'): ('adult', 'female', 'female.png'),
     ('adult', 'pregnant'): ('adult', 'female', 'pregnant.png'),
     ('child', 'male'): ('child', 'male.png'),
+    ('child', 'female'): ('child', 'female.png'),
 }
 
 
@@ -126,8 +127,7 @@ class Sprites:
 
         # Humans, a sheet for each age and sex and one for a pregnant
         # woman: rows facing down, right and up; standing, then two
-        # steps. Facing left is facing right mirrored. A girl has none
-        # yet.
+        # steps. Facing left is facing right mirrored.
         self.looks = {
             look: self._human_sheet('characters', 'human', *path)
             for look, path in HUMAN_SHEETS.items()

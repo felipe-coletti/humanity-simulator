@@ -158,7 +158,7 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `characters/human/adult/female/female.png` | Done, with directions and walk | A grown woman, laid out and painted as `male.png`. |
 | `characters/human/adult/female/pregnant.png` | Done, with directions and walk | A pregnant woman, shown from the pregnancy to the birth; laid out and painted as `male.png`. |
 | `characters/human/child/male.png` | Done, with directions and walk | A boy, laid out and painted as the adults' sheets; smaller, with its feet on the bottom row, as a grown human's. |
-| `characters/human/child/female.png` | Pending | A girl. Drawn as a smaller rectangle for now. |
+| `characters/human/child/female.png` | Done, with directions and walk | A girl, laid out and painted as `child/male.png`. |
 | `items/bread.png` | Pending | Newly proposed food product. |
 | `objects/flag.png` | Done | Flag at the center of a territory whose store is not built yet; the white cloth takes the territory's color. 16 × 16. |
 | `objects/market.png` | Pending | The institution's building while it sets prices by scarcity, the market; 3 × 3 tiles, 48 × 48. Drawn in code for now. |
@@ -606,3 +606,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | The spear held to the side passes through the sprite's hand, 5 pixels closer to the body. |
 | 2026-12-27 | The spear held straight up stands in the hand, behind the body when turned away and covered by what stands in front. |
 | 2026-12-27 | Human sprites split into `adult/` (with `female/` holding `female.png` and `pregnant.png`) and `child/`; boys are drawn with `child/male.png`, and the adults' back steps start with the other leg. |
+| 2026-12-27 | `child/female.png`: girls are drawn with their sprite; every human now has one. |

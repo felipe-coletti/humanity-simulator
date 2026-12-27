@@ -16,7 +16,7 @@ HAND_SHIFT = 5
 # the viewer: the spear held straight up stands there.
 UPRIGHT_HAND = 2
 
-# Placeholder until a sprite exists (for girls): a
+# Placeholder for a human whose sprite is missing: a
 # rectangle with a darker band on the side the human is facing.
 OUTLINE_COLOR = (40, 40, 40)
 BODY_COLOR = (196, 160, 124)

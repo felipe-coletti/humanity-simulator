@@ -72,7 +72,7 @@ class Menu:
     Continue lists the saved games; New game has a seed, typed in or left
     empty for a random one, apart from the maps; Create starts the editor
     on a map of grass, a seed's map or a map. In a game, Esc opens the
-    pause menu: Resume, Save game, Settings, Main menu, Quit. Settings, in
+    pause menu: Resume, Decoration mode, Save game, Settings, Main menu, Quit. Settings, in
     both: the window, the volumes and the language, changed with the left
     and right arrows or a click, and kept at once. Delete, pressed twice,
     deletes a saved game or a custom map. Mouse or keyboard: arrows and
@@ -151,6 +151,7 @@ class Menu:
         if page == 'pause':
             return [
                 Item('Resume', 'resume'),
+                Item('Decoration mode', 'decoration'),
                 Item('Save game', 'page save'),
                 Item('Settings', 'page settings'),
                 Item('Main menu', 'main'),

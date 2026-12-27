@@ -74,6 +74,8 @@ class World:
         # Tile of each grave: the id of the human buried there. One
         # grave per tile.
         self.graves = {}
+        # What the dead carried, by grave tile: see simulation.world.graves.
+        self.grave_goods = {}
 
     def record(self, kind, **data):
         return self.events.record(self.time, kind, **data)
@@ -213,8 +215,10 @@ class World:
     def bury(self, human):
         '''
         A grave where the human died or, if that tile is not empty, on
-        the nearest empty one.
+        the nearest empty one, with what it carried.
         '''
+        from simulation.world.graves import leave
+
         hx, hy = human.tile
         tiles = sorted(
             ((x, y) for y in range(self.height) for x in range(self.width) if self.empty_for_grave(x, y)),
@@ -226,6 +230,7 @@ class World:
         if tiles:
             human.grave = tiles[0]
             self.graves[tiles[0]] = human.id
+            leave(self, human, tiles[0])
 
     def empty_for_grave(self, x, y):
         '''

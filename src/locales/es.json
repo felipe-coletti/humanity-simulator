@@ -116,6 +116,8 @@
  "working ({item})": "trabajando ({item})",
  "going to work ({item})": "yendo a trabajar ({item})",
  "gathering {item}": "recogiendo {item}",
+ "taking {item} from a grave": "tomando {item} de una tumba",
+ "going to take {item} from a grave": "yendo a tomar {item} de una tumba",
  "going to gather {item}": "yendo a recoger {item}",
  "going to extend over {item}": "yendo a extenderse sobre {item}",
  "going to claim {item}": "yendo a reclamar {item}",

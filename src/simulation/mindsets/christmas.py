@@ -51,7 +51,7 @@ class Christmas:
         return True
 
     def graves_first(self, world, human):
-        # Graves are kept from use while there is another tile.
+        # Graves are left alone while there is another way.
         return False
 
     def uses_flowers(self, world, human):

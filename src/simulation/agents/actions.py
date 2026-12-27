@@ -12,6 +12,7 @@ from simulation.humanity.territory.rules import claimable_source, is_source, may
 from simulation.world.events import Kind
 from simulation.world.crafting import RECIPES, can_craft, craft
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
+from simulation.world.graves import TAKE_SECONDS, take
 from simulation.world.pathfinding import NEIGHBORS, find_path
 from simulation.world.terrain import Terrain
 from simulation.agents.common import (
@@ -158,6 +159,7 @@ class Actions:
 
     def _rest(self, world):
         self.deposit_to = None
+        self.from_grave = False
         self.goal = Goal.REST
         self.target_item = None
         self.rest_time = world.rng.uniform(*REST_SECONDS)
@@ -185,7 +187,14 @@ class Actions:
     def _arrive(self, world):
         x, y = self.tile
 
-        if self.goal is Goal.GATHER and self._may_gather_at(world, x, y, self.target_item):
+        if self.goal is Goal.GATHER and self.from_grave:
+            if self._may_take_from(world, x, y, self.target_item, believed=False):
+                self.work_time = TAKE_SECONDS
+                return
+
+            self.from_grave = False
+
+        elif self.goal is Goal.GATHER and self._may_gather_at(world, x, y, self.target_item):
             self.work_time = GATHER_SECONDS[self.target_item]
 
             if self.target_item is Item.WATER:
@@ -281,7 +290,12 @@ class Actions:
         # The tile may have been claimed by someone else meanwhile.
         allowed = may_gather(world, self, x, y, self.restocking)
         defying = not allowed and self._defies_at(world, x, y)
-        gained = gather(world, x, y, item) if allowed or defying else 0
+        if not (allowed or defying):
+            gained = 0
+        elif self.from_grave:
+            gained = take(world, x, y, item, self.inventory.space)
+        else:
+            gained = gather(world, x, y, item)
 
         if self.restocking:
             territory = world.territories.get(self.deposit_to)
@@ -337,7 +351,7 @@ class Actions:
         # Water does not run out: keep filling up while there is room.
         wants_more = item is Item.WATER and self.inventory.count(item) < RESERVE['hydration']
 
-        if added and wants_more and self.inventory.space > 0 and self._may_gather_at(world, x, y, item):
+        if added and wants_more and not self.from_grave and self.inventory.space > 0 and self._may_gather_at(world, x, y, item):
             self.work_time = GATHER_SECONDS[item]
             return
 

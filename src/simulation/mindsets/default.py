@@ -55,9 +55,10 @@ class Default:
 
     def graves_first(self, world, human):
         '''
-        Whether it plants on graves, where wheat grows faster, before any
-        other tile; if not, it plants on a grave only when it knows no
-        other tile to plant.
+        Whether it turns to graves before anything else it knows: to
+        plant on them, where wheat grows faster, and to take what the
+        dead left in them. If not, it turns to them only when it knows
+        no other way.
         '''
         return True
 

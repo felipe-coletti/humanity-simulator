@@ -376,7 +376,7 @@ At first no secret trade ever happened. The missing stone or wood was almost nev
 
 - **Who:** a ruler arms the weakest of its workers whom it would still beat together with all its other guards, so it stays the strongest. The spear is made from stone and wood of its store, or gathered.
 - **What they do:** they escort the ruler, within 2 tiles, instead of working; they keep watch, seeing broken rules within 5 tiles like the ruler; and they may fight for the ruler, if it is in their interest.
-- **Defiance:** a guard may become defiant with the same chance as a worker. Already armed, it turns on its ruler at once; a pregnant guard, who would fight at half strength, waits for the child to be born, and so does a guard whose child its ruler is carrying; the decision holds only while it still guards that ruler. Whoever would challenge a ruler pregnant with its child waits for the birth too.
+- **Defiance:** a guard may become defiant with the same chance as a worker. Already armed, it turns on its ruler at once; a pregnant guard, who would fight at half strength, waits for the child to be born, and so does a guard whose child its ruler is carrying; the decision holds only while it still guards that ruler. Anyone who would challenge a ruler pregnant with its child waits too, to keep its line; others do not wait.
 
 The HUD counts conflicts, owners changed and guards on the society line, shows each human's fighting strength and marks guards. A guard who bakes bread does not turn on its ruler: only making a spear does.
 
@@ -410,7 +410,7 @@ Close kin are parents, children and siblings, half siblings included. Between th
 
 Hardship weighs on conception too. When one comes, each of the pair refuses with a chance equal to its own hardship, the share of its recent time spent paying to survive; for one without hardship nothing is drawn, so those who do not struggle conceive as before. Few are refused: those who pay to survive are seldom fed enough to conceive at all. Over 16 seeds and 60 minutes, survivors went from 322 to 336 and births from 247 to 243.
 
-A ruler's first lover is whoever it first had a child with. While that lover lives, the ruler takes anyone else only if it would beat the lover armed, with its own guards beside it, with more than a 50% chance; a female ruler counts herself pregnant, at half strength, since the lover could turn on her while she carries the other's child. With the first lover itself there is nothing to weigh. Over 16 seeds and an hour, rulers refused 12 times, 10 of them female; births went from 120 to 106, survivors from 232 to 224 and deaths from 80 to 74, almost all from stories that parted after a single refusal: in seed 8, one refusal at 8.9 minutes, and 16 births became 9.
+A ruler's first lover is whoever it first had a child with; when that lover dies, the place goes to whoever it next has a child with. While that lover lives, the ruler takes anyone else only if it would beat the lover armed, with its own guards beside it, with more than a 50% chance; a female ruler counts herself pregnant, at half strength, since the lover could turn on her while she carries the other's child. With the first lover itself there is nothing to weigh. Over 16 seeds and an hour, rulers refused 12 times, 10 of them female; births went from 120 to 106, survivors from 232 to 224 and deaths from 80 to 74, almost all from stories that parted after a single refusal: in seed 8, one refusal at 8.9 minutes, and 16 births became 9.
 
 - **Childhood:** for 300 seconds the child follows whoever raises it, its mother, and eats and drinks from what she carries. It does not work, trade, buy on credit or fight. If she dies, it gathers what it needs alone. Grown, it takes her position: a worker of her ruler, or free.
 - **Pregnancy:** a pregnant female or a child fights at half strength, does not take sides and does not seek land. That is why sons are preferred as heirs.
@@ -623,3 +623,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | An heir, a child too, wears the color of the land it is to inherit. |
 | 2026-12-27 | What is gathered for a store is carried to its door, in the same 10 units of the hands as the carrier's own goods. |
 | 2026-12-27 | A ruler takes someone other than its first lover only if it would beat that lover armed; a father waits for the birth of its child before turning on its ruler. |
+| 2026-12-27 | When a first lover dies, the next takes its place. |

@@ -412,6 +412,25 @@ class FirstLoverTest(unittest.TestCase):
 
         self.assertEqual((female.first_lover, male.first_lover), (male.id, female.id))
 
+    def test_a_dead_first_lover_leaves_the_place_to_the_next(self):
+        world = World(20, 20, seed=1)
+        female = add_human(world, 5, 5, sex=Sex.FEMALE)
+        dead = add_human(world, 9, 9, sex=Sex.MALE)
+        dead.alive = False
+        male = add_human(world, 6, 5, sex=Sex.MALE)
+        female.first_lover = dead.id
+
+        for _ in range(3000):
+            for human in (female, male):
+                human.satiety = human.hydration = 100
+
+            _mate(world, 1.0)
+
+            if female.pregnant:
+                break
+
+        self.assertEqual(female.first_lover, male.id)
+
 
 if __name__ == '__main__':
     unittest.main()

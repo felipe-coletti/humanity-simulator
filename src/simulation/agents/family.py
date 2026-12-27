@@ -106,8 +106,11 @@ def _mate(world, dt):
             if _fears(world, female, father) or _fears(world, father, female):
                 continue
 
+            # A dead first lover leaves the place to the next.
             for parent, other in ((female, father), (father, female)):
-                if parent.first_lover is None:
+                lover = _get(world, parent.first_lover)
+
+                if lover is None or not lover.alive:
                     parent.first_lover = other.id
 
             female.pregnant_by = father.id

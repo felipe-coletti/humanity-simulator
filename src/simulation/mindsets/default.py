@@ -30,6 +30,14 @@ class Default:
         '''
         return True
 
+    def leaves_surplus(self, world, human):
+        '''
+        Whether, at the store it serves, it leaves there whatever it
+        carries beyond its reserve and what it pays with: a ruler does,
+        a worker does not.
+        '''
+        return world.territories.of(human.id) is not None
+
     # Family.
 
     def weighs_mate(self, world, human, other):

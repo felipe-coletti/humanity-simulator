@@ -32,6 +32,10 @@ class Christmas:
         # Not started, and one already begun holds off for the day.
         return False
 
+    def leaves_surplus(self, world, human):
+        # Workers too.
+        return True
+
     def weighs_mate(self, world, human, other):
         # Each keeps to its living lover, and close kin have no child.
         from simulation.agents.family import close_kin, first_lover

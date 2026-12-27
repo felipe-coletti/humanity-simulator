@@ -3,7 +3,7 @@ Buying food and water at the stores, and getting the means to pay.
 '''
 
 from simulation.mindsets import bread_monopoly
-from simulation.humanity.economy import Item
+from simulation.humanity.economy import Inventory, Item
 from simulation.humanity.economy.barter import choose_payment, tradable, trade
 from simulation.humanity.economy.credit import balance, may_owe
 from simulation.humanity.economy.prices import value
@@ -88,9 +88,11 @@ class Trading:
 
         if not self._can_pay(world, price, attribute, territory):
             goods = self._not_to_pay_with(world, attribute)
-            self.paying = self._go_fetch_payment(world, price, goods) or self._go_earn(world, exclude=goods)
 
-            return self.paying
+            if not (self._take_payment_here(world, price, goods) and self._can_pay(world, price, attribute, territory)):
+                self.paying = self._go_fetch_payment(world, price, goods) or self._go_earn(world, exclude=goods)
+
+                return self.paying
 
         self.paying = True
         self.goal = Goal.TRADE
@@ -102,6 +104,19 @@ class Trading:
             self._arrive(world)
 
         return True
+
+    def _take_payment_here(self, world, price, exclude):
+        '''
+        A ruler at home who cannot pay from what they carry takes the
+        payment from their store there and then. Returns True if it did.
+        '''
+        if self._own_territory(world) is None or not self._at_home(world):
+            return False
+
+        self.fetch_payment = (price, exclude)
+        self._fetch_payment(world)
+
+        return bool(self.set_aside)
 
     def _go_fetch_payment(self, world, price, exclude):
         '''
@@ -187,14 +202,26 @@ class Trading:
         if territory is None or not self._at_home(world):
             return
 
-        payment = choose_payment(world, territory.store, price, exclude=exclude)
+        # What it carries and what the store keeps, together.
+        both = Inventory(capacity=float('inf'))
+
+        for goods in (self.inventory, territory.store):
+            for good, units in goods.items():
+                both.add(good, units)
+
+        payment = choose_payment(world, both, price, exclude=exclude)
+        self.set_aside = {}
 
         if payment is None:
             return
 
+        # Set aside to pay with: not left in the store again as surplus.
         for good, units in payment.items():
-            moved = self.inventory.add(good, units)
+            missing = max(0, units - self.inventory.count(good))
+            moved = min(missing, territory.store.count(good))
+            moved = self.inventory.add(good, moved)
             territory.store.remove(good, moved)
+            self.set_aside[good] = units
 
 
 def earning_rate(world, item):

@@ -37,6 +37,10 @@ from simulation.agents.common import (
 )
 
 
+# Goals for which what was set aside to pay with is kept.
+PAYING_GOALS = (Goal.TRADE, Goal.SEEDS, Goal.ARM, Goal.SMUGGLE)
+
+
 @dataclass
 class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Knowledge, Caring):
     '''
@@ -137,6 +141,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
     # A ruler going home to take from their store what pays for a good
     # they want to buy: (price, goods not to pay with).
     fetch_payment: tuple | None = None
+    # Goods taken from its store to pay with, until it decides on
+    # something other than paying.
+    set_aside: dict = field(default_factory=dict)
 
     # Territory whose store the human is baking bread for, from the
     # store's wheat and water.
@@ -399,6 +406,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
             self._decide(world)
             self._check_trip(world)
 
+            if self.goal not in PAYING_GOALS and self.fetch_payment is None:
+                self.set_aside = {}
+
     def die(self):
         self.alive = False
         self.path.clear()
@@ -461,6 +471,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
             return
 
         if self._raise_institution(world):
+            return
+
+        if self._gather_keep(self._own_territory(world), world):
             return
 
         if self._restock(world):

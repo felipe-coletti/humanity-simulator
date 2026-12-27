@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.common import HARDSHIP_LIMIT, HARDSHIP_WINDOW, SEEK_THRESHOLD, offers_keep
+from simulation.agents.common import Goal, HARDSHIP_LIMIT, HARDSHIP_WINDOW, SEEK_THRESHOLD, offers_keep
 from simulation.humanity.economy import Inventory, Item
 from simulation.humanity.territory import may_gather
 from simulation.world import GROWTH, ResourceKind, Terrain, World
@@ -206,15 +206,70 @@ class HarvestTest(unittest.TestCase):
         territory = world.territories.claim(ruler.id, Item.STONE, (10, 10))
         world.add_resource(ResourceKind.WHEAT, 8, 10, GROWTH[ResourceKind.WHEAT].stages - 1)
         worker = add_human(world, 10, 10, employer=ruler.id)
+        # Fed, so neither eats the wheat.
+        worker.satiety = worker.hydration = ruler.satiety = ruler.hydration = 100
 
         self.assertTrue(worker._work(world))
         self.assertIs(worker.target_item, Item.WHEAT)
 
-        run(world, 5)
+        run(world, 6)
 
-        # Harvested into the store; the worker may take its keep from it.
+        # Harvested, then carried to the store's door; the ruler and the
+        # worker may take their reserve from it.
         self.assertEqual(world.resource_at(8, 10).stage, 0)
-        self.assertEqual(territory.store.count(Item.WHEAT) + worker.inventory.count(Item.WHEAT), 2)
+        self.assertEqual(sum(holder.count(Item.WHEAT) for holder in (territory.store, ruler.inventory, worker.inventory)), 2)
+
+
+class CarryTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(20, 20, seed=1)
+        self.ruler = add_human(self.world, 1, 1)
+        self.territory = self.world.territories.claim(self.ruler.id, Item.WOOD, (10, 10))
+        self.worker = add_human(self.world, 12, 12, employer=self.ruler.id)
+        self.worker.satiety = self.worker.hydration = 100
+
+    def test_what_is_gathered_for_the_store_is_carried_to_its_door(self):
+        self.worker.load_for = self.territory.id
+        self.worker.load.add(Item.WOOD, 6)
+
+        self.assertEqual(self.territory.wood, 0)
+        self.assertTrue(self.worker._haul(self.world, now=True))
+
+        for _ in range(60):
+            self.world.advance(0.1)
+
+        self.assertEqual(self.territory.wood, 6)
+        self.assertEqual(self.worker.load.total, 0)
+
+    def test_the_load_shares_the_hands_with_its_own_goods(self):
+        self.worker.inventory.add(Item.WATER, 2)
+        self.worker.deposit_to = self.territory.id
+        self.worker.goal = Goal.GATHER
+        self.worker.target_item = Item.WOOD
+        ripe = GROWTH[ResourceKind.TREE].stages - 1
+        self.world.add_resource(ResourceKind.TREE, 12, 12, ripe)
+
+        # Three trees' wood, 3 each: only 8 fit beside its 2 water.
+        for _ in range(3):
+            self.world.resource_at(12, 12).stage = ripe
+            self.worker._finish_gathering(self.world)
+            self.worker.deposit_to = self.territory.id
+            self.worker.goal = Goal.GATHER
+            self.worker.target_item = Item.WOOD
+
+        self.assertEqual(self.worker.load.total + self.worker.inventory.total, 10)
+        self.assertEqual(self.worker.inventory.space, 0)
+
+    def test_it_goes_once_it_has_what_the_building_takes(self):
+        self.territory.wood = 17
+        self.worker.load_for = self.territory.id
+        self.worker.load.add(Item.WOOD, 2)
+
+        self.assertFalse(self.worker._haul(self.world))
+
+        self.worker.load.add(Item.WOOD, 1)
+
+        self.assertTrue(self.worker._haul(self.world))
 
 
 if __name__ == '__main__':

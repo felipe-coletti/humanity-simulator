@@ -3,7 +3,7 @@ Rulers, workers and stores: keep in exchange for work.
 '''
 
 from simulation.humanity.institutions.building import deliver, owes
-from simulation.humanity.territory.buildings import bring_wood, room, wants_wood
+from simulation.humanity.territory.buildings import STORE_COST, bring_wood, room, wants_wood
 from simulation.world.events import Kind
 from simulation.humanity.economy import Item
 from simulation.world.pathfinding import find_path
@@ -210,6 +210,44 @@ class Labor:
 
         self.goal = Goal.HOME
         self.target_item = None
+        self.path = path
+
+        if not path:
+            self._arrive(world)
+
+        return True
+
+    def _haul(self, world, now=False):
+        '''
+        Takes what it gathered for a store to its door: once its hands,
+        shared with its own goods, are full or it has what the store's building, or the store,
+        still takes; with now, whatever it has.
+        '''
+        if not self.load.total:
+            return False
+
+        territory = world.territories.get(self.load_for)
+
+        if territory is None:
+            self._drop_load()
+            return False
+
+        if wants_wood(territory):
+            enough = self.load.count(Item.WOOD) >= STORE_COST - territory.wood
+        else:
+            enough = self.load.total >= room(territory)
+
+        if not (now or enough or self.inventory.space == 0):
+            return False
+
+        door = territory.door
+        path = find_path(world, self.tile, lambda x, y: (x, y) == door)
+
+        if path is None:
+            return False
+
+        self.goal = Goal.DELIVER
+        self.target_item = self.load.items()[0][0]
         self.path = path
 
         if not path:

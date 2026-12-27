@@ -57,6 +57,10 @@ COMMON_REFUSAL = 0.5
 # ambition; below it, she mates with the first male nearby.
 AMBITIOUS_CHOICE = 0.5
 
+# A ruler takes another lover only with more than this chance of
+# beating its first, armed.
+RISK = 0.5
+
 # How far a child's strength and ambition may stray from its parents'.
 TRAIT_SPREAD = 0.1
 
@@ -98,6 +102,13 @@ def _mate(world, dt):
 
             if _refuses(world, female, father) or _strained(world, female, father):
                 continue
+
+            if _fears(world, female, father) or _fears(world, father, female):
+                continue
+
+            for parent, other in ((female, father), (father, female)):
+                if parent.first_lover is None:
+                    parent.first_lover = other.id
 
             female.pregnant_by = father.id
             female.due_at = world.time + PREGNANCY
@@ -162,6 +173,31 @@ def _strained(world, female, male):
             return True
 
     return False
+
+
+def _fears(world, ruler, partner):
+    '''
+    A ruler takes someone other than its first lover, while that lover
+    lives, only if it would beat the lover armed, with its guards
+    beside it. A female ruler counts herself pregnant, at half strength:
+    the lover could turn on her before the other's child is born. Her
+    first lover's own child she has without fear: he would wait for the
+    birth.
+    '''
+    if world.territories.of(ruler.id) is None or ruler.first_lover in (None, partner.id):
+        return False
+
+    lover = _get(world, ruler.first_lover)
+
+    if lover is None or not lover.alive:
+        return False
+
+    guards = [guard for guard in guards_of(world, ruler) if guard is not lover]
+    strength = ruler.fighting_strength() / (2 if ruler.sex is Sex.FEMALE and not ruler.pregnant else 1)
+    side = order([strength] + [guard.fighting_strength() for guard in guards])
+    chance, _ = odds(side, [lover.fighting_strength(armed=True)])
+
+    return chance <= RISK
 
 
 def _choose_father(world, nearby, female=None):

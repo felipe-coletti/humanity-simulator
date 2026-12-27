@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human, Sex
-from simulation.agents.family import CHILDHOOD, heir_of, inherit, worker_price
+from simulation.agents.family import CHILDHOOD, _fears, _mate, heir_of, inherit, worker_price
 from simulation.humanity.economy.prices import value
 from simulation.world.events import Kind
 from simulation.humanity.economy import Item
@@ -358,6 +358,60 @@ class KinTest(unittest.TestCase):
         # 12.5% of the time.
         self.assertGreater(refusals, 150)
         self.assertLess(refusals, 350)
+
+class FirstLoverTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(20, 20, seed=1)
+        self.ruler = add_human(self.world, 5, 5, sex=Sex.MALE, strength=1.0)
+        self.world.territories.claim(self.ruler.id, Item.WATER, (5, 5))
+        self.lover = add_human(self.world, 6, 5, sex=Sex.FEMALE, strength=1.0)
+        self.other = add_human(self.world, 4, 5, sex=Sex.FEMALE, strength=1.0)
+        self.ruler.first_lover = self.lover.id
+
+    def test_a_ruler_who_would_lose_to_its_first_lover_armed_keeps_to_them(self):
+        self.assertTrue(_fears(self.world, self.ruler, self.other))
+        self.assertFalse(_fears(self.world, self.ruler, self.lover))
+
+    def test_with_guards_enough_it_takes_another(self):
+        for x in (3, 7):
+            add_human(self.world, x, 6, armed=True, employer=self.ruler.id, strength=1.0)
+
+        self.assertFalse(_fears(self.world, self.ruler, self.other))
+
+    def test_a_dead_first_lover_is_no_threat(self):
+        self.lover.alive = False
+
+        self.assertFalse(_fears(self.world, self.ruler, self.other))
+
+    def test_a_female_ruler_counts_herself_pregnant(self):
+        world = World(20, 20, seed=1)
+        ruler = add_human(world, 5, 5, armed=True, sex=Sex.FEMALE, strength=1.0)
+        world.territories.claim(ruler.id, Item.WATER, (5, 5))
+        lover = add_human(world, 6, 5, sex=Sex.MALE, strength=1.0)
+        other = add_human(world, 4, 5, sex=Sex.MALE, strength=1.0)
+        ruler.first_lover = lover.id
+
+        # Armed she would beat him at full strength, not pregnant.
+        self.assertTrue(_fears(world, ruler, other))
+        self.assertFalse(_fears(world, ruler, lover))
+
+    def test_the_first_child_makes_the_first_lover(self):
+        world = World(20, 20, seed=1)
+        female = add_human(world, 5, 5, sex=Sex.FEMALE)
+        male = add_human(world, 6, 5, sex=Sex.MALE)
+
+        # Fed and side by side, drawn until she conceives.
+        for _ in range(3000):
+            for human in (female, male):
+                human.satiety = human.hydration = 100
+
+            _mate(world, 1.0)
+
+            if female.pregnant:
+                break
+
+        self.assertEqual((female.first_lover, male.first_lover), (male.id, female.id))
+
 
 if __name__ == '__main__':
     unittest.main()

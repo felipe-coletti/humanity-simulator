@@ -2,7 +2,7 @@ import unittest
 
 from simulation.humanity.territory.buildings import STORE_COST, build
 
-from simulation.agents import Human
+from simulation.agents import Human, Sex
 from simulation.agents.common import RULER_SIGHT, Goal
 from simulation.humanity.economy import Item
 from simulation.world import GROWTH, ResourceKind, World
@@ -130,6 +130,38 @@ class PregnantGuardTest(unittest.TestCase):
         self.guard._defy(self.world)
 
         self.assertIsNone(self.guard.revolt_against)
+
+
+class FatherGuardTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(60, 20, seed=1)
+        self.ruler = add_human(self.world, 30, 10, sex=Sex.FEMALE)
+        self.ruler.inventory.add(Item.SPEAR, 1)
+        self.world.territories.claim(self.ruler.id, Item.STONE, (30, 10))
+        self.guard = add_human(self.world, 31, 10, sex=Sex.MALE, employer=self.ruler.id, ambition=1.0)
+        self.guard.inventory.add(Item.SPEAR, 1)
+        self.ruler.pregnant_by = self.guard.id
+        self.world.rng.random = lambda: 0.0
+
+    def test_it_waits_for_the_birth_of_its_child_to_turn_on_its_ruler(self):
+        self.guard._defy(self.world)
+
+        self.assertEqual(self.guard.employer, self.ruler.id)
+        self.assertEqual(self.guard.revolt_against, self.ruler.id)
+
+    def test_pregnant_with_another_s_child_she_is_not_spared(self):
+        self.ruler.pregnant_by = 99
+        self.guard._defy(self.world)
+
+        self.assertIsNone(self.guard.employer)
+        self.assertEqual(self.guard.rival, self.ruler.id)
+
+    def test_after_the_birth_it_turns_on_her(self):
+        self.guard._defy(self.world)
+        self.ruler.pregnant_by = None
+        self.guard._defy(self.world)
+
+        self.assertIsNone(self.guard.employer)
 
 
 class SmugglingTest(unittest.TestCase):

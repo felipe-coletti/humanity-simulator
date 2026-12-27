@@ -178,6 +178,8 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
     grows_at: float | None = None
     raised_by: int | None = None
     pregnant_by: int | None = None
+    # Whom it first had a child with.
+    first_lover: int | None = None
     due_at: float | None = None
     fertile_at: float = 0.0
     heir: int | None = None

@@ -60,6 +60,13 @@ class Defiance:
             if self.pregnant:
                 return False
 
+            # Nor does it turn on a ruler pregnant with its child, until
+            # the birth.
+            ruler = next((h for h in world.humans if h.id == self.employer), None)
+
+            if ruler is not None and ruler.pregnant_by == self.id:
+                return False
+
             self.revolt_against = None
             self.rival = self.employer
             self.employer = None

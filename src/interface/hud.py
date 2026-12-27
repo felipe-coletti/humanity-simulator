@@ -17,7 +17,7 @@ LINE_HEIGHT = 18
 
 PAUSED = 'Paused'
 
-CONTROLS = 'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · N new world · Esc menu'
+CONTROLS = 'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · N new world · Tab decoration · Esc menu'
 
 BACKING_COLOR = (0, 0, 0, 120)
 TOOLTIP_LINE = 17

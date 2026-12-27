@@ -6,6 +6,7 @@ split by subject into the classes it inherits from.
 from dataclasses import dataclass, field
 
 from i18n import _, she
+from simulation.agents.appearance import give_looks
 from simulation.humanity.economy import Inventory, Item
 from simulation.world.crafting import can_craft
 from simulation.agents.needs import Needs
@@ -162,6 +163,10 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
 
     # The name the editor gave it, shown instead of its number.
     display_name: str | None = None
+
+    # Tones of its skin and hair, from 0, the lightest (see appearance).
+    skin: int | None = None
+    hair: int | None = None
     father: int | None = None
     born_at: float = 0.0
     grows_at: float | None = None
@@ -456,6 +461,7 @@ def spawn_humans(world, count):
         human.ambition = rng.random() ** 2
         human.strength = rng.uniform(*STRENGTH_RANGE)
         human.sex = rng.choice((Sex.MALE, Sex.FEMALE))
+        give_looks(world, human)
 
         humans.append(human)
 

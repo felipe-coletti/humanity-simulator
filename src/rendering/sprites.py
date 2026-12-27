@@ -38,17 +38,30 @@ def in_color(surface, color):
     return painted
 
 
-# The outline of a human's sprite, painted in its territory's color.
+# Colors of a human's sprite that are painted for each human: the shirt
+# in its territory's color (CLOTH, white for the free), the outline white
+# in focus, and the skin and hair in their tones.
 HUMAN_OUTLINE = (40, 40, 40)
+HUMAN_SKIN = (235, 217, 118)
+HUMAN_HAIR = (119, 95, 74)
+
+# The tones, from the lightest (see simulation.agents.appearance).
+SKIN_TONES = ((240, 214, 190), (224, 186, 152), (198, 150, 110), (164, 116, 80), (124, 86, 58), (86, 60, 44))
+HAIR_TONES = ((222, 196, 134), (178, 140, 90), (119, 95, 74), (84, 64, 50), (54, 44, 38), (32, 28, 28))
 
 
-def outlined(surface, color):
+def painted_human(surface, shirt, outline, skin, hair):
     '''
-    A copy of a human's sprite with its outline in the given color.
+    A copy of a human's sprite in its own colors.
     '''
     painted = surface.copy()
     pixels = pygame.PixelArray(painted)
-    pixels.replace(HUMAN_OUTLINE, color)
+
+    # The hair first: no other color turns into its placeholder.
+    for placeholder, color in ((HUMAN_HAIR, hair), (HUMAN_SKIN, skin), (CLOTH, shirt), (HUMAN_OUTLINE, outline)):
+        if placeholder != color:
+            pixels.replace(placeholder, color)
+
     del pixels
 
     return painted
@@ -104,14 +117,14 @@ class Sprites:
 
         # A grown man: rows facing down, right and up; standing, then two
         # steps. Facing left is facing right mirrored.
-        down, right, up = load_sheet('characters', 'male.png', columns=3, rows=3)
+        down, right, up = load_sheet('characters', 'human', 'male.png', columns=3, rows=3)
         self.male = {
             'down': down,
             'right': right,
             'left': [pygame.transform.flip(frame, True, False) for frame in right],
             'up': up
         }
-        self._outlined = {}
+        self._painted = {}
         # The sprite points up and to the right; held to the side the
         # holder faces, and straight up when it faces or turns away from
         # the viewer.
@@ -132,20 +145,23 @@ class Sprites:
         self.bank = self._institution('bank.png', self.market)
         self.wood_pile = self._wood_pile()
 
-    def human(self, sex, facing, frame, color):
+    def human(self, human, frame, shirt=None, focus=False):
         '''
-        The sprite of a grown human, outlined in the color; None while
-        its sex has no sprite yet.
+        The sprite of a grown human, its shirt in the color, white for
+        the free; None while its sex has no sprite yet.
         '''
-        if sex != 'male':
+        if human.sex.value != 'male':
             return None
 
-        key = (sex, facing, frame, color)
+        skin = SKIN_TONES[human.skin if human.skin is not None else 2]
+        hair = HAIR_TONES[human.hair if human.hair is not None else 2]
+        key = (human.facing.name, frame, shirt, focus, skin, hair)
 
-        if key not in self._outlined:
-            self._outlined[key] = outlined(self.male[facing][frame], color)
+        if key not in self._painted:
+            sprite = self.male[human.facing.name.lower()][frame]
+            self._painted[key] = painted_human(sprite, shirt or CLOTH, CLOTH if focus else HUMAN_OUTLINE, skin, hair)
 
-        return self._outlined[key]
+        return self._painted[key]
 
     def upright_spear(self, zoom):
         '''

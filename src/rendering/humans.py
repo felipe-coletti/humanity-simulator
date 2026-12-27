@@ -22,9 +22,12 @@ CHILD_WIDTH = 4
 CHILD_HEIGHT = 7
 
 
-def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=0.0):
+def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=0.0, color=None, focus=False):
     '''
-    outline: color for a ruler or a worker, that of the territory.
+    outline: of the rectangle, for a ruler or a worker that of the
+    territory, white in focus.
+    color: the territory's, for a sprite's shirt; focus: whether the
+    sprite is outlined in white.
     upright: list that receives where a spear held straight up stands,
     (x, y) of its foot on the canvas, to be drawn after scaling.
     time: the world's, for the steps of the walk.
@@ -45,7 +48,7 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
 
     # Standing, or one step and the other while walking.
     frame = 1 + int(time / STEP_SECONDS) % 2 if human.path else 0
-    sprite = None if human.child else sprites.human(human.sex.value, human.facing.name.lower(), frame, outline)
+    sprite = None if human.child else sprites.human(human, frame, color, focus)
 
     if sprite is not None:
         # The sprite stands on the bottom of the tile; its body is as

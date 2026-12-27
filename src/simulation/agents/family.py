@@ -17,6 +17,7 @@ defends better; an heir is the one ally whose interest is the ruler's
 land.
 '''
 
+from simulation.agents.appearance import give_looks
 from simulation.humanity.economy.barter import choose_payment
 from simulation.humanity.economy.credit import DEBT_TERM, WORK_RATE
 from simulation.humanity.economy.prices import value
@@ -209,6 +210,7 @@ def _give_birth(world):
         child.born_at = world.time
         child.grows_at = world.time + CHILDHOOD
         child.raised_by = mother.id
+        give_looks(world, child, parents)
         world.humans.append(child)
         world.record(Kind.BIRTH, child=child.id, mother=mother.id, father=child.father, weaker=weaker)
 

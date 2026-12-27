@@ -80,6 +80,22 @@ def load_sheet(*parts, columns, rows):
     ]
 
 
+# Where each look of a human is, under characters/human/.
+HUMAN_SHEETS = {
+    ('adult', 'male'): ('adult', 'male.png'),
+    ('adult', 'female'): ('adult', 'female', 'female.png'),
+    ('adult', 'pregnant'): ('adult', 'female', 'pregnant.png'),
+    ('child', 'male'): ('child', 'male.png'),
+}
+
+
+def _lowered(frame, drop):
+    lowered = pygame.Surface(frame.get_size(), pygame.SRCALPHA)
+    lowered.blit(frame, (0, drop))
+
+    return lowered
+
+
 def load_strip(*parts, frames):
     '''
     Splits a horizontal spritesheet into frames of equal width.
@@ -115,10 +131,14 @@ class Sprites:
         self.player = load_strip('characters', 'player.png', frames=4)
         self.rain = load_strip('effects', 'rain.png', frames=4)
 
-        # Grown humans, a sheet for each sex and one for a pregnant
+        # Humans, a sheet for each age and sex and one for a pregnant
         # woman: rows facing down, right and up; standing, then two
-        # steps. Facing left is facing right mirrored.
-        self.grown = {look: self._grown(f'{look}.png') for look in ('male', 'female', 'pregnant_female')}
+        # steps. Facing left is facing right mirrored. A girl has none
+        # yet.
+        self.looks = {
+            look: self._human_sheet('characters', 'human', *path)
+            for look, path in HUMAN_SHEETS.items()
+        }
         self._painted = {}
         # The sprite points up and to the right; held to the side the
         # holder faces, and straight up when it faces or turns away from
@@ -142,11 +162,15 @@ class Sprites:
 
     def human(self, human, frame, shirt=None, focus=False):
         '''
-        The sprite of a grown human, its shirt in the color, white for
-        the free; None while its sex has no sprite yet.
+        The sprite of a human, its shirt in the color, white for the
+        free; None while its age and sex have no sprite yet.
         '''
-        look = 'pregnant_female' if human.pregnant else human.sex.value
-        sheet = self.grown.get(look)
+        if human.child:
+            look = ('child', human.sex.value)
+        else:
+            look = ('adult', 'pregnant' if human.pregnant else human.sex.value)
+
+        sheet = self.looks.get(look)
 
         if sheet is None:
             return None
@@ -162,8 +186,21 @@ class Sprites:
         return self._painted[key]
 
     @staticmethod
-    def _grown(name):
-        down, right, up = load_sheet('characters', 'human', name, columns=3, rows=3)
+    def _human_sheet(*parts):
+        rows = load_sheet(*parts, columns=3, rows=3)
+
+        # Its feet on the bottom row, where a grown human's stand.
+        lowest = max(
+            y for row in rows for frame in row
+            for y in range(frame.get_height()) for x in range(frame.get_width())
+            if frame.get_at((x, y)).a
+        )
+        drop = rows[0][0].get_height() - 1 - lowest
+
+        if drop:
+            rows = [[_lowered(frame, drop) for frame in row] for row in rows]
+
+        down, right, up = rows
 
         return {
             'down': down,

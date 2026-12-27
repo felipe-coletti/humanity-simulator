@@ -16,7 +16,7 @@ HAND_SHIFT = 5
 # the viewer: the spear held straight up stands there.
 UPRIGHT_HAND = 2
 
-# Placeholder until a sprite exists (for children): a
+# Placeholder until a sprite exists (for girls): a
 # rectangle with a darker band on the side the human is facing.
 OUTLINE_COLOR = (40, 40, 40)
 BODY_COLOR = (196, 160, 124)
@@ -57,7 +57,7 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
 
     # Standing, or one step and the other while walking.
     frame = 1 + int(time / STEP_SECONDS) % 2 if human.path else 0
-    sprite = None if human.child else sprites.human(human, frame, color, focus)
+    sprite = sprites.human(human, frame, color, focus)
 
     if sprite is not None:
         # The sprite stands on the bottom of the tile; its body is as

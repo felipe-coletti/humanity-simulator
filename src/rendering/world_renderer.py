@@ -122,7 +122,7 @@ class WorldRenderer:
                 if thing.id == focus:
                     outline = FOCUS_COLOR
 
-                draw_human(canvas, thing, camera, self.sprites, outline, upright)
+                draw_human(canvas, thing, camera, self.sprites, outline, upright, world.time)
 
         self.territories.draw_flags(canvas, world, camera)
 

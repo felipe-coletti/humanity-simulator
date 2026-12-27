@@ -38,6 +38,35 @@ def in_color(surface, color):
     return painted
 
 
+# The outline of a human's sprite, painted in its territory's color.
+HUMAN_OUTLINE = (40, 40, 40)
+
+
+def outlined(surface, color):
+    '''
+    A copy of a human's sprite with its outline in the given color.
+    '''
+    painted = surface.copy()
+    pixels = pygame.PixelArray(painted)
+    pixels.replace(HUMAN_OUTLINE, color)
+    del pixels
+
+    return painted
+
+
+def load_sheet(*parts, columns, rows):
+    '''
+    Splits a spritesheet into rows of frames of equal size.
+    '''
+    sheet = load_image(*parts)
+    width, height = sheet.get_width() // columns, sheet.get_height() // rows
+
+    return [
+        [sheet.subsurface((column * width, row * height, width, height)) for column in range(columns)]
+        for row in range(rows)
+    ]
+
+
 def load_strip(*parts, frames):
     '''
     Splits a horizontal spritesheet into frames of equal width.
@@ -72,6 +101,17 @@ class Sprites:
         # Facing down, left, right and up.
         self.player = load_strip('characters', 'player.png', frames=4)
         self.rain = load_strip('effects', 'rain.png', frames=4)
+
+        # A grown man: rows facing down, right and up; standing, then two
+        # steps. Facing left is facing right mirrored.
+        down, right, up = load_sheet('characters', 'male.png', columns=3, rows=3)
+        self.male = {
+            'down': down,
+            'right': right,
+            'left': [pygame.transform.flip(frame, True, False) for frame in right],
+            'up': up
+        }
+        self._outlined = {}
         # The sprite points up and to the right; held to the side the
         # holder faces, and straight up when it faces or turns away from
         # the viewer.
@@ -91,6 +131,21 @@ class Sprites:
         self.market = self._institution('market.png')
         self.bank = self._institution('bank.png', self.market)
         self.wood_pile = self._wood_pile()
+
+    def human(self, sex, facing, frame, color):
+        '''
+        The sprite of a grown human, outlined in the color; None while
+        its sex has no sprite yet.
+        '''
+        if sex != 'male':
+            return None
+
+        key = (sex, facing, frame, color)
+
+        if key not in self._outlined:
+            self._outlined[key] = outlined(self.male[facing][frame], color)
+
+        return self._outlined[key]
 
     def upright_spear(self, zoom):
         '''

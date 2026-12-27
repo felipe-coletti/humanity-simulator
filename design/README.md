@@ -154,7 +154,9 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `resources/wheat.png` | Done, with stages | Source of wheat; 3 stages of 16 × 16. |
 | `items/spear.png` | Done | Spear. |
 | `characters/player.png` | Done, with directions | White, abstract observing entity; 4 frames of 16 × 16 (down, left, right, up). |
-| `characters/human.png` | Pending | Autonomous individual. Drawn as a rectangle for now. |
+| `characters/male.png` | Done, with directions and walk | A grown man; 3 × 3 frames of 16 × 16: rows facing down, right and up, columns standing and two steps, each step shown for 0.2 s while walking. Facing left is facing right mirrored. Its outline, (40, 40, 40), takes the territory's color, white in focus. Its shirt's white is not the flag's cloth. |
+| `characters/female.png` | Pending | A grown woman, laid out as `male.png`. Drawn as a rectangle for now. |
+| `characters/child.png` | Pending | A child. Drawn as a smaller rectangle for now. |
 | `items/bread.png` | Pending | Newly proposed food product. |
 | `objects/flag.png` | Done | Flag at the center of a territory whose store is not built yet; the white cloth takes the territory's color. 16 × 16. |
 | `objects/market.png` | Pending | The institution's building while it sets prices by scarcity, the market; 3 × 3 tiles, 48 × 48. Drawn in code for now. |
@@ -594,3 +596,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-26 | Display names, given in the editor with T and shown instead of the number. `stones-east` is no longer in the game. |
 | 2026-12-26 | Feminine forms in Portuguese and Spanish for texts about a woman: the ruler, the worker, dead, heir, defiant. |
 | 2026-12-27 | The time gone by at the top right of the screen, with Paused beside it; it leaves the info panel. |
+| 2026-12-27 | `male.png`: grown men are drawn with their sprite, walking in two steps, outlined in their territory's color. |

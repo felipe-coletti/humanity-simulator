@@ -154,7 +154,9 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `resources/wheat.png` | Criado, com estágios | Fonte de trigo; 3 estágios de 16 × 16. |
 | `items/spear.png` | Criado | Lança. |
 | `characters/player.png` | Criado, com direções | Entidade observadora branca e abstrata; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
-| `characters/human.png` | Pendente | Indivíduo autônomo. Desenhado como retângulo por enquanto. |
+| `characters/male.png` | Pronto, com direções e passos | Um homem adulto; 3 × 3 quadros de 16 × 16: linhas de frente, para a direita e de costas, colunas parado e dois passos, cada passo mostrado por 0,2 s enquanto anda. Para a esquerda é para a direita espelhado. O contorno, (40, 40, 40), fica na cor do território, branco em foco. O branco da camisa não é o pano da bandeira. |
+| `characters/female.png` | Pendente | Uma mulher adulta, no mesmo arranjo de `male.png`. Desenhada como retângulo por enquanto. |
+| `characters/child.png` | Pendente | Uma criança. Desenhada como retângulo menor por enquanto. |
 | `items/bread.png` | Pendente | Produto alimentar recém-proposto. |
 | `objects/flag.png` | Criado | Bandeira no centro de um território cujo estoque ainda não foi construído; o pano branco assume a cor do território. 16 × 16. |
 | `objects/market.png` | Pendente | O prédio da instituição enquanto define os preços pela escassez, o mercado; 3 × 3 tiles, 48 × 48. Desenhado em código por enquanto. |
@@ -594,3 +596,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-26 | Nomes de exibição, dados no editor com T e mostrados no lugar do número. `stones-east` deixa de vir com o jogo. |
 | 2026-12-26 | Formas femininas em português e espanhol para textos sobre uma mulher: a governante, a trabalhadora, morta, herdeira, desafiadora. |
 | 2026-12-27 | O tempo decorrido no canto superior direito da tela, com Paused ao lado; ele sai do painel de informações. |
+| 2026-12-27 | `male.png`: os homens adultos são desenhados com o seu sprite, andando em dois passos, com contorno na cor do território. |

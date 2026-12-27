@@ -5,8 +5,11 @@ from rendering.sprites import tile_anchor
 from simulation.agents.common import Facing
 
 
-# Placeholder until human.png exists: a rectangle with a darker band on
-# the side the human is facing.
+# Seconds each step of the walk shows, while a human walks.
+STEP_SECONDS = 0.2
+
+# Placeholder until a sprite exists (for women and children): a
+# rectangle with a darker band on the side the human is facing.
 OUTLINE_COLOR = (40, 40, 40)
 BODY_COLOR = (196, 160, 124)
 FRONT_COLOR = (150, 112, 82)
@@ -19,11 +22,12 @@ CHILD_WIDTH = 4
 CHILD_HEIGHT = 7
 
 
-def draw_human(canvas, human, camera, sprites, outline=None, upright=None):
+def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=0.0):
     '''
     outline: color for a ruler or a worker, that of the territory.
     upright: list that receives where a spear held straight up stands,
     (x, y) of its foot on the canvas, to be drawn after scaling.
+    time: the world's, for the steps of the walk.
     '''
     outline = outline or OUTLINE_COLOR
 
@@ -37,6 +41,20 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None):
             x, y = tile_anchor(sprites.grave, *human.grave)
             canvas.blit(sprites.grave, (x - camera.x, y - camera.y))
 
+        return
+
+    # Standing, or one step and the other while walking.
+    frame = 1 + int(time / STEP_SECONDS) % 2 if human.path else 0
+    sprite = None if human.child else sprites.human(human.sex.value, human.facing.name.lower(), frame, outline)
+
+    if sprite is not None:
+        # The sprite stands on the bottom of the tile; its body is as
+        # wide as the rectangle, which places the spear.
+        left = center_x - sprite.get_width() // 2
+        canvas.blit(sprite, (left, base_y + 2 - sprite.get_height()))
+        rect = pygame.Rect(0, 0, WIDTH, sprite.get_height())
+        rect.midbottom = (center_x, base_y + 2)
+        _spear(canvas, human, sprites, rect, base_y, upright)
         return
 
     rect = pygame.Rect(0, 0, *((CHILD_WIDTH, CHILD_HEIGHT) if human.child else (WIDTH, HEIGHT)))
@@ -55,7 +73,10 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None):
         pygame.draw.rect(canvas, FRONT_COLOR, front)
 
     pygame.draw.rect(canvas, outline, rect, 1)
+    _spear(canvas, human, sprites, rect, base_y, upright)
 
+
+def _spear(canvas, human, sprites, rect, base_y, upright):
     # Drawn apart from the body, held on the side away from the viewer
     # when facing up.
     if human.armed:

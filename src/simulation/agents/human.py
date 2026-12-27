@@ -186,6 +186,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
     # Tones of its skin and hair, from 0, the lightest (see appearance).
     skin: int | None = None
     hair: int | None = None
+    left_handed: bool = False
     father: int | None = None
     born_at: float = 0.0
     grows_at: float | None = None

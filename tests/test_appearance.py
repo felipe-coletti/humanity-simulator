@@ -2,7 +2,7 @@ import unittest
 
 from simulation.agents import Human
 from simulation.agents.appearance import TONES, give_looks
-from simulation.world import generate_world
+from simulation.world import World, generate_world
 
 
 class LooksTest(unittest.TestCase):
@@ -34,3 +34,30 @@ class LooksTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class HandTest(unittest.TestCase):
+    def test_parents_who_share_a_hand_pass_it_on(self):
+        world = World(10, 10, seed=1)
+
+        for left in (False, True):
+            mother, father = Human(0, 1, 1), Human(1, 1, 1)
+            mother.left_handed = father.left_handed = left
+
+            for id in range(2, 30):
+                child = Human(id, 1, 1)
+                give_looks(world, child, (mother, father))
+                self.assertIs(child.left_handed, left)
+
+    def test_parents_who_differ_have_children_of_either_hand(self):
+        world = World(10, 10, seed=1)
+        mother, father = Human(0, 1, 1), Human(1, 1, 1)
+        mother.left_handed = True
+        hands = set()
+
+        for id in range(2, 30):
+            child = Human(id, 1, 1)
+            give_looks(world, child, (mother, father))
+            hands.add(child.left_handed)
+
+        self.assertEqual(hands, {False, True})

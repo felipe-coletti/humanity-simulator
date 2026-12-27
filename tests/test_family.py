@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human, Sex
-from simulation.agents.family import CHILDHOOD, _fears, _mate, heir_of, inherit, worker_price
+from simulation.agents.family import CHILDHOOD, _fears, first_lover, heir_of, inherit, worker_price
 from simulation.humanity.economy.prices import value
 from simulation.world.events import Kind
 from simulation.humanity.economy import Item
@@ -366,7 +366,7 @@ class FirstLoverTest(unittest.TestCase):
         self.world.territories.claim(self.ruler.id, Item.WATER, (5, 5))
         self.lover = add_human(self.world, 6, 5, sex=Sex.FEMALE, strength=1.0)
         self.other = add_human(self.world, 4, 5, sex=Sex.FEMALE, strength=1.0)
-        self.ruler.first_lover = self.lover.id
+        add_child(self.world, self.lover, self.ruler, 0, Sex.MALE)
 
     def test_a_ruler_who_would_lose_to_its_first_lover_armed_keeps_to_them(self):
         self.assertTrue(_fears(self.world, self.ruler, self.other))
@@ -378,7 +378,7 @@ class FirstLoverTest(unittest.TestCase):
 
         self.assertFalse(_fears(self.world, self.ruler, self.other))
 
-    def test_a_dead_first_lover_is_no_threat(self):
+    def test_with_no_lover_left_alive_there_is_no_threat(self):
         self.lover.alive = False
 
         self.assertFalse(_fears(self.world, self.ruler, self.other))
@@ -389,47 +389,33 @@ class FirstLoverTest(unittest.TestCase):
         world.territories.claim(ruler.id, Item.WATER, (5, 5))
         lover = add_human(world, 6, 5, sex=Sex.MALE, strength=1.0)
         other = add_human(world, 4, 5, sex=Sex.MALE, strength=1.0)
-        ruler.first_lover = lover.id
+        add_child(world, ruler, lover, 0, Sex.FEMALE)
 
         # Armed she would beat him at full strength, not pregnant.
         self.assertTrue(_fears(world, ruler, other))
         self.assertFalse(_fears(world, ruler, lover))
 
-    def test_the_first_child_makes_the_first_lover(self):
+    def test_the_first_lover_is_the_other_parent_of_the_eldest_child(self):
+        second = add_human(self.world, 7, 7, sex=Sex.FEMALE)
+        add_child(self.world, second, self.ruler, 10, Sex.FEMALE)
+
+        self.assertIs(first_lover(self.world, self.ruler), self.lover)
+
+    def test_when_it_dies_the_next_has_the_place_at_once(self):
+        second = add_human(self.world, 7, 7, sex=Sex.FEMALE)
+        add_child(self.world, second, self.ruler, 10, Sex.FEMALE)
+        self.lover.alive = False
+
+        self.assertIs(first_lover(self.world, self.ruler), second)
+
+    def test_a_pregnancy_counts_after_the_born(self):
         world = World(20, 20, seed=1)
         female = add_human(world, 5, 5, sex=Sex.FEMALE)
         male = add_human(world, 6, 5, sex=Sex.MALE)
+        female.pregnant_by = male.id
 
-        # Fed and side by side, drawn until she conceives.
-        for _ in range(3000):
-            for human in (female, male):
-                human.satiety = human.hydration = 100
-
-            _mate(world, 1.0)
-
-            if female.pregnant:
-                break
-
-        self.assertEqual((female.first_lover, male.first_lover), (male.id, female.id))
-
-    def test_a_dead_first_lover_leaves_the_place_to_the_next(self):
-        world = World(20, 20, seed=1)
-        female = add_human(world, 5, 5, sex=Sex.FEMALE)
-        dead = add_human(world, 9, 9, sex=Sex.MALE)
-        dead.alive = False
-        male = add_human(world, 6, 5, sex=Sex.MALE)
-        female.first_lover = dead.id
-
-        for _ in range(3000):
-            for human in (female, male):
-                human.satiety = human.hydration = 100
-
-            _mate(world, 1.0)
-
-            if female.pregnant:
-                break
-
-        self.assertEqual(female.first_lover, male.id)
+        self.assertIs(first_lover(world, female), male)
+        self.assertIs(first_lover(world, male), female)
 
 
 if __name__ == '__main__':

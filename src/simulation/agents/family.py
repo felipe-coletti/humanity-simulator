@@ -106,13 +106,6 @@ def _mate(world, dt):
             if _fears(world, female, father) or _fears(world, father, female):
                 continue
 
-            # A dead first lover leaves the place to the next.
-            for parent, other in ((female, father), (father, female)):
-                lover = _get(world, parent.first_lover)
-
-                if lover is None or not lover.alive:
-                    parent.first_lover = other.id
-
             female.pregnant_by = father.id
             female.due_at = world.time + PREGNANCY
             world.record(Kind.PREGNANCY, mother=female.id, father=father.id)
@@ -178,6 +171,33 @@ def _strained(world, female, male):
     return False
 
 
+def first_lover(world, human):
+    '''
+    The other parent of its eldest child, a child on the way last; when
+    that one is dead, the other parent of the next, and so on. None with
+    no one left alive.
+    '''
+    children = sorted(
+        (child for child in world.humans if human.id in (child.mother, child.father)),
+        key=lambda child: child.born_at,
+    )
+    others = [child.father if child.mother == human.id else child.mother for child in children]
+
+    # A child on the way counts after those born, for both parents.
+    if human.pregnant_by is not None:
+        others.append(human.pregnant_by)
+
+    others += [mother.id for mother in world.humans if mother.pregnant_by == human.id]
+
+    for id in others:
+        other = _get(world, id)
+
+        if other is not None and other.alive:
+            return other
+
+    return None
+
+
 def _fears(world, ruler, partner):
     '''
     A ruler takes someone other than its first lover, while that lover
@@ -187,12 +207,12 @@ def _fears(world, ruler, partner):
     first lover's own child she has without fear: he would wait for the
     birth.
     '''
-    if world.territories.of(ruler.id) is None or ruler.first_lover in (None, partner.id):
+    if world.territories.of(ruler.id) is None:
         return False
 
-    lover = _get(world, ruler.first_lover)
+    lover = first_lover(world, ruler)
 
-    if lover is None or not lover.alive:
+    if lover is None or lover is partner:
         return False
 
     guards = [guard for guard in guards_of(world, ruler) if guard is not lover]

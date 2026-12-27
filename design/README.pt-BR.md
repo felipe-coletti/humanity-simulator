@@ -466,7 +466,6 @@ Um mapa de grama recebe uma semente aleatória para os sorteios. As teclas numé
 | Roda do mouse, `+` e `-` | Zoom. |
 | Espaço | Pausar a simulação; o observador continua se movendo. |
 | R | Ligar ou desligar a chuva (apenas visual). A chuva também vem sozinha: depois de 10 a 20 minutos do tempo do mundo sem ela, sorteados, chove por 2 a 5, sorteados também, a partir da semente do mundo e à parte dos sorteios da história, então uma semente chove nas mesmas horas. Ligada com R, ela cai pelo tempo de uma chuva sorteada; desligada, espera a chuva que está caindo acabar, e a próxima vem quando sorteada. Um jogo salvo guarda as horas das suas chuvas, não um R apertado. |
-| N | Gerar um novo mundo. |
 | Tab | Modo decoração, também no menu de pausa: o mundo inteiro ocupa a tela, sem os painéis, o relógio, o observador e o mouse, ampliado pelo maior fator inteiro que cabe, ou por uma fração abaixo de 1 quando o mundo é maior que a tela; sem ninguém vivo por 5 segundos, outro mundo começa de uma semente aleatória. Tab ou Esc sai dele; Espaço continua pausando. |
 | Esc | Abrir o menu de pausa. |
 
@@ -643,3 +642,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | O que os mortos carregavam fica no túmulo, para ser retirado pelas regras da terra: para as necessidades e para o estoque primeiro, e no Natal só quando não há outro caminho. |
 | 2026-12-27 | Um estoque guarda qualquer coisa: os governantes deixam lá qualquer sobra, separam o que tiram para pagar e, com trabalhadores, coletam a comida ou a água que falta; no Natal os trabalhadores também deixam as sobras. |
 | 2026-12-27 | Modo decoração, no Tab ou no menu de pausa: só o mundo inteiro, e um novo quando ele fica vazio. |
+| 2026-12-27 | A tecla N não cria mais um mundo novo durante a partida; um novo jogo começa pelo menu principal. |

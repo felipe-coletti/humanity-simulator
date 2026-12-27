@@ -7,14 +7,17 @@ from rendering.sprites import tile_anchor
 from rendering.territories import TerritoryRenderer, territory_color
 from settings import TILE_SIZE, WATER_FRAME_MS
 from simulation.agents.common import Facing
+from simulation.humanity.territory.buildings import INSTITUTION_COST, STORE_COST
 from simulation.world import Terrain
 
 
 
 FOCUS_COLOR = (255, 255, 255)
 
-# Room around the human in focus to trace its outline.
+# Room around the human in focus to trace its outline, and the color
+# its outline is drawn in there, to be found: no sprite uses it.
 TRACE_SIZE = 48
+TRACE_MARK = (255, 0, 255)
 
 class WorldRenderer:
     def __init__(self, sprites):
@@ -32,8 +35,18 @@ class WorldRenderer:
             building = self.sprites.bank if world.financial is not None else self.sprites.market
             canvas.blit(building, (sx * TILE_SIZE - camera.x, sy * TILE_SIZE - camera.y))
         elif layer == 0.7:
-            x, y = tile_anchor(self.sprites.wood_pile, *thing.pile)
-            canvas.blit(self.sprites.wood_pile, (x - camera.x, y - camera.y))
+            pile = self.sprites.wood_pile(thing.wood, INSTITUTION_COST)
+
+            if pile is not None:
+                x, y = tile_anchor(pile, *thing.pile)
+                canvas.blit(pile, (x - camera.x, y - camera.y))
+        elif layer == 0.8:
+            # A store's wood lies at its flag until it is built.
+            pile = self.sprites.wood_pile(thing.wood, STORE_COST)
+
+            if pile is not None:
+                x, y = tile_anchor(pile, *thing.center)
+                canvas.blit(pile, (x - camera.x, y - camera.y))
         elif layer == 0.5:
             sx, sy = thing.site
             store = self.sprites.store_in(territory_color(thing))
@@ -63,7 +76,25 @@ class WorldRenderer:
 
             draw_human(canvas, thing, camera, self.sprites, outline, upright, world.time, territory_color(territory) if territory else None, thing.id == focus, spear)
 
-    def _cover(self, screen, rect, world, camera, drawables, index, human, focus, overlays):
+    def _finish(self, canvas, world, camera, focus, weather, shade, overlays):
+        '''
+        Over what stands on the world: the flags and the weather, the
+        darkening of the rain, then the focus and the overlays.
+        '''
+        self.territories.draw_flags(canvas, world, camera)
+
+        for overlay in weather:
+            overlay(canvas, camera)
+
+        if shade:
+            _darken(canvas, shade)
+
+        self._trace_focus(canvas, world, camera, focus)
+
+        for overlay in overlays:
+            overlay(canvas, camera)
+
+    def _cover(self, screen, rect, world, camera, drawables, index, human, focus, overlays, weather, shade):
         '''
         Over a spear held straight up, drawn on the screen, what covers
         it: the body of its holder turned away, and what was drawn after
@@ -81,11 +112,7 @@ class WorldRenderer:
         for _, layer, thing in drawables[index + 1:]:
             self._draw_thing(cover, world, shifted, layer, thing, focus)
 
-        self.territories.draw_flags(cover, world, shifted)
-        self._trace_focus(cover, world, shifted, focus)
-
-        for overlay in overlays:
-            overlay(cover, shifted)
+        self._finish(cover, world, shifted, focus, weather, shade, overlays)
 
         screen.blit(pygame.transform.scale(cover, (area.width * zoom, area.height * zoom)), (area.x * zoom, area.y * zoom))
 
@@ -98,16 +125,17 @@ class WorldRenderer:
         if human is None:
             return
 
-        # Drawn alone, without its spear, and its outline traced.
+        # Drawn alone, without its spear, its outline in a color of its
+        # own: the outline's every pixel, thick corners included.
         alone = pygame.Surface((TRACE_SIZE, TRACE_SIZE), pygame.SRCALPHA)
         origin = SimpleNamespace(
             x=round(human.x * TILE_SIZE + TILE_SIZE / 2) - TRACE_SIZE // 2,
             y=round((human.y + 1) * TILE_SIZE) - TRACE_SIZE + TILE_SIZE // 2
         )
-        draw_human(alone, human, origin, self.sprites, FOCUS_COLOR, time=world.time, focus=True, spear=False)
+        draw_human(alone, human, origin, self.sprites, TRACE_MARK, time=world.time, spear=False, ring=TRACE_MARK)
+        ring = pygame.mask.from_threshold(alone, TRACE_MARK, (1, 1, 1, 255))
 
-        for x, y in pygame.mask.from_surface(alone).outline():
-            canvas.set_at((x + origin.x - camera.x, y + origin.y - camera.y), FOCUS_COLOR)
+        canvas.blit(ring.to_surface(setcolor=FOCUS_COLOR, unsetcolor=(0, 0, 0, 0)), (origin.x - camera.x, origin.y - camera.y))
 
     def _canvas_for(self, size):
         if self._canvas is None or self._canvas.get_size() != size:
@@ -115,13 +143,14 @@ class WorldRenderer:
 
         return self._canvas
 
-    def draw(self, screen, world, camera, time_ms, overlays=(), focus=None):
+    def draw(self, screen, world, camera, time_ms, overlays=(), focus=None, weather=(), shade=0.0):
         '''
         Draws the visible part of the world at native size, then scales
         it to the screen with nearest neighbor.
 
-        overlays: callables receiving (canvas, camera), drawn on top of
-        the world in native pixels.
+        weather: callables receiving (canvas, camera), drawn over the
+        world in native pixels and darkened with it by shade, from 0 to
+        1; overlays: the same, drawn after, over the focus too.
         '''
         canvas = self._canvas_for(camera.view_size)
         canvas.fill((0, 0, 0))
@@ -136,6 +165,15 @@ class WorldRenderer:
                 canvas.blit(sprite, (x * TILE_SIZE - camera.x, y * TILE_SIZE - camera.y))
 
         self.territories.draw(canvas, world, camera, (left, top, right, bottom))
+
+        # Graves lie on the ground, under whatever stands or walks on
+        # them: wheat grown on one covers it.
+        for human in world.humans:
+            if not human.alive and human.grave is not None:
+                gx, gy = human.grave
+
+                if left - 1 <= gx <= right and top - 1 <= gy <= bottom:
+                    draw_human(canvas, human, camera, self.sprites)
 
         # Sorted by their base, so whatever stands lower on the screen
         # covers what stands behind it (tall trees, humans).
@@ -155,6 +193,8 @@ class WorldRenderer:
 
                 if left - 2 <= sx <= right and top - 2 <= sy <= bottom:
                     drawables.append((sy + 1, 0.5, territory))
+            elif territory.wood and left - 1 <= territory.center[0] <= right and top - 1 <= territory.center[1] <= bottom:
+                drawables.append((territory.center[1], 0.8, territory))
 
         # The institution stands on its lower rows; before, its wood is
         # piled where it will rise.
@@ -167,14 +207,11 @@ class WorldRenderer:
             drawables.append((institution.pile[1], 0.7, institution))
 
         for human in world.humans:
-            # The dead are drawn as their grave, wherever it is.
-            hx, hy = human.grave if not human.alive and human.grave else (human.x, human.y)
+            if not human.alive:
+                continue
 
-            # A grave lies on the ground: wheat grown on it covers it.
-            layer = 1 if human.alive else -1
-
-            if left - 1 <= hx <= right and top - 1 <= hy <= bottom:
-                drawables.append((hy, layer, human))
+            if left - 1 <= human.x <= right and top - 1 <= human.y <= bottom:
+                drawables.append((human.y, 1, human))
 
         drawables.sort(key=lambda item: (item[0], item[1]))
         upright = []
@@ -184,11 +221,7 @@ class WorldRenderer:
             self._draw_thing(canvas, world, camera, layer, thing, focus, upright)
             upright[held:] = [(index, foot, human) for foot, human in upright[held:]]
 
-        self.territories.draw_flags(canvas, world, camera)
-        self._trace_focus(canvas, world, camera, focus)
-
-        for overlay in overlays:
-            overlay(canvas, camera)
+        self._finish(canvas, world, camera, focus, weather, shade, overlays)
 
         size = (canvas.get_width() * camera.zoom, canvas.get_height() * camera.zoom)
 
@@ -202,9 +235,27 @@ class WorldRenderer:
 
         # Spears held straight up are turned at screen size: see
         # Sprites.upright_spear.
-        spear = self.sprites.upright_spear(camera.zoom)
+        spear = _darkened(self.sprites.upright_spear(camera.zoom), shade)
 
         for index, (x, y), human in upright:
             rect = spear.get_rect(midbottom=(x * camera.zoom, y * camera.zoom))
             screen.blit(spear, rect)
-            self._cover(screen, rect, world, camera, drawables, index, human, focus, overlays)
+            self._cover(screen, rect, world, camera, drawables, index, human, focus, overlays, weather, shade)
+
+
+def _darken(surface, shade):
+    '''
+    Darkens the surface in place, as a black layer of opacity shade.
+    '''
+    level = round(255 * (1 - shade))
+    surface.fill((level, level, level), special_flags=pygame.BLEND_RGB_MULT)
+
+
+def _darkened(surface, shade):
+    if not shade:
+        return surface
+
+    dark = surface.copy()
+    _darken(dark, shade)
+
+    return dark

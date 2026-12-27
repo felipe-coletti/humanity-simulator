@@ -148,12 +148,12 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `terrain/grass.png` | Done | Natural terrain. |
 | `terrain/dirt.png` | Done | Bare soil. |
 | `terrain/water.png` | Done, animated | Terrain and source of water; 16 frames of 16 × 16. |
-| `effects/rain.png` | Done, animated | Raindrop splash effect; 4 frames of 16 × 16. |
+| `effects/rain.png` | Done, animated | Raindrop splash effect; 4 frames of 16 × 16. While it rains the world darkens, as under a black layer of 20% opacity, over 3 seconds of the world's time, and lightens as long when it stops; the HUD, the panels, the glow of the human in focus and the observer stay as they are. |
 | `resources/stone.png` | Done | Stone. |
 | `resources/tree.png` | Done, with stages | Renewable source of wood; 6 stages of 16 × 32. |
 | `resources/wheat.png` | Done, with stages | Source of wheat; 3 stages of 16 × 16. |
 | `items/spear.png` | Done | Spear, held to the side through the hand. Held straight up, facing or turned away from the viewer, it is the same art turned at screen size, in the hand 2 pixels right of the center; then what covers it is drawn again over it: the body of its holder turned away, and whatever stands in front. |
-| `characters/player.png` | Done, with directions | White, abstract observing entity; 4 frames of 16 × 16 (down, left, right, up). |
+| `characters/observer.png` | Done, with directions | White, abstract observing entity; 4 frames of 16 × 16 (down, left, right, up). |
 | `characters/human/adult/male.png` | Done, with directions and walk | A grown man; 3 × 3 frames of 16 × 16: rows facing down, right and up, columns standing and two steps (seen from behind, the other leg first), each step shown for 0.2 s while walking. Facing left is facing right mirrored. Four colors are painted for each human: the white shirt, (255, 255, 255), in its territory's color, white for the free; the skin, (235, 217, 118), and the hair, (119, 95, 74), in its tones; and the outline, (40, 40, 40), white in focus. Each human has one of six skin tones and one of six hair tones, from the lightest: the first humans draw theirs, and a child draws each between its parents'; the draws are their own, from the seed and the human's number, and change no story. A map keeps them. The tones are in `src/rendering/sprites.py`, the draws in `src/simulation/agents/appearance.py`. |
 | `characters/human/adult/female/female.png` | Done, with directions and walk | A grown woman, laid out and painted as `male.png`. |
 | `characters/human/adult/female/pregnant.png` | Done, with directions and walk | A pregnant woman, shown from the pregnancy to the birth; laid out and painted as `male.png`. |
@@ -165,6 +165,7 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `objects/bank.png` | Pending | The same building once the institution takes over credit, the bank; 48 × 48, on the market's base so it reads as the same building grown. Until it exists, the market is shown. |
 | `objects/store.png` | Done | A territory's built store, 2 × 2 tiles; the flag on its roof is part of the sprite, and its white cloth takes the territory's color. 32 × 32. |
 | `objects/grave.png` | Done | Grave left where a human died; 16 × 16. One per tile: if the tile is not empty, on the nearest empty one (dry land, no resource, no grave). Wheat planted on a grave grows twice as fast and, once ripe, has used the grave up: it disappears. |
+| `objects/wood_pile.png` | Done | Wood piled for a building; 3 frames of 16 × 16, shown from a quarter, from half and from three quarters of its cost, and nothing below a quarter: for a store (20 wood) at 5, 10 and 15, at its flag; for the institution (45) at 12, 23 and 34, where its building will rise. |
 
 The number of growth stages in `src/simulation/world/resources.py` must match the number of frames in the resource's spritesheet. Sprites taller than a tile, such as trees, grow upwards from the bottom of the tile.
 
@@ -607,3 +608,8 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | The spear held straight up stands in the hand, behind the body when turned away and covered by what stands in front. |
 | 2026-12-27 | Human sprites split into `adult/` (with `female/` holding `female.png` and `pregnant.png`) and `child/`; boys are drawn with `child/male.png`, and the adults' back steps start with the other leg. |
 | 2026-12-27 | `child/female.png`: girls are drawn with their sprite; every human now has one. |
+| 2026-12-27 | `wood_pile.png`: the wood of a store being built shows at its flag, and the institution's pile takes the sprite, each growing by quarters of the cost. |
+| 2026-12-27 | Graves are drawn with the ground: a human stepping onto one walks over it. |
+| 2026-12-27 | Behind what covers it, the human in focus shows its sprite's whole outline, thick corners and the line between the legs included, not only the silhouette's edge. |
+| 2026-12-27 | `player.png` is renamed `observer.png`, the name the code gives it. |
+| 2026-12-27 | The world darkens by 20% while it rains, fading in and out over 3 seconds. |

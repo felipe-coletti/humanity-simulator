@@ -5,6 +5,9 @@ from rendering.sprites import tile_anchor
 from simulation.agents.common import Facing
 
 
+# A sprite's outline in focus.
+FOCUS_RING = (255, 255, 255)
+
 # Seconds each step of the walk shows, while a human walks.
 STEP_SECONDS = 0.2
 
@@ -30,12 +33,13 @@ CHILD_WIDTH = 4
 CHILD_HEIGHT = 7
 
 
-def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=0.0, color=None, focus=False, spear=True):
+def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=0.0, color=None, focus=False, spear=True, ring=None):
     '''
     outline: of the rectangle, for a ruler or a worker that of the
     territory, white in focus.
     color: the territory's, for a sprite's shirt; focus: whether the
-    sprite is outlined in white; spear: whether to draw the one held.
+    sprite is outlined in white; spear: whether to draw the one held;
+    ring: the color of a sprite's outline, in place of focus's.
     upright: list that receives where a spear held straight up stands,
     ((x, y) of its foot on the canvas, the human), to be drawn after
     scaling.
@@ -57,7 +61,7 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
 
     # Standing, or one step and the other while walking.
     frame = 1 + int(time / STEP_SECONDS) % 2 if human.path else 0
-    sprite = sprites.human(human, frame, color, focus)
+    sprite = sprites.human(human, frame, color, ring or (FOCUS_RING if focus else None))
 
     if sprite is not None:
         # The sprite stands on the bottom of the tile; its body is as

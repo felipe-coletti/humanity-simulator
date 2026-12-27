@@ -148,12 +148,12 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `terrain/grass.png` | Criado | Terreno natural. |
 | `terrain/dirt.png` | Criado | Terra exposta. |
 | `terrain/water.png` | Criado, animado | Terreno e fonte de água; 16 frames de 16 × 16. |
-| `effects/rain.png` | Criado, animado | Efeito de impacto de gotas; 4 frames de 16 × 16. |
+| `effects/rain.png` | Criado, animado | Efeito de impacto de gotas; 4 frames de 16 × 16. Enquanto chove, o mundo escurece, como sob uma camada preta de 20% de opacidade, em 3 segundos do tempo do mundo, e clareia no mesmo tempo quando para; o HUD, os painéis, o brilho do humano em foco e o observador ficam como estão. |
 | `resources/stone.png` | Criado | Pedra. |
 | `resources/tree.png` | Criado, com estágios | Fonte renovável de madeira; 6 estágios de 16 × 32. |
 | `resources/wheat.png` | Criado, com estágios | Fonte de trigo; 3 estágios de 16 × 16. |
 | `items/spear.png` | Criado | Lança, segurada de lado pela mão. Em pé, de frente ou de costas, é a mesma arte girada no tamanho da tela, na mão, 2 pixels à direita do centro; depois, o que a cobre é desenhado de novo por cima: o corpo de quem a segura de costas e o que está na frente. |
-| `characters/player.png` | Criado, com direções | Entidade observadora branca e abstrata; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
+| `characters/observer.png` | Criado, com direções | Entidade observadora branca e abstrata; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
 | `characters/human/adult/male.png` | Pronto, com direções e passos | Um homem adulto; 3 × 3 quadros de 16 × 16: linhas de frente, para a direita e de costas, colunas parado e dois passos (vistos de costas, a outra perna primeiro), cada passo mostrado por 0,2 s enquanto anda. Para a esquerda é para a direita espelhado. Quatro cores são pintadas para cada humano: a camiseta branca, (255, 255, 255), na cor do território, branca para os livres; a pele, (235, 217, 118), e o cabelo, (119, 95, 74), nos seus tons; e o contorno, (40, 40, 40), branco em foco. Cada humano tem um de seis tons de pele e um de seis tons de cabelo, do mais claro ao mais escuro: os primeiros humanos sorteiam os seus, e um filho sorteia cada um entre os dos pais; os sorteios são próprios, da semente e do número do humano, e não mudam nenhuma história. Um mapa os guarda. Os tons estão em `src/rendering/sprites.py`, os sorteios em `src/simulation/agents/appearance.py`. |
 | `characters/human/adult/female/female.png` | Pronto, com direções e passos | Uma mulher adulta, no mesmo arranjo e pintura de `male.png`. |
 | `characters/human/adult/female/pregnant.png` | Pronto, com direções e passos | Uma mulher grávida, mostrada da gravidez ao parto; no mesmo arranjo e pintura de `male.png`. |
@@ -165,6 +165,7 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `objects/bank.png` | Pendente | O mesmo prédio depois que a instituição assume o crédito, o banco; 48 × 48, sobre a base do mercado, para ser lido como o mesmo prédio ampliado. Enquanto não existir, mostra-se o mercado. |
 | `objects/store.png` | Criado | O estoque construído de um território, 2 × 2 tiles; a bandeira no telhado faz parte do sprite, e o pano branco dela assume a cor do território. 32 × 32. |
 | `objects/grave.png` | Criado | Túmulo deixado onde um humano morreu; 16 × 16. Um por tile: se o tile não estiver vazio, no vazio mais próximo (terra seca, sem recurso e sem túmulo). Trigo plantado sobre um túmulo cresce duas vezes mais rápido e, quando amadurece, gasta o túmulo: ele desaparece. |
+| `objects/wood_pile.png` | Criado | Madeira empilhada para uma construção; 3 quadros de 16 × 16, mostrados a partir de um quarto, de metade e de três quartos do custo, e nada abaixo de um quarto: para uma loja (20 de madeira), com 5, 10 e 15, na bandeira; para a instituição (45), com 12, 23 e 34, onde a construção vai subir. |
 
 O número de estágios de crescimento em `src/simulation/world/resources.py` deve ser igual ao número de frames do spritesheet do recurso. Sprites mais altos que um tile, como as árvores, crescem para cima a partir da base do tile.
 
@@ -607,3 +608,8 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | A lança em pé fica na mão, atrás do corpo quando de costas e coberta pelo que está na frente. |
 | 2026-12-27 | Os sprites humanos se dividem em `adult/` (com `female/` guardando `female.png` e `pregnant.png`) e `child/`; os meninos são desenhados com `child/male.png`, e os passos de costas dos adultos começam pela outra perna. |
 | 2026-12-27 | `child/female.png`: as meninas são desenhadas com o seu sprite; agora todo humano tem um. |
+| 2026-12-27 | `wood_pile.png`: a madeira de uma loja em construção aparece na bandeira, e a pilha da instituição ganha o sprite, cada uma crescendo por quartos do custo. |
+| 2026-12-27 | Os túmulos são desenhados com o chão: um humano que pisa num deles passa por cima. |
+| 2026-12-27 | Atrás do que o cobre, o humano em foco mostra o contorno inteiro do sprite, com os cantos grossos e a linha entre as pernas, não só a borda da silhueta. |
+| 2026-12-27 | `player.png` passa a se chamar `observer.png`, o nome que o código dá a ele. |
+| 2026-12-27 | O mundo escurece 20% enquanto chove, aos poucos, em 3 segundos. |

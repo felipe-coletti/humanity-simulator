@@ -4,6 +4,7 @@ given back; with one, overpaying leaves credit and, for whom the store
 trusts by force, underpaying leaves debt (see credit).
 '''
 
+from simulation.mindsets import bread_monopoly
 from simulation.humanity.economy.items import Item
 from simulation.world.events import Kind
 from simulation.humanity.economy.prices import force_value, scarcity_value, value
@@ -20,7 +21,7 @@ def tradable(world, item, free=False):
     if item is Item.SPEAR:
         return False
 
-    if item is Item.WHEAT and world.bread_monopoly is not None:
+    if item is Item.WHEAT and bread_monopoly(world):
         return free
 
     return True

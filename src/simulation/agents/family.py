@@ -17,7 +17,7 @@ defends better; an heir is the one ally whose interest is the ruler's
 land.
 '''
 
-from simulation.christmas import holds
+from simulation.mindsets import decide
 from simulation.agents.appearance import give_looks
 from simulation.humanity.economy.barter import choose_payment
 from simulation.humanity.economy.credit import DEBT_TERM, WORK_RATE
@@ -95,7 +95,7 @@ def _mate(world, dt):
 
         nearby = [
             male for male in males
-            if _near(male, female, MATE_REACH) and not _waiting(world, male, female)
+            if _near(male, female, MATE_REACH) and not _waiting(world, male, female) and _thinkable(world, female, male)
         ]
 
         if nearby and world.rng.random() < CONCEPTION_RATE * dt:
@@ -170,6 +170,76 @@ def _strained(world, female, male):
             return True
 
     return False
+
+
+def _ancestors(world, human):
+    '''
+    Its parents, their parents and so on, by id.
+    '''
+    found = set()
+    queue = [human]
+
+    while queue:
+        current = queue.pop()
+
+        for id in (current.mother, current.father):
+            if id is not None and id not in found:
+                found.add(id)
+                parent = _get(world, id)
+
+                if parent is not None:
+                    queue.append(parent)
+
+    return found
+
+
+def _parents(human):
+    return {id for id in (human.mother, human.father) if id is not None}
+
+
+def _aunts_and_uncles(world, human):
+    '''
+    Siblings and half siblings of its parents, by id.
+    '''
+    found = set()
+
+    for id in _parents(human):
+        parent = _get(world, id)
+
+        if parent is None or not _parents(parent):
+            continue
+
+        found |= {
+            other.id for other in world.humans
+            if other.id != parent.id and _parents(other) & _parents(parent)
+        }
+
+    return found
+
+
+def close_kin(world, a, b):
+    '''
+    One descends from the other at any depth, they are siblings or half
+    siblings, one is the other's aunt or uncle, or one raised the other.
+    '''
+    if raised(a, b):
+        return True
+
+    if a.id in _ancestors(world, b) or b.id in _ancestors(world, a):
+        return True
+
+    if _parents(a) & _parents(b):
+        return True
+
+    return a.id in _aunts_and_uncles(world, b) or b.id in _aunts_and_uncles(world, a)
+
+
+def _thinkable(world, female, male):
+    '''
+    Whether a pair is drawn for conception at all: each, by its mindset,
+    must weigh the other.
+    '''
+    return decide(world, female, 'weighs_mate', male) and decide(world, male, 'weighs_mate', female)
 
 
 def first_lover(world, human):
@@ -384,13 +454,15 @@ def _acquire(world, ruler, worker):
     if allied(world, ruler, owner):
         return False
 
-    mine = [human.fighting_strength() for human in order([ruler] + guards_of(world, ruler))]
-    theirs = [human.fighting_strength() for human in order([owner] + guards_of(world, owner))]
+    # On Christmas force is not so much as weighed: the worker is paid
+    # for.
+    if decide(world, ruler, 'weighs_force'):
+        mine = [human.fighting_strength() for human in order([ruler] + guards_of(world, ruler))]
+        theirs = [human.fighting_strength() for human in order([owner] + guards_of(world, owner))]
 
-    # On Christmas no worker is taken by force: it is paid for.
-    if odds(mine, theirs)[0] > 0.5 and not holds(world, 'no attacks'):
-        world.record(Kind.WORKER_TAKEN, worker=worker.id, by=ruler.id, owner=owner.id)
-        return True
+        if odds(mine, theirs)[0] > 0.5:
+            world.record(Kind.WORKER_TAKEN, worker=worker.id, by=ruler.id, owner=owner.id)
+            return True
 
     own = world.territories.of(ruler.id)
     price = worker_price(world, territory)

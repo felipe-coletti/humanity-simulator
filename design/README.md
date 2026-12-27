@@ -610,3 +610,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | `child/female.png`: girls are drawn with their sprite; every human now has one. |
 | 2026-12-27 | `wood_pile.png`: the wood of a store being built shows at its flag, and the institution's pile takes the sprite, each growing by quarters of the cost. |
 | 2026-12-27 | Graves are drawn with the ground: a human stepping onto one walks over it. |
+| 2026-12-27 | Behind what covers it, the human in focus shows its sprite's whole outline, thick corners and the line between the legs included, not only the silhouette's edge. |

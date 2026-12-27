@@ -155,10 +155,11 @@ class Sprites:
         # three quarters of its cost.
         self.wood_piles = load_strip('objects', 'wood_pile.png', frames=3)
 
-    def human(self, human, frame, shirt=None, focus=False):
+    def human(self, human, frame, shirt=None, ring=None):
         '''
         The sprite of a human, its shirt in the color, white for the
-        free; None while its age and sex have no sprite yet.
+        free, and its outline in ring, as drawn if None; None while its
+        age and sex have no sprite yet.
         '''
         if human.child:
             look = ('child', human.sex.value)
@@ -172,11 +173,11 @@ class Sprites:
 
         skin = SKIN_TONES[human.skin if human.skin is not None else 2]
         hair = HAIR_TONES[human.hair if human.hair is not None else 2]
-        key = (look, human.facing.name, frame, shirt, focus, skin, hair)
+        key = (look, human.facing.name, frame, shirt, ring, skin, hair)
 
         if key not in self._painted:
             sprite = sheet[human.facing.name.lower()][frame]
-            self._painted[key] = painted_human(sprite, shirt or CLOTH, CLOTH if focus else HUMAN_OUTLINE, skin, hair)
+            self._painted[key] = painted_human(sprite, shirt or CLOTH, ring or HUMAN_OUTLINE, skin, hair)
 
         return self._painted[key]
 

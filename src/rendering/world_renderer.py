@@ -14,8 +14,10 @@ from simulation.world import Terrain
 
 FOCUS_COLOR = (255, 255, 255)
 
-# Room around the human in focus to trace its outline.
+# Room around the human in focus to trace its outline, and the color
+# its outline is drawn in there, to be found: no sprite uses it.
 TRACE_SIZE = 48
+TRACE_MARK = (255, 0, 255)
 
 class WorldRenderer:
     def __init__(self, sprites):
@@ -109,16 +111,17 @@ class WorldRenderer:
         if human is None:
             return
 
-        # Drawn alone, without its spear, and its outline traced.
+        # Drawn alone, without its spear, its outline in a color of its
+        # own: the outline's every pixel, thick corners included.
         alone = pygame.Surface((TRACE_SIZE, TRACE_SIZE), pygame.SRCALPHA)
         origin = SimpleNamespace(
             x=round(human.x * TILE_SIZE + TILE_SIZE / 2) - TRACE_SIZE // 2,
             y=round((human.y + 1) * TILE_SIZE) - TRACE_SIZE + TILE_SIZE // 2
         )
-        draw_human(alone, human, origin, self.sprites, FOCUS_COLOR, time=world.time, focus=True, spear=False)
+        draw_human(alone, human, origin, self.sprites, TRACE_MARK, time=world.time, spear=False, ring=TRACE_MARK)
+        ring = pygame.mask.from_threshold(alone, TRACE_MARK, (1, 1, 1, 255))
 
-        for x, y in pygame.mask.from_surface(alone).outline():
-            canvas.set_at((x + origin.x - camera.x, y + origin.y - camera.y), FOCUS_COLOR)
+        canvas.blit(ring.to_surface(setcolor=FOCUS_COLOR, unsetcolor=(0, 0, 0, 0)), (origin.x - camera.x, origin.y - camera.y))
 
     def _canvas_for(self, size):
         if self._canvas is None or self._canvas.get_size() != size:

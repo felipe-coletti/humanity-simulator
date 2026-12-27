@@ -132,6 +132,7 @@ class Goal(Enum):
     ARM = 'arm'
     CHALLENGE = 'challenge'
     RAISE = 'raise'
+    DELIVER = 'deliver'
     WAIT = 'wait'
 
 

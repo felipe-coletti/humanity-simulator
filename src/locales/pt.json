@@ -247,5 +247,6 @@
  ", defiant|female": ", desafiadora",
  "works for ruler |female": "trabalha para a governante ",
  "dead|female": "morta",
- "going to the ruler's store|female": "indo ao armazém da governante"
+ "going to the ruler's store|female": "indo ao armazém da governante",
+ "carrying {item} to the store": "levando {item} para o armazém"
 }

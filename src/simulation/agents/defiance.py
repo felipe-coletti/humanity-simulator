@@ -2,6 +2,7 @@
 Workers breaking the rules: hiding, trading and buying in secret, stealing.
 '''
 
+from simulation.christmas import holds
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import choose_payment, trade
 from simulation.humanity.economy.credit import may_owe
@@ -45,6 +46,11 @@ class Defiance:
             self.revolt_against = None
 
         if self.employer is None:
+            return False
+
+        # On Christmas nobody so much as weighs it.
+        if holds(world, 'no betrayal'):
+            self.revolt_against = None
             return False
 
         # A guard is already armed: defiant, it turns on its ruler. A

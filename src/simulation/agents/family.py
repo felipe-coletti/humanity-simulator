@@ -17,6 +17,7 @@ defends better; an heir is the one ally whose interest is the ruler's
 land.
 '''
 
+from simulation.christmas import holds
 from simulation.agents.appearance import give_looks
 from simulation.humanity.economy.barter import choose_payment
 from simulation.humanity.economy.credit import DEBT_TERM, WORK_RATE
@@ -386,7 +387,8 @@ def _acquire(world, ruler, worker):
     mine = [human.fighting_strength() for human in order([ruler] + guards_of(world, ruler))]
     theirs = [human.fighting_strength() for human in order([owner] + guards_of(world, owner))]
 
-    if odds(mine, theirs)[0] > 0.5:
+    # On Christmas no worker is taken by force: it is paid for.
+    if odds(mine, theirs)[0] > 0.5 and not holds(world, 'no attacks'):
         world.record(Kind.WORKER_TAKEN, worker=worker.id, by=ruler.id, owner=owner.id)
         return True
 

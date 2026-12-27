@@ -1,5 +1,6 @@
 import pygame
 
+import os
 import random
 import time
 
@@ -27,6 +28,7 @@ from settings import (
     WORLD_SEED,
     WORLD_WIDTH
 )
+from simulation.christmas import is_christmas
 from simulation.world import generate_world
 from simulation.world.scenario import blank, build, capture, generate_scenario, load
 from simulation.world.history import History
@@ -36,6 +38,8 @@ import storage
 ZOOM_IN_KEYS = (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS)
 ZOOM_OUT_KEYS = (pygame.K_MINUS, pygame.K_KP_MINUS)
 
+# Christmas whatever the date, to try it: HUMANITY_SIMULATOR_CHRISTMAS=1.
+CHRISTMAS = os.environ.get('HUMANITY_SIMULATOR_CHRISTMAS') == '1'
 # Seconds the decoration mode lets an empty world show before it starts
 # another.
 EMPTY_WAIT = 5.0
@@ -322,7 +326,7 @@ class Game:
         # while the world is paused. The wind and the rain stop with it.
         in_world = self.world is not None and self.editor is None
         self.audio.play_music(self.world.seed if in_world else 'menu')
-        self.audio.ambience(self.rain.active, in_world and self.menu is None and not self.paused)
+        self.audio.ambience(self.rain.active and not self.rain.snow, in_world and self.menu is None and not self.paused)
         self.audio.update(dt)
 
         if self.menu is not None:
@@ -338,6 +342,10 @@ class Game:
 
             self.camera.follow(self.observer.x, self.observer.y, self.world)
             camera = self.camera
+
+        # The day's rules follow the computer's date, and snow falls
+        # instead of rain.
+        self.world.christmas = self.rain.snow = CHRISTMAS or is_christmas()
 
         if self.editor is None and not self.paused:
             self.world.advance(dt)
@@ -393,7 +401,7 @@ class Game:
             self.world,
             self.camera,
             pygame.time.get_ticks(),
-            weather=(lambda canvas, camera: self.rain.draw(canvas, self.sprites.rain, camera),),
+            weather=(lambda canvas, camera: self.rain.draw(canvas, self._drops(), camera),),
             shade=self.rain.shade,
             overlays=(lambda canvas, camera: self.observer.draw(canvas, self.sprites.observer, camera),),
             focus=self.focus if self.editor is None else self.editor.focus
@@ -414,6 +422,8 @@ class Game:
 
         self._present()
 
+    def _drops(self):
+        return self.sprites.snow if self.rain.snow else self.sprites.rain
     def _draw_whole(self):
         '''
         The whole world, drawn at native size and scaled to fit the

@@ -106,13 +106,16 @@ class Needs:
 
         return True
 
-    def _short_on(self, path):
+    def _short_on(self, path, world=None):
         '''
         Needs that would run out on the way: their level plus what it
         carries for them, minus what the walk takes, below nothing. The
         need the walk is for does not count: going for it is the answer.
+        On Christmas it walks at the pace of the children it raises, and
+        what it carries must also cover what each of them would lack.
         '''
-        seconds = len(path) / WALK_SPEED
+        children = self._raised_children(world)
+        seconds = self._walk_seconds(path, world)
         demand = PREGNANCY_DEMAND if self.pregnant else 1
         served = NOURISHMENT[self.target_item][0] if self.target_item in NOURISHMENT else None
         short = []
@@ -129,7 +132,11 @@ class Needs:
 
             spare = _spare(attribute) if not carried else ARRIVAL_SPARE
 
-            if getattr(self, attribute) + carried - decay * demand * (seconds + spare) < 0:
+            lacking = decay * demand * (seconds + spare) - getattr(self, attribute)
+            lacking = max(0.0, lacking) if children else lacking
+            lacking += sum(max(0.0, decay * (seconds + spare) - getattr(child, attribute)) for child in children)
+
+            if carried - lacking < 0:
                 short.append(attribute)
 
         return short
@@ -145,7 +152,7 @@ class Needs:
         self.checking_trip = True
 
         try:
-            for attribute in self._short_on(self.path):
+            for attribute in self._short_on(self.path, world):
                 if self._provide(attribute, world, urgent=True):
                     return
         finally:

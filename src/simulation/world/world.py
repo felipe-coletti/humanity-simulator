@@ -26,6 +26,10 @@ class World:
         self.height = height
         self.seed = seed
 
+        # Whether it is Christmas on the player's computer: see
+        # simulation.christmas.
+        self.christmas = False
+
         # Name of the scenario the world was made from, if any.
         self.scenario = None
 

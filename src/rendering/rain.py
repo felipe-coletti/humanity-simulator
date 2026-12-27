@@ -7,6 +7,9 @@ from settings import TILE_SIZE
 DROPS_PER_TILE_SECOND = 0.04
 FRAME_SECONDS = 0.08
 
+# Snow, on Christmas, falls slower: each flake's frames last longer.
+SNOW_FRAME_SECONDS = 0.25
+
 
 # Rain comes by itself: after a dry spell of these seconds of the
 # world's time, drawn, it rains for these, drawn too. The draws are
@@ -76,6 +79,12 @@ class Rain:
         self._pending = 0.0
         # From 0, clear, to 1, the full gloom of the rain.
         self.gloom = 0.0
+        # Snow instead of rain, on Christmas.
+        self.snow = False
+
+    @property
+    def frame_seconds(self):
+        return SNOW_FRAME_SECONDS if self.snow else FRAME_SECONDS
 
     def _follow(self, world):
         if world is not self._world:
@@ -122,7 +131,7 @@ class Rain:
         for drop in self.drops:
             drop[2] += dt
 
-        self.drops = [d for d in self.drops if d[2] < self.frame_count * FRAME_SECONDS]
+        self.drops = [d for d in self.drops if d[2] < self.frame_count * self.frame_seconds]
 
         if not self.active:
             return
@@ -141,5 +150,5 @@ class Rain:
 
     def draw(self, surface, frames, camera):
         for x, y, age in self.drops:
-            frame = frames[min(self.frame_count - 1, int(age / FRAME_SECONDS))]
+            frame = frames[min(self.frame_count - 1, int(age / self.frame_seconds))]
             surface.blit(frame, (int(x - camera.x) - TILE_SIZE // 2, int(y - camera.y) - TILE_SIZE // 2))

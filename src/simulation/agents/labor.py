@@ -7,6 +7,7 @@ from simulation.humanity.territory.buildings import STORE_COST, bring_wood, room
 from simulation.world.events import Kind
 from simulation.humanity.economy import Item
 from simulation.world.pathfinding import find_path
+from simulation.mindsets import decide
 from simulation.agents.common import (
     FOODS,
     RESERVE,
@@ -384,9 +385,16 @@ class Labor:
         '''
         Walks to gather the item for the territory's store or, with no
         item given, whichever of its resources the store is shortest of
-        and can be gathered now.
+        and can be gathered now; what lies in its graves first or, by a
+        mindset that does not turn to graves first, last.
         '''
-        for item in [item] if item is not None else by_need(world, territory):
+        items = [item] if item is not None else by_need(world, territory)
+        graves_first = decide(world, self, 'graves_first')
+
+        if graves_first and self._go_grave_into(territory, world, items):
+            return True
+
+        for item in items:
             path = find_path(
                 world,
                 self.tile,
@@ -396,7 +404,7 @@ class Labor:
             if path is not None:
                 break
         else:
-            return False
+            return not graves_first and self._go_grave_into(territory, world, items)
 
         self.goal = Goal.GATHER
         self.target_item = item

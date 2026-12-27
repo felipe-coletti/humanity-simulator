@@ -15,6 +15,7 @@ from simulation.agents.labor import Labor
 from simulation.agents.ruling import Ruling
 from simulation.agents.power import Power
 from simulation.agents.defiance import Defiance
+from simulation.agents.graves import Graves
 from simulation.agents.actions import Actions
 from simulation.agents.knowledge import Knowledge
 from simulation.agents.caring import Caring
@@ -37,7 +38,7 @@ from simulation.agents.common import (
 
 
 @dataclass
-class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge, Caring):
+class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Knowledge, Caring):
     '''
     For now a human only survives: it gathers food and water, keeps a
     small reserve, bakes bread when it can spare the water, eats and
@@ -118,6 +119,10 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge, 
     # what it remembers of those out of sight, and where it last looked.
     seen: bytearray | None = None
     memory: dict = field(default_factory=dict)
+    # Graves it saw with goods, and which, as they were when last seen.
+    grave_memory: dict = field(default_factory=dict)
+    # Whether what it sets out to gather lies in a grave.
+    from_grave: bool = False
     looked_from: tuple | None = None
     home: tuple | None = None
 
@@ -234,6 +239,11 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge, 
 
         if self.goal is Goal.DELIVER:
             return _('carrying {item} to the store', item=self.target_item.value)
+
+        if self.goal is Goal.GATHER and self.from_grave:
+            text = 'taking {item} from a grave' if self.working else 'going to take {item} from a grave'
+
+            return _(text, item=self.target_item.value)
 
         if self.goal is Goal.GATHER:
             text = 'gathering {item}' if self.working else 'going to gather {item}'
@@ -399,6 +409,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge, 
     def _decide(self, world):
         self.paying = False
         self.stealing = False
+        self.from_grave = False
 
         if self.child:
             self._be_child(world)

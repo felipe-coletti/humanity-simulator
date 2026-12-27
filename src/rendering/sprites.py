@@ -122,7 +122,7 @@ class Sprites:
         }
 
         # Facing down, left, right and up.
-        self.player = load_strip('characters', 'player.png', frames=4)
+        self.observer = load_strip('characters', 'observer.png', frames=4)
         self.rain = load_strip('effects', 'rain.png', frames=4)
 
         # Humans, a sheet for each age and sex and one for a pregnant

@@ -153,7 +153,7 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `resources/tree.png` | Criado, com estágios | Fonte renovável de madeira; 6 estágios de 16 × 32. |
 | `resources/wheat.png` | Criado, com estágios | Fonte de trigo; 3 estágios de 16 × 16. |
 | `items/spear.png` | Criado | Lança, segurada de lado pela mão. Em pé, de frente ou de costas, é a mesma arte girada no tamanho da tela, na mão, 2 pixels à direita do centro; depois, o que a cobre é desenhado de novo por cima: o corpo de quem a segura de costas e o que está na frente. |
-| `characters/player.png` | Criado, com direções | Entidade observadora branca e abstrata; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
+| `characters/observer.png` | Criado, com direções | Entidade observadora branca e abstrata; 4 frames de 16 × 16 (baixo, esquerda, direita, cima). |
 | `characters/human/adult/male.png` | Pronto, com direções e passos | Um homem adulto; 3 × 3 quadros de 16 × 16: linhas de frente, para a direita e de costas, colunas parado e dois passos (vistos de costas, a outra perna primeiro), cada passo mostrado por 0,2 s enquanto anda. Para a esquerda é para a direita espelhado. Quatro cores são pintadas para cada humano: a camiseta branca, (255, 255, 255), na cor do território, branca para os livres; a pele, (235, 217, 118), e o cabelo, (119, 95, 74), nos seus tons; e o contorno, (40, 40, 40), branco em foco. Cada humano tem um de seis tons de pele e um de seis tons de cabelo, do mais claro ao mais escuro: os primeiros humanos sorteiam os seus, e um filho sorteia cada um entre os dos pais; os sorteios são próprios, da semente e do número do humano, e não mudam nenhuma história. Um mapa os guarda. Os tons estão em `src/rendering/sprites.py`, os sorteios em `src/simulation/agents/appearance.py`. |
 | `characters/human/adult/female/female.png` | Pronto, com direções e passos | Uma mulher adulta, no mesmo arranjo e pintura de `male.png`. |
 | `characters/human/adult/female/pregnant.png` | Pronto, com direções e passos | Uma mulher grávida, mostrada da gravidez ao parto; no mesmo arranjo e pintura de `male.png`. |
@@ -611,3 +611,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | `wood_pile.png`: a madeira de uma loja em construção aparece na bandeira, e a pilha da instituição ganha o sprite, cada uma crescendo por quartos do custo. |
 | 2026-12-27 | Os túmulos são desenhados com o chão: um humano que pisa num deles passa por cima. |
 | 2026-12-27 | Atrás do que o cobre, o humano em foco mostra o contorno inteiro do sprite, com os cantos grossos e a linha entre as pernas, não só a borda da silhueta. |
+| 2026-12-27 | `player.png` passa a se chamar `observer.png`, o nome que o código dá a ele. |

@@ -153,7 +153,7 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `resources/tree.png` | Done, with stages | Renewable source of wood; 6 stages of 16 × 32. |
 | `resources/wheat.png` | Done, with stages | Source of wheat; 3 stages of 16 × 16. |
 | `items/spear.png` | Done | Spear, held to the side through the hand. Held straight up, facing or turned away from the viewer, it is the same art turned at screen size, in the hand 2 pixels right of the center; then what covers it is drawn again over it: the body of its holder turned away, and whatever stands in front. |
-| `characters/player.png` | Done, with directions | White, abstract observing entity; 4 frames of 16 × 16 (down, left, right, up). |
+| `characters/observer.png` | Done, with directions | White, abstract observing entity; 4 frames of 16 × 16 (down, left, right, up). |
 | `characters/human/adult/male.png` | Done, with directions and walk | A grown man; 3 × 3 frames of 16 × 16: rows facing down, right and up, columns standing and two steps (seen from behind, the other leg first), each step shown for 0.2 s while walking. Facing left is facing right mirrored. Four colors are painted for each human: the white shirt, (255, 255, 255), in its territory's color, white for the free; the skin, (235, 217, 118), and the hair, (119, 95, 74), in its tones; and the outline, (40, 40, 40), white in focus. Each human has one of six skin tones and one of six hair tones, from the lightest: the first humans draw theirs, and a child draws each between its parents'; the draws are their own, from the seed and the human's number, and change no story. A map keeps them. The tones are in `src/rendering/sprites.py`, the draws in `src/simulation/agents/appearance.py`. |
 | `characters/human/adult/female/female.png` | Done, with directions and walk | A grown woman, laid out and painted as `male.png`. |
 | `characters/human/adult/female/pregnant.png` | Done, with directions and walk | A pregnant woman, shown from the pregnancy to the birth; laid out and painted as `male.png`. |
@@ -611,3 +611,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | `wood_pile.png`: the wood of a store being built shows at its flag, and the institution's pile takes the sprite, each growing by quarters of the cost. |
 | 2026-12-27 | Graves are drawn with the ground: a human stepping onto one walks over it. |
 | 2026-12-27 | Behind what covers it, the human in focus shows its sprite's whole outline, thick corners and the line between the legs included, not only the silhouette's edge. |
+| 2026-12-27 | `player.png` is renamed `observer.png`, the name the code gives it. |

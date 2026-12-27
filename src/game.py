@@ -324,7 +324,7 @@ class Game:
             pygame.time.get_ticks(),
             overlays=(
                 lambda canvas, camera: self.rain.draw(canvas, self.sprites.rain, camera),
-                lambda canvas, camera: self.observer.draw(canvas, self.sprites.player, camera)
+                lambda canvas, camera: self.observer.draw(canvas, self.sprites.observer, camera)
             ),
             focus=self.focus if self.editor is None else self.editor.focus
         )

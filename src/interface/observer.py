@@ -28,7 +28,7 @@ class Observer:
         self.y = y
         self.time = 0.0
 
-        # Index into the player's frames: down, left, right, up.
+        # Index into the observer's frames: down, left, right, up.
         self.facing = 0
 
     def update(self, dt, keys, world):

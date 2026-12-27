@@ -477,6 +477,8 @@ On 25 December, by the player's computer's date, snow falls instead of rain, at 
 
 Over 16 seeds and an hour each, Christmas against any other day: 259 alive at the end instead of 256, 88 births instead of 134 and 21 deaths instead of 70; no conflicts and no lands taken, against 34 and 17; 2904 trades instead of 2865 and 17261 goods in the stores instead of 10638; the institution founded in 9 worlds instead of 10 and built in 2 instead of 4; nothing taken from graves, against 91 takings. In seeds 1 to 4, 4 to 11 gifts a world; when only kin gave, 0 or 1. On the lake nobody dies in two hours: #13 is born to #12 and #11 at 1:08, and #14 to #3 and #2 at 1:32. Before stores kept the workers' food and water, hunger killed three in the second hour: all the ripe wheat lies on #1's land, and #3's store kept only wood.
 
+To see what a change does, `scripts/measure.py` measures the simulation without changing it: `worlds` runs seeds 1 to 16 for an hour each, 4 at a time, and prints the totals (`--christmas` on Christmas, `--save` to keep them); `story` prints the lake's two hours as the history panel tells them; `fingerprint` hashes the first 30 minutes of seed 966467917's story, the same as long as no story changes; `compare` puts saved measurements side by side. `reference` writes all of it to `scripts/reference/`, and `check` measures again and prints what differs from it: a change meant to leave the stories alone should print nothing but "unchanged", and a change meant to alter them writes a new reference in the same commit.
+
 ## 10. First prototype scope
 
 - [x] Render the map and the existing sprites.
@@ -648,3 +650,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | Right- and left-handed humans: the spear is held in the human's own hand, behind the body when that hand is on the far side; half the first humans are left-handed, and children inherit it like their tones. |
 | 2026-12-27 | Rulers plant only where they saw empty ground, as far as they remember. |
 | 2026-12-27 | The rain falls as streaks made from the water's sheet, under the splashes, and the snow as single white pixels, from the same sheet. |
+| 2026-12-27 | `scripts/measure.py` measures the simulation and checks it against a reference kept in `scripts/reference/`. |

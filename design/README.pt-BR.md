@@ -477,6 +477,8 @@ No dia 25 de dezembro, pela data do computador do jogador, cai neve em vez de ch
 
 Em 16 sementes e uma hora cada, o Natal contra um dia qualquer: 259 vivos ao fim em vez de 256, 88 nascimentos em vez de 134 e 21 mortes em vez de 70; nenhum conflito e nenhuma terra tomada, contra 34 e 17; 2904 trocas em vez de 2865 e 17261 bens nos estoques em vez de 10638; a instituição fundada em 9 mundos em vez de 10 e construída em 2 em vez de 4; nada retirado de túmulos, contra 91 retiradas. Nas sementes 1 a 4, de 4 a 11 doações por mundo; quando só parentes davam, 0 ou 1. No lago ninguém morre em duas horas: #13 nasce de #12 e #11 à 1:08, e #14 de #3 e #2 à 1:32. Antes de os estoques guardarem a comida e a água dos trabalhadores, a fome matava três na segunda hora: todo o trigo maduro fica na terra de #1, e o estoque de #3 guardava só madeira.
 
+Para ver o que uma mudança faz, `scripts/measure.py` mede a simulação sem alterá-la: `worlds` roda as sementes 1 a 16 por uma hora cada, 4 de cada vez, e mostra os totais (`--christmas` no Natal, `--save` para guardá-los); `story` mostra as duas horas do lago como o painel de história as conta; `fingerprint` resume em um hash os primeiros 30 minutos da história da semente 966467917, igual enquanto nenhuma história mudar; `compare` põe medições guardadas lado a lado. `reference` grava tudo isso em `scripts/reference/`, e `check` mede de novo e mostra o que difere dela: uma mudança que não deve mexer nas histórias só deve mostrar "unchanged", e uma que as muda grava uma nova referência no mesmo commit.
+
 ## 10. Escopo do primeiro protótipo
 
 - [x] Renderizar o mapa e os sprites existentes.
@@ -648,3 +650,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | Humanos destros e canhotos: a lança fica na mão do próprio humano, atrás do corpo quando essa mão está do lado de lá; metade dos primeiros humanos é canhota, e os filhos herdam como os tons. |
 | 2026-12-27 | Os governantes só plantam onde viram terra livre, até onde lembram. |
 | 2026-12-27 | A chuva cai em riscos feitos da folha da água, sob os respingos, e a neve em pixels brancos únicos, da mesma folha. |
+| 2026-12-27 | `scripts/measure.py` mede a simulação e a compara com uma referência guardada em `scripts/reference/`. |

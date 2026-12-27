@@ -148,6 +148,15 @@ class WorldRenderer:
 
         self.territories.draw(canvas, world, camera, (left, top, right, bottom))
 
+        # Graves lie on the ground, under whatever stands or walks on
+        # them: wheat grown on one covers it.
+        for human in world.humans:
+            if not human.alive and human.grave is not None:
+                gx, gy = human.grave
+
+                if left - 1 <= gx <= right and top - 1 <= gy <= bottom:
+                    draw_human(canvas, human, camera, self.sprites)
+
         # Sorted by their base, so whatever stands lower on the screen
         # covers what stands behind it (tall trees, humans).
         drawables = []
@@ -180,14 +189,11 @@ class WorldRenderer:
             drawables.append((institution.pile[1], 0.7, institution))
 
         for human in world.humans:
-            # The dead are drawn as their grave, wherever it is.
-            hx, hy = human.grave if not human.alive and human.grave else (human.x, human.y)
+            if not human.alive:
+                continue
 
-            # A grave lies on the ground: wheat grown on it covers it.
-            layer = 1 if human.alive else -1
-
-            if left - 1 <= hx <= right and top - 1 <= hy <= bottom:
-                drawables.append((hy, layer, human))
+            if left - 1 <= human.x <= right and top - 1 <= human.y <= bottom:
+                drawables.append((human.y, 1, human))
 
         drawables.sort(key=lambda item: (item[0], item[1]))
         upright = []

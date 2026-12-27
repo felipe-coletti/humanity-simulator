@@ -609,3 +609,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | Os sprites humanos se dividem em `adult/` (com `female/` guardando `female.png` e `pregnant.png`) e `child/`; os meninos são desenhados com `child/male.png`, e os passos de costas dos adultos começam pela outra perna. |
 | 2026-12-27 | `child/female.png`: as meninas são desenhadas com o seu sprite; agora todo humano tem um. |
 | 2026-12-27 | `wood_pile.png`: a madeira de uma loja em construção aparece na bandeira, e a pilha da instituição ganha o sprite, cada uma crescendo por quartos do custo. |
+| 2026-12-27 | Os túmulos são desenhados com o chão: um humano que pisa num deles passa por cima. |

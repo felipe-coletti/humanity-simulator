@@ -89,13 +89,6 @@ HUMAN_SHEETS = {
 }
 
 
-def _lowered(frame, drop):
-    lowered = pygame.Surface(frame.get_size(), pygame.SRCALPHA)
-    lowered.blit(frame, (0, drop))
-
-    return lowered
-
-
 def load_strip(*parts, frames):
     '''
     Splits a horizontal spritesheet into frames of equal width.
@@ -187,20 +180,7 @@ class Sprites:
 
     @staticmethod
     def _human_sheet(*parts):
-        rows = load_sheet(*parts, columns=3, rows=3)
-
-        # Its feet on the bottom row, where a grown human's stand.
-        lowest = max(
-            y for row in rows for frame in row
-            for y in range(frame.get_height()) for x in range(frame.get_width())
-            if frame.get_at((x, y)).a
-        )
-        drop = rows[0][0].get_height() - 1 - lowest
-
-        if drop:
-            rows = [[_lowered(frame, drop) for frame in row] for row in rows]
-
-        down, right, up = rows
+        down, right, up = load_sheet(*parts, columns=3, rows=3)
 
         return {
             'down': down,

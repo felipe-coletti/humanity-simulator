@@ -12,6 +12,10 @@ STEP_SECONDS = 0.2
 # sprite it passes through the hand, at the arm.
 HAND_SHIFT = 5
 
+# Where a sprite's hand is, from its center, facing or turned away from
+# the viewer: the spear held straight up stands there.
+UPRIGHT_HAND = 2
+
 # Placeholder until a sprite exists (for children): a
 # rectangle with a darker band on the side the human is facing.
 OUTLINE_COLOR = (40, 40, 40)
@@ -33,7 +37,8 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
     color: the territory's, for a sprite's shirt; focus: whether the
     sprite is outlined in white; spear: whether to draw the one held.
     upright: list that receives where a spear held straight up stands,
-    (x, y) of its foot on the canvas, to be drawn after scaling.
+    ((x, y) of its foot on the canvas, the human), to be drawn after
+    scaling.
     time: the world's, for the steps of the walk.
     '''
     outline = outline or OUTLINE_COLOR
@@ -62,7 +67,7 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
         rect = pygame.Rect(0, 0, WIDTH, sprite.get_height())
         rect.midbottom = (center_x, base_y + 2)
         if spear:
-            _spear(canvas, human, sprites, rect, base_y, upright, HAND_SHIFT)
+            _spear(canvas, human, sprites, rect, base_y, (center_x + UPRIGHT_HAND, base_y + 1), upright, HAND_SHIFT)
 
         return
 
@@ -84,10 +89,10 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
     pygame.draw.rect(canvas, outline, rect, 1)
 
     if spear:
-        _spear(canvas, human, sprites, rect, base_y, upright)
+        _spear(canvas, human, sprites, rect, base_y, (rect.right, base_y), upright)
 
 
-def _spear(canvas, human, sprites, rect, base_y, upright, shift=0):
+def _spear(canvas, human, sprites, rect, base_y, foot, upright, shift=0):
     # Drawn apart from the body, held on the side away from the viewer
     # when facing up.
     if human.armed:
@@ -95,7 +100,7 @@ def _spear(canvas, human, sprites, rect, base_y, upright, shift=0):
             # Upright, beside the body, facing or turned away from the
             # viewer.
             if upright is not None:
-                upright.append((rect.right, base_y))
+                upright.append((foot, human))
 
             return
 

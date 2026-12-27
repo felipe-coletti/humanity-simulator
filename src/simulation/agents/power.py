@@ -57,7 +57,8 @@ class Power:
             rival = next((h for h in world.humans if h.id == self.rival), None)
 
             if rival is not None and rival.alive and world.territories.of(rival.id) is not None:
-                return rival
+                # It waits for the birth of its own child.
+                return None if rival.pregnant_by == self.id else rival
 
             self.rival = None
 
@@ -70,7 +71,7 @@ class Power:
         rulers = [
             world.human(territory.owner)
             for territory in self._known_territories(world)
-            if territory.owner != self.id
+            if territory.owner != self.id and world.human(territory.owner).pregnant_by != self.id
         ]
 
         if not rulers:

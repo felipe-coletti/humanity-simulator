@@ -68,6 +68,11 @@ class WorldRenderer:
             if territory is None and thing.employer is not None:
                 territory = world.territories.of(thing.employer)
 
+            # An heir wears the color of the land it is to inherit, a
+            # child too.
+            if territory is None:
+                territory = next((t for t in world.territories if _heir(world, t) == thing.id), None)
+
             outline = territory_color(territory) if territory else None
 
             # The human the player clicked on stands out in white.
@@ -259,3 +264,9 @@ def _darkened(surface, shade):
     _darken(dark, shade)
 
     return dark
+
+
+def _heir(world, territory):
+    ruler = next((human for human in world.humans if human.id == territory.owner), None)
+
+    return ruler.heir if ruler is not None else None

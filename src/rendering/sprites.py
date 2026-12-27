@@ -103,25 +103,6 @@ def load_strip(*parts, frames):
     ]
 
 
-def _flakes():
-    '''
-    A stand-in for snow.png: a white flake drifting down a tile, fading.
-    '''
-    frames = []
-
-    for i in range(4):
-        frame = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
-        x, y = 7 + (i % 2), 3 + 3 * i
-        color = (250, 250, 255, 255 - 50 * i)
-
-        for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
-            frame.set_at((x + dx, y + dy), color)
-
-        frames.append(frame)
-
-    return frames
-
-
 class Sprites:
     '''
     Every sprite the renderer uses. Create it after the display is set.
@@ -142,10 +123,12 @@ class Sprites:
 
         # Facing down, left, right and up.
         self.observer = load_strip('characters', 'observer.png', frames=4)
+        # Splashes of the drops.
         self.rain = load_strip('effects', 'rain.png', frames=4)
-        # Snow falls instead on Christmas: its own sheet of 4 frames, like
-        # the rain's, or until there is one a flake drawn here.
-        self.snow = load_strip('effects', 'snow.png', frames=4) if SPRITES_DIR.joinpath('effects', 'snow.png').exists() else _flakes()
+        # The rain falling, and the snow falling instead on Christmas:
+        # the water's sheet turned, one frame for each of the water's.
+        self.rain_fall = load_strip('effects', 'rain_fall.png', frames=WATER_FRAMES)
+        self.snow = load_strip('effects', 'snow.png', frames=WATER_FRAMES)
 
         # Humans, a sheet for each age and sex and one for a pregnant
         # woman: rows facing down, right and up; standing, then two

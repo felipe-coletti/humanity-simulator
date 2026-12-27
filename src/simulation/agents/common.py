@@ -134,6 +134,7 @@ class Goal(Enum):
     RAISE = 'raise'
     DELIVER = 'deliver'
     WAIT = 'wait'
+    SHARE = 'share'
 
 
 class Sex(Enum):

@@ -465,6 +465,10 @@ A map of grass gets a random seed for its draws. Number keys pick the tool: 1 gr
 | N | Generate a new world. |
 | Esc | Open the pause menu. |
 
+On 25 December, by the player's computer's date, snow falls instead of rain, at the same times and with the same darkening, silent, and the world runs by gentler rules for the day. They are all in `src/simulation/christmas.py`, each on or off, so a rule of the day is changed there: nobody turns on its ruler, breaks its rules or so much as weighs it; nobody attacks, so there are no challenges for land, no workers taken by force and no debts collected by force; every human walks at the pace of the children it raises, waiting up to 10 seconds at a time for one more than 2 tiles away, counts them in its trip check and lets them eat and drink first; and an adult who sees whoever raised it, or kin, short of food or water it carries beyond its reserve goes and gives them a unit, once per need, with a chance of 1 minus its ambition. A world playing at midnight changes rules as the date changes. Snow comes from `assets/sprites/effects/snow.png`, 4 frames of 16 × 16 like the rain's, each lasting 0.25 seconds; until there is one, a white flake drawn in code. `HUMANITY_SIMULATOR_CHRISTMAS=1` makes any day Christmas, to try it.
+
+Over 16 seeds and an hour each, Christmas against any other day: 351 alive at the end instead of 224, 194 births instead of 106 and 35 deaths instead of 74; no conflicts and no lands taken, against 31 and 13; 2336 trades instead of 1752 and 13142 goods in the stores instead of 7972; the institution founded in 10 worlds instead of 4 and built in 4 instead of 2. Kin gave to each other 0 or 1 times a world, in seeds 1 to 4. On the lake nobody dies: #3 lives, and #13 is born to #12 and #11.
+
 ## 10. First prototype scope
 
 - [x] Render the map and the existing sprites.
@@ -625,3 +629,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | A ruler takes someone other than its first lover only if it would beat that lover armed; a father waits for the birth of its child before turning on its ruler. |
 | 2026-12-27 | When a first lover dies, the next takes its place. |
 | 2026-12-27 | A dead first lover's place passes at once to the other parent of the next child. |
+| 2026-12-27 | Christmas: on 25 December snow falls instead of rain and the world runs by gentler rules, kept in their own file. |

@@ -17,6 +17,7 @@ from simulation.agents.power import Power
 from simulation.agents.defiance import Defiance
 from simulation.agents.actions import Actions
 from simulation.agents.knowledge import Knowledge
+from simulation.agents.caring import Caring
 
 from simulation.agents.common import (
     PREGNANCY_DEMAND,
@@ -36,7 +37,7 @@ from simulation.agents.common import (
 
 
 @dataclass
-class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
+class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge, Caring):
     '''
     For now a human only survives: it gathers food and water, keeps a
     small reserve, bakes bread when it can spare the water, eats and
@@ -182,6 +183,13 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
     fertile_at: float = 0.0
     heir: int | None = None
     raiser: int | None = None
+
+    # On Christmas (see caring): how long it has waited for a child left
+    # behind, kin it means to give to, and the needs of kin it has
+    # already weighed sharing with.
+    waited_for_child: float = 0.0
+    share_with: int | None = None
+    share_drawn: set = field(default_factory=set)
     grew_at: float | None = None
 
     @property
@@ -287,6 +295,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
         if self.goal is Goal.JOIN:
             return _('going to offer work')
 
+        if self.goal is Goal.SHARE:
+            return _('going to give {item} to {human}', item=self.target_item.value, human=world.label(self.share_with) if world is not None else self.share_with)
+
 
         return _(self.goal.value)
 
@@ -345,6 +356,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
             feed(world, self)
 
         self._tend_store(world)
+        self._feed_children(world)
         self._consume()
 
         if self.working:
@@ -359,6 +371,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
             return
 
         if self.path:
+            if self._waits_for_child(dt, world):
+                return
+
             self._walk(dt)
 
             if not self.path:
@@ -405,6 +420,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
             for attribute, amount in RESERVE.items():
                 if self._supply(attribute) < amount and self._provide(attribute, world):
                     return
+
+        if self._share(world):
+            return
 
         if self._defy(world):
             return

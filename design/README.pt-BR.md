@@ -465,6 +465,10 @@ Um mapa de grama recebe uma semente aleatória para os sorteios. As teclas numé
 | N | Gerar um novo mundo. |
 | Esc | Abrir o menu de pausa. |
 
+No dia 25 de dezembro, pela data do computador do jogador, cai neve em vez de chuva, nas mesmas horas e com o mesmo escurecimento, em silêncio, e o mundo segue regras mais brandas pelo dia. Estão todas em `src/simulation/christmas.py`, cada uma ligada ou desligada, então uma regra do dia se muda ali: ninguém se volta contra o governante, quebra as regras dele ou sequer cogita isso; ninguém ataca, então não há desafios por terra, trabalhadores tomados à força nem dívidas cobradas à força; todo humano anda no passo das crianças que cria, esperando até 10 segundos de cada vez por uma a mais de 2 casas, conta com elas na checagem da viagem e as deixa comer e beber primeiro; e um adulto que vê quem o criou, ou um parente, sem comida ou água que ele carrega além da reserva vai e lhe dá uma unidade, uma vez por necessidade, com chance de 1 menos a ambição dele. Um mundo jogado à meia-noite muda de regras quando a data muda. A neve vem de `assets/sprites/effects/snow.png`, 4 quadros de 16 × 16 como os da chuva, cada um durando 0,25 segundo; enquanto ele não existe, um floco branco desenhado no código. `HUMANITY_SIMULATOR_CHRISTMAS=1` faz de qualquer dia Natal, para testar.
+
+Em 16 sementes e uma hora cada, o Natal contra um dia qualquer: 351 vivos ao fim em vez de 224, 194 nascimentos em vez de 106 e 35 mortes em vez de 74; nenhum conflito e nenhuma terra tomada, contra 31 e 13; 2336 trocas em vez de 1752 e 13142 bens nos estoques em vez de 7972; a instituição fundada em 10 mundos em vez de 4 e construída em 4 em vez de 2. Parentes se ajudaram 0 ou 1 vez por mundo, nas sementes 1 a 4. No lago ninguém morre: a #3 vive, e o #13 nasce da #12 e do #11.
+
 ## 10. Escopo do primeiro protótipo
 
 - [x] Renderizar o mapa e os sprites existentes.
@@ -625,3 +629,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | Um governante só se envolve com outra pessoa além do primeiro amante se venceria esse amante armado; um pai espera o filho nascer antes de se voltar contra a governante. |
 | 2026-12-27 | Quando o primeiro amante morre, o próximo toma o lugar dele. |
 | 2026-12-27 | O lugar do primeiro amante morto passa na hora para o outro pai ou mãe do filho seguinte. |
+| 2026-12-27 | Natal: no dia 25 de dezembro cai neve em vez de chuva e o mundo segue regras mais brandas, guardadas num arquivo próprio. |

@@ -5,7 +5,7 @@ from simulation.world.events import Kind
 from simulation.world.world import STEP
 
 
-def history(frame, seconds=900):
+def history(frame, seconds=1500):
     world = generate_world(80, 60, 1, 12)
     frames = round(seconds / frame)
 

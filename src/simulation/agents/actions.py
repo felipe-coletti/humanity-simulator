@@ -5,7 +5,7 @@ Walking, gathering, making and arriving where a goal leads.
 import math
 
 from simulation.humanity.territory.buildings import bring_wood, room
-from simulation.humanity.economy import Item
+from simulation.humanity.economy import CARRY_CAPACITY, Inventory, Item
 from simulation.humanity.economy.credit import creditor, settle
 from simulation.humanity.economy.prices import value
 from simulation.humanity.territory.rules import claimable_source, is_source, may_claim, may_extend, may_gather
@@ -129,6 +129,33 @@ class Actions:
 
         return True
 
+    def _unload(self, world):
+        '''
+        At the store's door, leaves what it carries for it: wood first to
+        the store's building; without one, the store keeps only so much.
+        A debtor's work pays its debt.
+        '''
+        territory = world.territories.get(self.load_for)
+
+        if territory is not None and self.tile == territory.door:
+            paid = 0
+
+            for item, units in self.load.items():
+                used = bring_wood(world, territory, units) if item is Item.WOOD else 0
+                kept = min(units - used, room(territory))
+                territory.store.add(item, kept)
+                paid += (used + kept) * value(world, item)
+
+            if creditor(world, territory, self) is territory:
+                settle(world, territory, self, paid)
+
+        self._drop_load()
+
+    def _drop_load(self):
+        self.load = Inventory()
+        self.load_for = None
+        self.inventory.capacity = CARRY_CAPACITY
+
     def _rest(self, world):
         self.deposit_to = None
         self.goal = Goal.REST
@@ -205,6 +232,9 @@ class Actions:
         if self.goal is Goal.RAISE:
             self._deliver_wood(world)
 
+        if self.goal is Goal.DELIVER:
+            self._unload(world)
+
         if self.goal is Goal.HOME and self.fetch_payment is not None:
             self._fetch_payment(world)
 
@@ -260,17 +290,15 @@ class Actions:
                 world.record(Kind.RULE_BROKEN, human=self.id, rule='hidden')
                 self._risk(world)
 
-            # Lost if the territory ended meanwhile. Wood goes first to
-            # the store's building; without one, the store keeps only so
-            # much.
+            # Carried to the store's door, apart from its own goods; lost
+            # if the territory ended meanwhile.
             if territory is not None:
-                used = bring_wood(world, territory, gained) if item is Item.WOOD else 0
-                kept = min(gained - used, room(territory))
-                territory.store.add(item, kept)
+                if self.load_for != territory.id:
+                    self._drop_load()
 
-                # A debtor's work pays its debt.
-                if creditor(world, territory, self) is territory:
-                    settle(world, territory, self, (used + kept) * value(world, item))
+                self.load_for = territory.id
+                self.load.add(item, min(gained, self.inventory.space))
+                self.inventory.capacity = CARRY_CAPACITY - self.load.total
 
             self._rest(world)
             return

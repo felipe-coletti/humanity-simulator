@@ -72,6 +72,12 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
 
     inventory: Inventory = field(default_factory=Inventory)
 
+    # What it gathered for a store and carries there, apart from its own
+    # goods but in the same hands: while it carries it, its own goods
+    # have that much less room. And the territory it is for.
+    load: Inventory = field(default_factory=Inventory)
+    load_for: int | None = None
+
     goal: Goal = Goal.REST
 
     # Item the human is walking to gather, gathering or making.
@@ -217,6 +223,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
             text = 'working ({item})' if self.working else 'going to work ({item})'
 
             return _(text, item=self.target_item.value)
+
+        if self.goal is Goal.DELIVER:
+            return _('carrying {item} to the store', item=self.target_item.value)
 
         if self.goal is Goal.GATHER:
             text = 'gathering {item}' if self.working else 'going to gather {item}'
@@ -383,6 +392,11 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
         if self._accept_offer(world):
             return
 
+        # Hands full with a store's goods among them: those go first, to
+        # make room.
+        if self.load.total and self.inventory.space == 0 and self._haul(world, now=True):
+            return
+
         for attribute in self._missing_needs():
             if self._provide(attribute, world, urgent=True):
                 return
@@ -410,6 +424,10 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
         if self._bake_for_store(world):
             return
 
+        # What it carries for a store goes there once it is enough.
+        if self._haul(world):
+            return
+
         if self._work(world):
             return
 
@@ -420,6 +438,10 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Actions, Knowledge):
             return
 
         if self._build(world):
+            return
+
+        # Nothing more to gather for it: what it carries goes now.
+        if self._haul(world, now=True):
             return
 
         if self._plant(world):

@@ -216,7 +216,7 @@ class Ruling:
 
         price = value(world, item)
 
-        if choose_payment(world, self.inventory, price, exclude=exclude) is None:
+        if choose_payment(world, self.inventory, price, exclude=exclude) is None and not self._take_payment_here(world, price, exclude):
             return self._go_fetch_payment(world, price, exclude)
 
         path = find_path(world, self.tile, lambda x, y: (x, y) in stores)
@@ -390,7 +390,7 @@ class Ruling:
         price = value(world, Item.WHEAT)
         has_richer = any(self.inventory.has(item) for item in richer_than(Item.WHEAT))
 
-        if not has_richer and choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None:
+        if not has_richer and choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None and not self._take_payment_here(world, price, (Item.WHEAT,)):
             return self._go_fetch_payment(world, price, (Item.WHEAT,))
 
         sellers = {}

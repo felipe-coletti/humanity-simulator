@@ -16,6 +16,7 @@ from pathlib import Path
 
 from i18n import Phrase
 from simulation.humanity.economy.items import Item
+from simulation.agents.appearance import give_looks
 from simulation.humanity.territory.territory import refresh_found
 from simulation.world.generation import generate_world
 from simulation.world.resources import ResourceKind
@@ -38,9 +39,12 @@ HUMAN_FIELDS = ('x', 'y', 'ambition', 'strength', 'satiety', 'hydration', 'rest_
 # the list, its display name, its parents and what it carries.
 HUMAN_EXTRAS = ('id', 'display_name', 'mother', 'father', 'inventory')
 
+# Kept for every human: its looks.
+LOOKS = ('skin', 'hair')
+
 
 def _human(human, index):
-    attributes = {'sex': human.sex.value, **{name: getattr(human, name) for name in HUMAN_FIELDS}}
+    attributes = {'sex': human.sex.value, **{name: getattr(human, name) for name in HUMAN_FIELDS + LOOKS}}
 
     if human.id != index:
         attributes['id'] = human.id
@@ -116,6 +120,12 @@ def build(data):
             setattr(human, name, attributes[name])
 
         human.display_name = attributes.get('display_name')
+        human.skin, human.hair = attributes.get('skin'), attributes.get('hair')
+
+        # A map from before looks draws them.
+        if human.skin is None or human.hair is None:
+            give_looks(world, human)
+
         human.mother = attributes.get('mother')
         human.father = attributes.get('father')
 
@@ -220,6 +230,7 @@ def place_human(world, x, y, rng):
     human.ambition = rng.random() ** 2
     human.strength = rng.uniform(*STRENGTH_RANGE)
     human.sex = rng.choice((Sex.MALE, Sex.FEMALE))
+    give_looks(world, human)
     world.humans.append(human)
 
     return human

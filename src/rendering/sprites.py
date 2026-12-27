@@ -38,6 +38,58 @@ def in_color(surface, color):
     return painted
 
 
+# Colors of a human's sprite that are painted for each human: the shirt
+# in its territory's color (CLOTH, white for the free), the outline white
+# in focus, and the skin and hair in their tones.
+HUMAN_OUTLINE = (40, 40, 40)
+HUMAN_SKIN = (235, 217, 118)
+HUMAN_HAIR = (119, 95, 74)
+
+# The tones, from the lightest (see simulation.agents.appearance).
+SKIN_TONES = ((240, 214, 190), (224, 186, 152), (198, 150, 110), (164, 116, 80), (124, 86, 58), (86, 60, 44))
+HAIR_TONES = ((222, 196, 134), (178, 140, 90), (119, 95, 74), (84, 64, 50), (54, 44, 38), (32, 28, 28))
+
+
+def painted_human(surface, shirt, outline, skin, hair):
+    '''
+    A copy of a human's sprite in its own colors.
+    '''
+    painted = surface.copy()
+    pixels = pygame.PixelArray(painted)
+
+    # The hair first: no other color turns into its placeholder.
+    for placeholder, color in ((HUMAN_HAIR, hair), (HUMAN_SKIN, skin), (CLOTH, shirt), (HUMAN_OUTLINE, outline)):
+        if placeholder != color:
+            pixels.replace(placeholder, color)
+
+    del pixels
+
+    return painted
+
+
+def load_sheet(*parts, columns, rows):
+    '''
+    Splits a spritesheet into rows of frames of equal size.
+    '''
+    sheet = load_image(*parts)
+    width, height = sheet.get_width() // columns, sheet.get_height() // rows
+
+    return [
+        [sheet.subsurface((column * width, row * height, width, height)) for column in range(columns)]
+        for row in range(rows)
+    ]
+
+
+# Where each look of a human is, under characters/human/.
+HUMAN_SHEETS = {
+    ('adult', 'male'): ('adult', 'male.png'),
+    ('adult', 'female'): ('adult', 'female', 'female.png'),
+    ('adult', 'pregnant'): ('adult', 'female', 'pregnant.png'),
+    ('child', 'male'): ('child', 'male.png'),
+    ('child', 'female'): ('child', 'female.png'),
+}
+
+
 def load_strip(*parts, frames):
     '''
     Splits a horizontal spritesheet into frames of equal width.
@@ -72,6 +124,15 @@ class Sprites:
         # Facing down, left, right and up.
         self.player = load_strip('characters', 'player.png', frames=4)
         self.rain = load_strip('effects', 'rain.png', frames=4)
+
+        # Humans, a sheet for each age and sex and one for a pregnant
+        # woman: rows facing down, right and up; standing, then two
+        # steps. Facing left is facing right mirrored.
+        self.looks = {
+            look: self._human_sheet('characters', 'human', *path)
+            for look, path in HUMAN_SHEETS.items()
+        }
+        self._painted = {}
         # The sprite points up and to the right; held to the side the
         # holder faces, and straight up when it faces or turns away from
         # the viewer.
@@ -91,6 +152,42 @@ class Sprites:
         self.market = self._institution('market.png')
         self.bank = self._institution('bank.png', self.market)
         self.wood_pile = self._wood_pile()
+
+    def human(self, human, frame, shirt=None, focus=False):
+        '''
+        The sprite of a human, its shirt in the color, white for the
+        free; None while its age and sex have no sprite yet.
+        '''
+        if human.child:
+            look = ('child', human.sex.value)
+        else:
+            look = ('adult', 'pregnant' if human.pregnant else human.sex.value)
+
+        sheet = self.looks.get(look)
+
+        if sheet is None:
+            return None
+
+        skin = SKIN_TONES[human.skin if human.skin is not None else 2]
+        hair = HAIR_TONES[human.hair if human.hair is not None else 2]
+        key = (look, human.facing.name, frame, shirt, focus, skin, hair)
+
+        if key not in self._painted:
+            sprite = sheet[human.facing.name.lower()][frame]
+            self._painted[key] = painted_human(sprite, shirt or CLOTH, CLOTH if focus else HUMAN_OUTLINE, skin, hair)
+
+        return self._painted[key]
+
+    @staticmethod
+    def _human_sheet(*parts):
+        down, right, up = load_sheet(*parts, columns=3, rows=3)
+
+        return {
+            'down': down,
+            'right': right,
+            'left': [pygame.transform.flip(frame, True, False) for frame in right],
+            'up': up
+        }
 
     def upright_spear(self, zoom):
         '''

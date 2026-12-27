@@ -5,8 +5,19 @@ from rendering.sprites import tile_anchor
 from simulation.agents.common import Facing
 
 
-# Placeholder until human.png exists: a rectangle with a darker band on
-# the side the human is facing.
+# Seconds each step of the walk shows, while a human walks.
+STEP_SECONDS = 0.2
+
+# How far the spear held to the side is moved toward the body: on a
+# sprite it passes through the hand, at the arm.
+HAND_SHIFT = 5
+
+# Where a sprite's hand is, from its center, facing or turned away from
+# the viewer: the spear held straight up stands there.
+UPRIGHT_HAND = 2
+
+# Placeholder for a human whose sprite is missing: a
+# rectangle with a darker band on the side the human is facing.
 OUTLINE_COLOR = (40, 40, 40)
 BODY_COLOR = (196, 160, 124)
 FRONT_COLOR = (150, 112, 82)
@@ -19,11 +30,16 @@ CHILD_WIDTH = 4
 CHILD_HEIGHT = 7
 
 
-def draw_human(canvas, human, camera, sprites, outline=None, upright=None):
+def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=0.0, color=None, focus=False, spear=True):
     '''
-    outline: color for a ruler or a worker, that of the territory.
+    outline: of the rectangle, for a ruler or a worker that of the
+    territory, white in focus.
+    color: the territory's, for a sprite's shirt; focus: whether the
+    sprite is outlined in white; spear: whether to draw the one held.
     upright: list that receives where a spear held straight up stands,
-    (x, y) of its foot on the canvas, to be drawn after scaling.
+    ((x, y) of its foot on the canvas, the human), to be drawn after
+    scaling.
+    time: the world's, for the steps of the walk.
     '''
     outline = outline or OUTLINE_COLOR
 
@@ -36,6 +52,22 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None):
         if human.grave is not None:
             x, y = tile_anchor(sprites.grave, *human.grave)
             canvas.blit(sprites.grave, (x - camera.x, y - camera.y))
+
+        return
+
+    # Standing, or one step and the other while walking.
+    frame = 1 + int(time / STEP_SECONDS) % 2 if human.path else 0
+    sprite = sprites.human(human, frame, color, focus)
+
+    if sprite is not None:
+        # The sprite stands on the bottom of the tile; its body is as
+        # wide as the rectangle, which places the spear.
+        left = center_x - sprite.get_width() // 2
+        canvas.blit(sprite, (left, base_y + 2 - sprite.get_height()))
+        rect = pygame.Rect(0, 0, WIDTH, sprite.get_height())
+        rect.midbottom = (center_x, base_y + 2)
+        if spear:
+            _spear(canvas, human, sprites, rect, base_y, (center_x + UPRIGHT_HAND, base_y + 1), upright, HAND_SHIFT)
 
         return
 
@@ -56,6 +88,11 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None):
 
     pygame.draw.rect(canvas, outline, rect, 1)
 
+    if spear:
+        _spear(canvas, human, sprites, rect, base_y, (rect.right, base_y), upright)
+
+
+def _spear(canvas, human, sprites, rect, base_y, foot, upright, shift=0):
     # Drawn apart from the body, held on the side away from the viewer
     # when facing up.
     if human.armed:
@@ -63,15 +100,15 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None):
             # Upright, beside the body, facing or turned away from the
             # viewer.
             if upright is not None:
-                upright.append((rect.right, base_y))
+                upright.append((foot, human))
 
             return
 
         spear = sprites.spears[human.facing.name.lower()]
 
         if human.facing is Facing.LEFT:
-            spear_x = rect.left - spear.get_width() + 4
+            spear_x = rect.left - spear.get_width() + 4 + shift
         else:
-            spear_x = rect.right - 4
+            spear_x = rect.right - 4 - shift
 
         canvas.blit(spear, (spear_x, base_y - spear.get_height()))

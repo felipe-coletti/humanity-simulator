@@ -455,7 +455,7 @@ A map of grass gets a random seed for its draws. Number keys pick the tool: 1 gr
 | WASD or arrows | Move the observer (Shift speeds up). |
 | Mouse wheel, `+` and `-` | Zoom. |
 | Space | Pause the simulation; the observer keeps moving. |
-| R | Toggle rain (visual only). |
+| R | Toggle rain (visual only). Rain also comes by itself: after 10 to 20 minutes of the world's time without it, drawn, it rains for 2 to 5, drawn too, from the world's seed apart from the story's draws, so a seed rains at the same times. Turned on with R, it falls as long as a drawn rain; turned off, it holds off until the rain falling ends, and the next comes when drawn. A saved game keeps the times of its rains, not a toggle. |
 | N | Generate a new world. |
 | Esc | Open the pause menu. |
 
@@ -613,3 +613,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | Behind what covers it, the human in focus shows its sprite's whole outline, thick corners and the line between the legs included, not only the silhouette's edge. |
 | 2026-12-27 | `player.png` is renamed `observer.png`, the name the code gives it. |
 | 2026-12-27 | The world darkens by 20% while it rains, fading in and out over 3 seconds. |
+| 2026-12-27 | Rain comes by itself, from the seed: every 10 to 20 minutes, for 2 to 5; R still toggles it. |

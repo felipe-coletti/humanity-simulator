@@ -182,7 +182,7 @@ class Game:
                 elif event.key == pygame.K_h:
                     self.history_panel.toggle()
                 elif event.key == pygame.K_r:
-                    self.rain.toggle()
+                    self.rain.toggle(self.world)
                 elif event.key == pygame.K_n:
                     self.new_world()
                 elif event.key in ZOOM_IN_KEYS:
@@ -306,7 +306,7 @@ class Game:
         if self.editor is None and not self.paused:
             self.world.advance(dt)
             self.history.follow(self.world)
-            self.rain.update(dt, self.camera)
+            self.rain.update(dt, self.camera, self.world)
             self.audio.follow(self.world, self.camera)
 
     def draw(self):

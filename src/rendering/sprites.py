@@ -151,7 +151,9 @@ class Sprites:
         # scarcity and, once it takes over credit, the bank.
         self.market = self._institution('market.png')
         self.bank = self._institution('bank.png', self.market)
-        self.wood_pile = self._wood_pile()
+        # Wood piled for a building: from a quarter, from half and from
+        # three quarters of its cost.
+        self.wood_piles = load_strip('objects', 'wood_pile.png', frames=3)
 
     def human(self, human, frame, shirt=None, focus=False):
         '''
@@ -236,19 +238,14 @@ class Sprites:
 
         return surface
 
-    @staticmethod
-    def _wood_pile():
+    def wood_pile(self, wood, cost):
         '''
-        Logs piled for the institution's work.
+        The pile for the wood brought toward a cost; None below a
+        quarter of it.
         '''
-        surface = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
+        quarters = min(3, wood * 4 // cost)
 
-        for x, y in ((1, 10), (8, 10), (4, 5)):
-            pygame.draw.rect(surface, (128, 84, 48), (x, y, 7, 5))
-            pygame.draw.rect(surface, (52, 34, 22), (x, y, 7, 5), 1)
-            pygame.draw.rect(surface, (196, 160, 110), (x + 1, y + 1, 2, 3))
-
-        return surface
+        return self.wood_piles[quarters - 1] if quarters else None
 
     @staticmethod
     def _institution(name, fallback=None):

@@ -165,6 +165,7 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `objects/bank.png` | Pending | The same building once the institution takes over credit, the bank; 48 × 48, on the market's base so it reads as the same building grown. Until it exists, the market is shown. |
 | `objects/store.png` | Done | A territory's built store, 2 × 2 tiles; the flag on its roof is part of the sprite, and its white cloth takes the territory's color. 32 × 32. |
 | `objects/grave.png` | Done | Grave left where a human died; 16 × 16. One per tile: if the tile is not empty, on the nearest empty one (dry land, no resource, no grave). Wheat planted on a grave grows twice as fast and, once ripe, has used the grave up: it disappears. |
+| `objects/wood_pile.png` | Done | Wood piled for a building; 3 frames of 16 × 16, shown from a quarter, from half and from three quarters of its cost, and nothing below a quarter: for a store (20 wood) at 5, 10 and 15, at its flag; for the institution (45) at 12, 23 and 34, where its building will rise. |
 
 The number of growth stages in `src/simulation/world/resources.py` must match the number of frames in the resource's spritesheet. Sprites taller than a tile, such as trees, grow upwards from the bottom of the tile.
 
@@ -607,3 +608,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-27 | The spear held straight up stands in the hand, behind the body when turned away and covered by what stands in front. |
 | 2026-12-27 | Human sprites split into `adult/` (with `female/` holding `female.png` and `pregnant.png`) and `child/`; boys are drawn with `child/male.png`, and the adults' back steps start with the other leg. |
 | 2026-12-27 | `child/female.png`: girls are drawn with their sprite; every human now has one. |
+| 2026-12-27 | `wood_pile.png`: the wood of a store being built shows at its flag, and the institution's pile takes the sprite, each growing by quarters of the cost. |

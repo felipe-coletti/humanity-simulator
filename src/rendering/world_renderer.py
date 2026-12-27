@@ -7,6 +7,7 @@ from rendering.sprites import tile_anchor
 from rendering.territories import TerritoryRenderer, territory_color
 from settings import TILE_SIZE, WATER_FRAME_MS
 from simulation.agents.common import Facing
+from simulation.humanity.territory.buildings import INSTITUTION_COST, STORE_COST
 from simulation.world import Terrain
 
 
@@ -32,8 +33,18 @@ class WorldRenderer:
             building = self.sprites.bank if world.financial is not None else self.sprites.market
             canvas.blit(building, (sx * TILE_SIZE - camera.x, sy * TILE_SIZE - camera.y))
         elif layer == 0.7:
-            x, y = tile_anchor(self.sprites.wood_pile, *thing.pile)
-            canvas.blit(self.sprites.wood_pile, (x - camera.x, y - camera.y))
+            pile = self.sprites.wood_pile(thing.wood, INSTITUTION_COST)
+
+            if pile is not None:
+                x, y = tile_anchor(pile, *thing.pile)
+                canvas.blit(pile, (x - camera.x, y - camera.y))
+        elif layer == 0.8:
+            # A store's wood lies at its flag until it is built.
+            pile = self.sprites.wood_pile(thing.wood, STORE_COST)
+
+            if pile is not None:
+                x, y = tile_anchor(pile, *thing.center)
+                canvas.blit(pile, (x - camera.x, y - camera.y))
         elif layer == 0.5:
             sx, sy = thing.site
             store = self.sprites.store_in(territory_color(thing))
@@ -155,6 +166,8 @@ class WorldRenderer:
 
                 if left - 2 <= sx <= right and top - 2 <= sy <= bottom:
                     drawables.append((sy + 1, 0.5, territory))
+            elif territory.wood and left - 1 <= territory.center[0] <= right and top - 1 <= territory.center[1] <= bottom:
+                drawables.append((territory.center[1], 0.8, territory))
 
         # The institution stands on its lower rows; before, its wood is
         # piled where it will rise.

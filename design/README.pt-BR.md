@@ -165,6 +165,7 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `objects/bank.png` | Pendente | O mesmo prédio depois que a instituição assume o crédito, o banco; 48 × 48, sobre a base do mercado, para ser lido como o mesmo prédio ampliado. Enquanto não existir, mostra-se o mercado. |
 | `objects/store.png` | Criado | O estoque construído de um território, 2 × 2 tiles; a bandeira no telhado faz parte do sprite, e o pano branco dela assume a cor do território. 32 × 32. |
 | `objects/grave.png` | Criado | Túmulo deixado onde um humano morreu; 16 × 16. Um por tile: se o tile não estiver vazio, no vazio mais próximo (terra seca, sem recurso e sem túmulo). Trigo plantado sobre um túmulo cresce duas vezes mais rápido e, quando amadurece, gasta o túmulo: ele desaparece. |
+| `objects/wood_pile.png` | Criado | Madeira empilhada para uma construção; 3 quadros de 16 × 16, mostrados a partir de um quarto, de metade e de três quartos do custo, e nada abaixo de um quarto: para uma loja (20 de madeira), com 5, 10 e 15, na bandeira; para a instituição (45), com 12, 23 e 34, onde a construção vai subir. |
 
 O número de estágios de crescimento em `src/simulation/world/resources.py` deve ser igual ao número de frames do spritesheet do recurso. Sprites mais altos que um tile, como as árvores, crescem para cima a partir da base do tile.
 
@@ -607,3 +608,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-27 | A lança em pé fica na mão, atrás do corpo quando de costas e coberta pelo que está na frente. |
 | 2026-12-27 | Os sprites humanos se dividem em `adult/` (com `female/` guardando `female.png` e `pregnant.png`) e `child/`; os meninos são desenhados com `child/male.png`, e os passos de costas dos adultos começam pela outra perna. |
 | 2026-12-27 | `child/female.png`: as meninas são desenhadas com o seu sprite; agora todo humano tem um. |
+| 2026-12-27 | `wood_pile.png`: a madeira de uma loja em construção aparece na bandeira, e a pilha da instituição ganha o sprite, cada uma crescendo por quartos do custo. |

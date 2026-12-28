@@ -4,7 +4,8 @@ Measures the simulation, to see what a change does to it.
 Usage: python3 scripts/measure.py COMMAND [options]
 
     worlds      Runs generated worlds (seeds 1 to 16, an hour each, by
-                default) and prints the totals; with --christmas, on
+                default; --seeds for more) and prints the totals and how
+                they spread between seeds; with --christmas, on
                 Christmas. --save FILE keeps the totals and each seed's.
     story       Prints the story of the lake (two hours by default), as
                 the history panel tells it.
@@ -259,6 +260,21 @@ def share_table(columns):
     return '\n'.join(rows)
 
 
+def spread(worlds):
+    '''
+    For each count, its lowest, middle and highest value between the
+    worlds, and how many worlds had none.
+    '''
+    rows = [f'{"":18}{"lowest":>8}{"middle":>8}{"highest":>8}{"none":>6}']
+
+    for key in COUNTED:
+        values = sorted(world[key] for world in worlds)
+        middle = values[len(values) // 2]
+        rows.append(f'{key:18}{values[0]:>8}{middle:>8}{values[-1]:>8}{values.count(0):>6}')
+
+    return '\n'.join(rows)
+
+
 def _write_reference(result):
     REFERENCE.mkdir(exist_ok=True)
     (REFERENCE / 'fingerprint.txt').write_text(result['fingerprint'] + '\n')
@@ -353,6 +369,8 @@ def main(argv=None):
     if args.command == 'worlds':
         result = measure_worlds(range(1, args.seeds + 1), args.minutes, args.christmas, args.jobs)
         print(table([('christmas' if args.christmas else 'ordinary', result['totals'])]))
+        print()
+        print(spread(result['worlds']))
 
         if args.save:
             Path(args.save).write_text(json.dumps(result, indent=1) + '\n')

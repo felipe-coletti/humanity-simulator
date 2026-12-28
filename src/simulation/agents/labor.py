@@ -112,7 +112,7 @@ class Labor:
         if item in (Item.SPEAR, Item.FERTILIZER):
             return True
 
-        return item is Item.WHEAT and Item.WHEAT not in territory.claimed and world.territories.ruled(Item.WHEAT)
+        return item is Item.WHEAT and Item.WHEAT not in territory.items and world.territories.ruled(Item.WHEAT)
 
     def _carry_to_store(self, item, store, space=float('inf'), take=True):
         # Stone and wood are carried to trade. Food and water are kept up
@@ -213,7 +213,7 @@ class Labor:
         if self._gather_keep(territory, world):
             return True
 
-        if Item.WHEAT not in territory.claimed and self._go_gather_into(territory, world, Item.WHEAT):
+        if Item.WHEAT not in territory.items and self._go_gather_into(territory, world, Item.WHEAT):
             return True
 
         return self._go_gather_into(territory, world)

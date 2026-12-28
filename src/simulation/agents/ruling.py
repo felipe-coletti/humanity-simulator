@@ -302,7 +302,7 @@ class Ruling:
         '''
         territory, within = self._farm(world)
         own = self._own_territory(world)
-        reacting = own is not None and Item.WHEAT not in own.claimed and world.territories.ruled(Item.WHEAT)
+        reacting = own is not None and Item.WHEAT not in own.items and world.territories.ruled(Item.WHEAT)
 
         if not reacting and not (self._grows_wheat(territory) and self._wheat_short(world, within)):
             return False
@@ -374,7 +374,7 @@ class Ruling:
         '''
         Whether the land it farms is for wheat: the free farm none.
         '''
-        return territory is None or Item.WHEAT in territory.claimed
+        return territory is None or Item.WHEAT in territory.items
 
     def _farm(self, world):
         '''
@@ -566,7 +566,7 @@ class Ruling:
         # A ruler of something else grows their own wheat: the wheat
         # rulers react by trading only bread.
         territory = self._own_territory(world)
-        rival = territory is not None and Item.WHEAT not in territory.claimed
+        rival = territory is not None and Item.WHEAT not in territory.items
 
         # A mindset may keep the rulers from so much as thinking of it.
         if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None and decide(world, None, 'keeps_bread_monopoly'):

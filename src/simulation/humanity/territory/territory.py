@@ -59,8 +59,8 @@ class Territory:
     @property
     def claimed(self):
         '''
-        The resources it was claimed for, its own and inherited: they
-        make a resource ruled, for prices and the bread monopoly.
+        The resources it was claimed for, its own and inherited: it grows
+        over more of the first (see power).
         '''
         return (self.item, *self.more_items)
 
@@ -68,7 +68,8 @@ class Territory:
     def items(self):
         '''
         Everything it produces: what it was claimed for and any other
-        source inside it.
+        source inside it. Its ruler rules all of it, for prices and the
+        bread monopoly.
         '''
         return self.claimed + tuple(item for item in self.found if item not in self.claimed)
 
@@ -106,9 +107,9 @@ class Territories:
 
     def ruled(self, item):
         '''
-        Number of territories claimed for the item.
+        Number of territories whose land produces the item.
         '''
-        return sum(item in t.claimed for t in self._territories)
+        return sum(item in t.items for t in self._territories)
 
     def _square(self, center, size):
         cx, cy = center
@@ -382,7 +383,7 @@ def refresh_found(world, territory):
 
     # Flowers are worth gathering only where wheat is planted: for
     # fertilizer.
-    if Item.WHEAT in territory.claimed or not world.territories.ruled(Item.WHEAT):
+    if Item.WHEAT in territory.claimed or Item.WHEAT in present or not world.territories.ruled(Item.WHEAT):
         present.discard(Item.FLOWER)
 
     territory.found = tuple(item for item in FOUND_ORDER if item in present)

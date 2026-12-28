@@ -23,9 +23,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SHAPES = ROOT / 'scripts' / 'save_shapes.json'
 STEP = 0.1
 
-# Worlds whose state is walked, and for how many minutes each runs:
-# seed 6 founds the institution at 23 minutes, and with it every class
-# a save holds is reached.
+# Worlds whose state is walked, and for how many minutes each runs.
+# Whatever their stories, a world with a territory and an institution
+# made directly is walked too (see made), so every class a save holds is
+# reached.
 WORLDS = (('lake', 5), (6, 25))
 
 PLAIN = (str, int, float, bool, bytes, bytearray, type(None))
@@ -114,7 +115,23 @@ def shape():
 
         roots += [world, history]
 
-    return walk(roots)
+    return walk(roots + [made()])
+
+
+def made():
+    '''
+    A small world with a claimed territory and a founded institution,
+    made by the game's own functions rather than reached by a story.
+    '''
+    from simulation.humanity.economy import Item
+    from simulation.humanity.institutions.institution import Institution
+    from simulation.world import World
+
+    world = World(20, 20, seed=1)
+    world.territories.claim(0, Item.WOOD, (10, 10))
+    world.institution = Institution(0.0, (0,))
+
+    return world
 
 
 def recorded():

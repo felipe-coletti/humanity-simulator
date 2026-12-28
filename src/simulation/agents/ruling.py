@@ -24,6 +24,12 @@ from simulation.agents.common import (
 )
 
 
+# Wheat plants a human wants for each one it feeds, itself included. A
+# plant ripens in 40 s and yields 2 wheat, nearly twice what one eats in
+# that time; one each leaves room for the walk to it.
+PLANTS_PER_MOUTH = 1
+
+
 class Ruling:
     def _escort(self, world):
         '''
@@ -284,37 +290,42 @@ class Ruling:
 
     def _plant(self, world):
         '''
-        A ruler of something other than wheat, while someone rules
-        wheat, plants wheat in their own territory, on graves first
-        (wheat grows faster there), with the wheat it can spare: beyond
-        its own reserve, or beyond what its store keeps.
+        Wheat is planted where it runs short: wherever a human farms (see
+        _farm), when the wheat plants it knows there are fewer than
+        PLANTS_PER_MOUTH for each one it feeds (see _mouths). A ruler of
+        something other than wheat, while someone rules wheat, plants in
+        its land whatever there is. It plants on graves first (wheat grows
+        faster there), with the wheat it can spare: beyond its own
+        reserve, or beyond what the store keeps.
         '''
-        territory = self._own_territory(world)
+        territory, within = self._farm(world)
+        own = self._own_territory(world)
+        reacting = own is not None and Item.WHEAT not in own.claimed and world.territories.ruled(Item.WHEAT)
 
-        if territory is None or Item.WHEAT in territory.claimed or not world.territories.ruled(Item.WHEAT):
+        if not reacting and not self._wheat_short(world, within):
             return False
 
         field = sum(
             1 for (x, y), node in world.resources.items()
-            if node.kind is ResourceKind.WHEAT and (x, y) in territory.tiles
+            if node.kind is ResourceKind.WHEAT and within(x, y)
         )
 
         has_seed = self.seeds > 0 and self.inventory.has(Item.WHEAT)
         has_spare = self.inventory.has(Item.WHEAT) and self._supply('satiety') > RESERVE['satiety']
 
         if not has_seed and not has_spare:
-            if self.inventory.space <= 0:
+            if territory is None or self.inventory.space <= 0:
                 return False
 
             if territory.store.count(Item.WHEAT) <= stock_target(world, Item.WHEAT):
-                # With no wheat of their own and none free to gather,
-                # they buy seeds from the free.
-                if field == 0 and not territory.store.has(Item.WHEAT) and self._gather_path(Item.WHEAT, world) is None:
+                # Reacting, with no wheat of their own and none free to
+                # gather, rulers buy seeds from the free.
+                if reacting and field == 0 and not territory.store.has(Item.WHEAT) and self._gather_path(Item.WHEAT, world) is None:
                     return self._go_buy_seeds(world)
 
                 return False
 
-            if not self._at_home(world):
+            if self.tile not in territory.tiles:
                 return self._go_into(territory, world)
 
             territory.store.remove(Item.WHEAT)
@@ -322,15 +333,15 @@ class Ruling:
 
         graves_first = decide(world, self, 'graves_first')
 
-        # Fertilizer first: made from two flowers, taken from the store
-        # or, with flowers in its land, gathered for it.
-        if decide(world, self, 'uses_flowers') and not self.inventory.has(Item.FERTILIZER) and self._get_fertilizer(world, territory):
+        # Fertilizer first, for a ruler: made from two flowers, taken from
+        # the store or, with flowers in its land, gathered for it.
+        if own is not None and decide(world, self, 'uses_flowers') and not self.inventory.has(Item.FERTILIZER) and self._get_fertilizer(world, own):
             return True
 
         # Only tiles it saw empty, as far as it remembers; one taken
         # meanwhile is seen on arriving, and the next one is tried.
         def plantable(x, y):
-            return (x, y) in territory.tiles and self._believes_plantable(world, x, y)
+            return within(x, y) and self._believes_plantable(world, x, y)
 
         def on_grave(x, y):
             return (x, y) in world.graves and plantable(x, y)
@@ -355,6 +366,57 @@ class Ruling:
             self._arrive(world)
 
         return True
+
+    def _farm(self, world):
+        '''
+        Where a human plants and counts its wheat: its land, its ruler's,
+        or, free, unclaimed ground within HOME_REACH of home (of where it
+        is, without one). Returns the territory, None for the free, and
+        whether a tile is in it.
+        '''
+        from simulation.agents.knowledge import HOME_REACH
+
+        territory = self._own_territory(world) or self._employer_territory(world)
+
+        if territory is not None:
+            return territory, lambda x, y: (x, y) in territory.tiles
+
+        hx, hy = self.home or self.tile
+
+        def within(x, y):
+            return abs(x - hx) <= HOME_REACH and abs(y - hy) <= HOME_REACH and world.territories.at(x, y) is None
+
+        return None, within
+
+    def _mouths(self, world):
+        '''
+        Those a human feeds: itself and the children it raises, and a
+        ruler its workers too; a worker counts its ruler's.
+        '''
+        if self.employer is not None:
+            ruler = next((human for human in world.humans if human.id == self.employer and human.alive), None)
+
+            if ruler is not None and ruler.employer is None:
+                return ruler._mouths(world)
+
+        children = sum(1 for human in world.humans if human.alive and human.child and human.raised_by == self.id)
+        workers = sum(1 for human in world.humans if human.alive and human.employer == self.id)
+
+        return 1 + children + workers
+
+    def _wheat_short(self, world, within):
+        '''
+        Whether the wheat plants it knows where it farms, ripe or growing,
+        are fewer than PLANTS_PER_MOUTH for each one it feeds.
+        '''
+        plants = 0
+
+        for (x, y), node in world.resources.items():
+            if node.kind is ResourceKind.WHEAT and within(x, y):
+                believed = self._believed(world, x, y)
+                plants += believed is not None and believed[0] is ResourceKind.WHEAT
+
+        return plants < PLANTS_PER_MOUTH * self._mouths(world)
 
     def _get_fertilizer(self, world, territory):
         '''

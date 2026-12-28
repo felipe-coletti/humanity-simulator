@@ -172,9 +172,6 @@ class Knowledge:
             or self._seen(world, *territory.door) or self._seen(world, *territory.center)
         ]
 
-    def _free(self, world):
-        return self.employer is None and world.territories.of(self.id) is None
-
     def _settle(self, world):
         '''
         For a free human, home is where it was born until it spends

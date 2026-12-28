@@ -203,6 +203,10 @@ class Labor:
         if self._carrier(world, territory.owner) is self and self._raise(world, territory):
             return True
 
+        # Wheat where it runs short, before the ruler's resource.
+        if self._plant(world):
+            return True
+
         if room(territory) <= 0:
             return False
 

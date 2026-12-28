@@ -659,3 +659,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-28 | The measurement tool shows how each count spreads between seeds. |
 | 2026-12-28 | The market's sprite replaces the building drawn in code; the bank shows it too until its own sprite exists. |
 | 2026-12-28 | `scripts/test.py` runs the tests a file per processor at a time, in half the time; the CI runs them so too. |
+| 2026-12-28 | Tried and turned down: a human who came for wheat from beyond 10 tiles and found it harvested waited there for it to ripen. In 16 worlds of an hour it left 272 alive and 32 dead of hunger, against 322 and 12; waiting only when hungry, with no ripe wheat within 10 tiles and if the plant ripened before the nearest ripe wheat could be reached, it left 316 alive and 16 dead of hunger, against 337 and 14 without it. |

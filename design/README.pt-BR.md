@@ -659,3 +659,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-28 | A ferramenta de medição mostra como cada contagem se espalha entre as sementes. |
 | 2026-12-28 | O sprite do mercado substitui o prédio desenhado em código; o banco também o mostra até ter o seu. |
 | 2026-12-28 | `scripts/test.py` roda os testes um arquivo por processador de cada vez, na metade do tempo; a CI também os roda assim. |
+| 2026-12-28 | Testada e recusada: um humano que vinha de mais de 10 tiles buscar trigo e o achava colhido esperava ali o trigo amadurecer. Em 16 mundos de uma hora, deixou 272 vivos e 32 mortos de fome, contra 322 e 12; esperando só com fome, sem trigo maduro a até 10 tiles e se a planta amadurecesse antes de dar para chegar ao trigo maduro mais próximo, deixou 316 vivos e 16 mortos de fome, contra 337 e 14 sem ela. |

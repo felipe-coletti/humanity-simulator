@@ -181,7 +181,7 @@ The number of growth stages in `src/simulation/world/resources.py` must match th
 
 ## 9. Technical structure
 
-Python with pygame-ce, like the other projects. Simulation logic is kept apart from rendering and interface: nothing in `src/simulation/` imports pygame, so the world can be tested without a graphical environment (`python -m unittest`).
+Python with pygame-ce, like the other projects. Simulation logic is kept apart from rendering and interface: nothing in `src/simulation/` imports pygame, so the world can be tested without a graphical environment (`python scripts/test.py`, which runs a test file per processor at a time; `python -m unittest` runs the same tests one after another).
 
 ```text
 project/
@@ -658,3 +658,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-28 | The order in which a human decides is a named list of steps, `DECISIONS`, with the same order as before. |
 | 2026-12-28 | The measurement tool shows how each count spreads between seeds. |
 | 2026-12-28 | The market's sprite replaces the building drawn in code; the bank shows it too until its own sprite exists. |
+| 2026-12-28 | `scripts/test.py` runs the tests a file per processor at a time, in half the time; the CI runs them so too. |

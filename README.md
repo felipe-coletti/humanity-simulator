@@ -16,11 +16,13 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Tests:
+Tests, a test file per processor at a time:
 
 ```bash
-python -m unittest
+python scripts/test.py
 ```
+
+`python -m unittest` runs the same tests one after another.
 
 ## License
 

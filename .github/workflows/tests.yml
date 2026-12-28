@@ -22,4 +22,4 @@ jobs:
       - name: Run tests
         env:
           SDL_VIDEODRIVER: dummy
-        run: python -m unittest -v
+        run: python scripts/test.py -v

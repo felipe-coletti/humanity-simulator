@@ -181,7 +181,7 @@ O número de estágios de crescimento em `src/simulation/world/resources.py` dev
 
 ## 9. Estrutura técnica
 
-Python com pygame-ce, como os outros projetos. A lógica da simulação fica separada da renderização e da interface: nada em `src/simulation/` importa pygame, o que permite testar o mundo sem ambiente gráfico (`python -m unittest`).
+Python com pygame-ce, como os outros projetos. A lógica da simulação fica separada da renderização e da interface: nada em `src/simulation/` importa pygame, o que permite testar o mundo sem ambiente gráfico (`python scripts/test.py`, que roda um arquivo de teste por processador de cada vez; `python -m unittest` roda os mesmos testes um depois do outro).
 
 ```text
 project/
@@ -658,3 +658,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-28 | A ordem em que um humano decide vira uma lista nomeada de etapas, `DECISIONS`, na mesma ordem de antes. |
 | 2026-12-28 | A ferramenta de medição mostra como cada contagem se espalha entre as sementes. |
 | 2026-12-28 | O sprite do mercado substitui o prédio desenhado em código; o banco também o mostra até ter o seu. |
+| 2026-12-28 | `scripts/test.py` roda os testes um arquivo por processador de cada vez, na metade do tempo; a CI também os roda assim. |

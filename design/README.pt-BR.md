@@ -163,7 +163,7 @@ Os sprites ficam em `assets/sprites/`, em PNG com transparência. Spritesheets s
 | `characters/human/child/female.png` | Pronto, com direções e passos | Uma menina, no mesmo arranjo e pintura de `child/male.png`. |
 | `items/bread.png` | Pendente | Produto alimentar recém-proposto. |
 | `objects/flag.png` | Criado | Bandeira no centro de um território cujo estoque ainda não foi construído; o pano branco assume a cor do território. 16 × 16. |
-| `objects/market.png` | Pendente | O prédio da instituição enquanto define os preços pela escassez, o mercado; 3 × 3 tiles, 48 × 48. Desenhado em código por enquanto. |
+| `objects/market.png` | Criado | O prédio da instituição enquanto define os preços pela escassez, o mercado: uma casa de madeira com telhado de tábuas, uma porta e duas janelas; 3 × 3 tiles, 48 × 48. |
 | `objects/bank.png` | Pendente | O mesmo prédio depois que a instituição assume o crédito, o banco; 48 × 48, sobre a base do mercado, para ser lido como o mesmo prédio ampliado. Enquanto não existir, mostra-se o mercado. |
 | `objects/store.png` | Criado | O estoque construído de um território, 2 × 2 tiles; a bandeira no telhado faz parte do sprite, e o pano branco dela assume a cor do território. 32 × 32. |
 | `objects/grave.png` | Criado | Túmulo deixado onde um humano morreu; 16 × 16. Um por tile: se o tile não estiver vazio, no vazio mais próximo (terra seca, sem recurso e sem túmulo). Trigo plantado sobre um túmulo cresce duas vezes mais rápido e, quando amadurece, gasta o túmulo: ele desaparece. O que o humano carregava fica nele até ser retirado. |
@@ -657,3 +657,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-28 | A ferramenta de medição mostra a parte do tempo gasta em cada objetivo, e a referência a guarda. |
 | 2026-12-28 | A ordem em que um humano decide vira uma lista nomeada de etapas, `DECISIONS`, na mesma ordem de antes. |
 | 2026-12-28 | A ferramenta de medição mostra como cada contagem se espalha entre as sementes. |
+| 2026-12-28 | O sprite do mercado substitui o prédio desenhado em código; o banco também o mostra até ter o seu. |

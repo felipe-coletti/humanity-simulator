@@ -163,7 +163,7 @@ Sprites live in `assets/sprites/`, as PNG with transparency. Spritesheets are ho
 | `characters/human/child/female.png` | Done, with directions and walk | A girl, laid out and painted as `child/male.png`. |
 | `items/bread.png` | Pending | Newly proposed food product. |
 | `objects/flag.png` | Done | Flag at the center of a territory whose store is not built yet; the white cloth takes the territory's color. 16 × 16. |
-| `objects/market.png` | Pending | The institution's building while it sets prices by scarcity, the market; 3 × 3 tiles, 48 × 48. Drawn in code for now. |
+| `objects/market.png` | Done | The institution's building while it sets prices by scarcity, the market: a wooden house with a plank roof, a door and two windows; 3 × 3 tiles, 48 × 48. |
 | `objects/bank.png` | Pending | The same building once the institution takes over credit, the bank; 48 × 48, on the market's base so it reads as the same building grown. Until it exists, the market is shown. |
 | `objects/store.png` | Done | A territory's built store, 2 × 2 tiles; the flag on its roof is part of the sprite, and its white cloth takes the territory's color. 32 × 32. |
 | `objects/grave.png` | Done | Grave left where a human died; 16 × 16. One per tile: if the tile is not empty, on the nearest empty one (dry land, no resource, no grave). Wheat planted on a grave grows twice as fast and, once ripe, has used the grave up: it disappears. What the human carried stays in it until taken. |
@@ -657,3 +657,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-28 | The measurement tool reports the share of time spent on each goal, and the reference keeps it. |
 | 2026-12-28 | The order in which a human decides is a named list of steps, `DECISIONS`, with the same order as before. |
 | 2026-12-28 | The measurement tool shows how each count spreads between seeds. |
+| 2026-12-28 | The market's sprite replaces the building drawn in code; the bank shows it too until its own sprite exists. |

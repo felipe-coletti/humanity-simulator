@@ -36,6 +36,27 @@
   "institution_built": 2,
   "bread_monopoly": 0
  },
+ "shares": {
+  "rest": 30.0,
+  "gather (walking)": 22.9,
+  "wander (walking)": 18.4,
+  "gather": 10.6,
+  "deliver (walking)": 5.1,
+  "craft": 3.9,
+  "trade (walking)": 3.3,
+  "escort (walking)": 2.7,
+  "home (walking)": 2.0,
+  "share (walking)": 0.3,
+  "claim (walking)": 0.2,
+  "plant (walking)": 0.2,
+  "raise (walking)": 0.1,
+  "wait": 0.1,
+  "join (walking)": 0.0,
+  "wait (walking)": 0.0,
+  "seeds (walking)": 0.0,
+  "arm (walking)": 0.0,
+  "share": 0.0
+ },
  "worlds": [
   {
    "seed": 1,
@@ -53,7 +74,25 @@
    "grave_takes": 0,
    "institution": 3567,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 122.4,
+    "craft": 1960.2,
+    "deliver (walking)": 2101.0,
+    "escort (walking)": 599.3,
+    "gather": 4720.9,
+    "gather (walking)": 10720.3,
+    "home (walking)": 701.1,
+    "plant (walking)": 186.4,
+    "raise (walking)": 4.6,
+    "rest": 14423.3,
+    "seeds (walking)": 32.4,
+    "share": 0.1,
+    "share (walking)": 62.4,
+    "trade (walking)": 2359.7,
+    "wait": 3.5,
+    "wander (walking)": 9657.0
+   }
   },
   {
    "seed": 2,
@@ -71,7 +110,22 @@
    "grave_takes": 0,
    "institution": null,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 147.6,
+    "craft": 1712.1,
+    "deliver (walking)": 3050.0,
+    "gather": 4523.8,
+    "gather (walking)": 11498.0,
+    "home (walking)": 1032.0,
+    "plant (walking)": 85.6,
+    "rest": 12578.4,
+    "seeds (walking)": 2.0,
+    "share": 0.1,
+    "share (walking)": 148.8,
+    "trade (walking)": 28.0,
+    "wander (walking)": 8393.6
+   }
   },
   {
    "seed": 3,
@@ -89,7 +143,23 @@
    "grave_takes": 0,
    "institution": null,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 46.4,
+    "craft": 2428.5,
+    "deliver (walking)": 2586.2,
+    "escort (walking)": 824.7,
+    "gather": 11034.8,
+    "gather (walking)": 12337.2,
+    "home (walking)": 238.2,
+    "join (walking)": 47.6,
+    "plant (walking)": 51.6,
+    "rest": 19544.8,
+    "seeds (walking)": 8.4,
+    "share (walking)": 73.2,
+    "trade (walking)": 1148.9,
+    "wander (walking)": 8145.1
+   }
   },
   {
    "seed": 4,
@@ -107,7 +177,21 @@
    "grave_takes": 0,
    "institution": null,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "arm (walking)": 18.8,
+    "claim (walking)": 241.6,
+    "craft": 2372.6,
+    "deliver (walking)": 1745.7,
+    "escort (walking)": 476.4,
+    "gather": 3412.6,
+    "gather (walking)": 11949.9,
+    "home (walking)": 484.6,
+    "rest": 13610.1,
+    "share": 0.2,
+    "share (walking)": 212.0,
+    "wander (walking)": 14648.1
+   }
   },
   {
    "seed": 5,
@@ -125,7 +209,23 @@
    "grave_takes": 0,
    "institution": 2636,
    "institution_built": 3469,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 120.8,
+    "craft": 1653.2,
+    "deliver (walking)": 3126.0,
+    "escort (walking)": 1440.6,
+    "gather": 4982.1,
+    "gather (walking)": 11836.3,
+    "home (walking)": 1151.9,
+    "join (walking)": 13.2,
+    "plant (walking)": 137.6,
+    "raise (walking)": 210.4,
+    "rest": 13728.1,
+    "share (walking)": 88.4,
+    "trade (walking)": 1401.9,
+    "wander (walking)": 8841.7
+   }
   },
   {
    "seed": 6,
@@ -143,7 +243,26 @@
    "grave_takes": 0,
    "institution": 1550,
    "institution_built": 2931,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "arm (walking)": 7.6,
+    "claim (walking)": 83.8,
+    "craft": 2789.0,
+    "deliver (walking)": 3224.9,
+    "escort (walking)": 3198.2,
+    "gather": 4962.1,
+    "gather (walking)": 12728.1,
+    "home (walking)": 2371.8,
+    "join (walking)": 49.6,
+    "plant (walking)": 52.8,
+    "raise (walking)": 230.4,
+    "rest": 14847.1,
+    "seeds (walking)": 34.4,
+    "share": 0.2,
+    "share (walking)": 144.4,
+    "trade (walking)": 2282.3,
+    "wander (walking)": 7620.3
+   }
   },
   {
    "seed": 7,
@@ -161,7 +280,27 @@
    "grave_takes": 0,
    "institution": 3572,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "arm (walking)": 18.0,
+    "claim (walking)": 253.6,
+    "craft": 1428.3,
+    "deliver (walking)": 3391.8,
+    "escort (walking)": 3956.3,
+    "gather": 5344.2,
+    "gather (walking)": 10765.6,
+    "home (walking)": 2566.4,
+    "join (walking)": 48.8,
+    "plant (walking)": 300.4,
+    "raise (walking)": 59.2,
+    "rest": 15966.8,
+    "seeds (walking)": 45.2,
+    "share": 0.2,
+    "share (walking)": 109.6,
+    "trade (walking)": 2943.2,
+    "wait": 7.3,
+    "wander (walking)": 6533.3
+   }
   },
   {
    "seed": 8,
@@ -179,7 +318,23 @@
    "grave_takes": 0,
    "institution": 1758,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 43.6,
+    "craft": 2633.9,
+    "deliver (walking)": 1778.7,
+    "escort (walking)": 15.6,
+    "gather": 5954.7,
+    "gather (walking)": 10759.9,
+    "home (walking)": 866.8,
+    "plant (walking)": 64.0,
+    "raise (walking)": 169.2,
+    "rest": 14453.5,
+    "share": 0.3,
+    "share (walking)": 133.6,
+    "trade (walking)": 2094.7,
+    "wander (walking)": 9828.1
+   }
   },
   {
    "seed": 9,
@@ -197,7 +352,23 @@
    "grave_takes": 0,
    "institution": null,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 47.2,
+    "craft": 2272.7,
+    "deliver (walking)": 1469.6,
+    "escort (walking)": 1938.9,
+    "gather": 3794.6,
+    "gather (walking)": 10931.7,
+    "home (walking)": 431.6,
+    "join (walking)": 16.0,
+    "plant (walking)": 185.2,
+    "rest": 17124.2,
+    "share": 0.3,
+    "share (walking)": 177.6,
+    "trade (walking)": 978.9,
+    "wander (walking)": 11184.4
+   }
   },
   {
    "seed": 10,
@@ -215,7 +386,23 @@
    "grave_takes": 0,
    "institution": 1913,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 214.0,
+    "craft": 1311.9,
+    "deliver (walking)": 3538.6,
+    "escort (walking)": 1665.9,
+    "gather": 4363.1,
+    "gather (walking)": 14850.8,
+    "home (walking)": 734.0,
+    "join (walking)": 48.8,
+    "plant (walking)": 12.4,
+    "raise (walking)": 20.4,
+    "rest": 13030.7,
+    "share (walking)": 90.0,
+    "trade (walking)": 1904.2,
+    "wander (walking)": 7927.4
+   }
   },
   {
    "seed": 11,
@@ -233,7 +420,24 @@
    "grave_takes": 0,
    "institution": 3065,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 123.2,
+    "craft": 1862.9,
+    "deliver (walking)": 2425.2,
+    "escort (walking)": 1207.2,
+    "gather": 4519.4,
+    "gather (walking)": 8499.4,
+    "home (walking)": 922.8,
+    "join (walking)": 19.2,
+    "plant (walking)": 197.2,
+    "raise (walking)": 59.2,
+    "rest": 14525.4,
+    "share": 0.2,
+    "share (walking)": 85.6,
+    "trade (walking)": 2219.6,
+    "wander (walking)": 8843.4
+   }
   },
   {
    "seed": 12,
@@ -251,7 +455,26 @@
    "grave_takes": 0,
    "institution": null,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 71.6,
+    "craft": 1450.2,
+    "deliver (walking)": 2380.9,
+    "escort (walking)": 921.0,
+    "gather": 4169.0,
+    "gather (walking)": 8237.3,
+    "home (walking)": 940.2,
+    "join (walking)": 10.8,
+    "plant (walking)": 49.3,
+    "rest": 13021.8,
+    "seeds (walking)": 6.8,
+    "share": 0.1,
+    "share (walking)": 187.1,
+    "trade (walking)": 2412.3,
+    "wait": 7.3,
+    "wait (walking)": 11.6,
+    "wander (walking)": 9039.3
+   }
   },
   {
    "seed": 13,
@@ -269,7 +492,24 @@
    "grave_takes": 0,
    "institution": null,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 74.8,
+    "craft": 1089.6,
+    "deliver (walking)": 2246.6,
+    "escort (walking)": 1816.3,
+    "gather": 5697.8,
+    "gather (walking)": 10231.9,
+    "home (walking)": 571.3,
+    "join (walking)": 46.0,
+    "rest": 14128.0,
+    "share": 0.7,
+    "share (walking)": 172.0,
+    "trade (walking)": 2349.4,
+    "wait": 366.8,
+    "wait (walking)": 165.9,
+    "wander (walking)": 6624.0
+   }
   },
   {
    "seed": 14,
@@ -287,7 +527,25 @@
    "grave_takes": 0,
    "institution": null,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 142.8,
+    "craft": 1340.7,
+    "deliver (walking)": 2515.7,
+    "escort (walking)": 1661.2,
+    "gather": 6244.8,
+    "gather (walking)": 10398.7,
+    "home (walking)": 624.4,
+    "join (walking)": 69.6,
+    "plant (walking)": 40.4,
+    "rest": 15558.6,
+    "seeds (walking)": 30.8,
+    "share": 0.1,
+    "share (walking)": 76.8,
+    "trade (walking)": 735.5,
+    "wait (walking)": 22.0,
+    "wander (walking)": 8726.9
+   }
   },
   {
    "seed": 15,
@@ -305,7 +563,25 @@
    "grave_takes": 0,
    "institution": 1891,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 114.0,
+    "craft": 1473.0,
+    "deliver (walking)": 2380.4,
+    "escort (walking)": 1068.8,
+    "gather": 4662.9,
+    "gather (walking)": 10128.6,
+    "home (walking)": 1017.2,
+    "join (walking)": 11.2,
+    "plant (walking)": 292.4,
+    "raise (walking)": 188.4,
+    "rest": 12825.6,
+    "seeds (walking)": 1.6,
+    "share (walking)": 68.4,
+    "trade (walking)": 1932.4,
+    "wait": 17.3,
+    "wander (walking)": 6568.3
+   }
   },
   {
    "seed": 16,
@@ -323,7 +599,25 @@
    "grave_takes": 0,
    "institution": 3203,
    "institution_built": null,
-   "bread_monopoly": null
+   "bread_monopoly": null,
+   "activities": {
+    "claim (walking)": 66.4,
+    "craft": 2735.5,
+    "deliver (walking)": 1663.2,
+    "escort (walking)": 687.1,
+    "gather": 4666.7,
+    "gather (walking)": 12661.4,
+    "home (walking)": 1090.4,
+    "plant (walking)": 86.8,
+    "raise (walking)": 50.8,
+    "rest": 15015.4,
+    "share": 3.1,
+    "share (walking)": 480.8,
+    "trade (walking)": 879.8,
+    "wait": 10.9,
+    "wait (walking)": 6.4,
+    "wander (walking)": 11263.9
+   }
   }
  ]
 }

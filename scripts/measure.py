@@ -12,6 +12,9 @@ Usage: python3 scripts/measure.py COMMAND [options]
                 minutes of seed 966467917's story: the same as long as
                 nothing changes the stories.
     compare     Prints two saved measurements side by side.
+    activities  Prints how the grown humans of seeds 1 to 16 spent the
+                hour, each goal as a share of their time, walking to it
+                apart from doing it; with --christmas, on Christmas.
     reference   Measures all of it and writes it to scripts/reference/,
                 to compare against later.
     check       Measures all of it again and prints what differs from
@@ -91,8 +94,14 @@ def measure_world(seed, minutes=60, christmas=False):
 
         actions.take = counted
 
+    activities = Counter()
+
     for _ in range(round(minutes * 60 / STEP)):
         world.advance(STEP)
+
+        for human in world.humans:
+            if human.alive and not human.child:
+                activities[activity(human)] += STEP
 
     if take is not None:
         actions.take = take
@@ -121,7 +130,15 @@ def measure_world(seed, minutes=60, christmas=False):
         'institution': first(Kind.INSTITUTION),
         'institution_built': first(Kind.INSTITUTION_BUILT),
         'bread_monopoly': first(Kind.BREAD_MONOPOLY),
+        'activities': {name: round(seconds, 1) for name, seconds in sorted(activities.items())},
     }
+
+
+def activity(human):
+    '''
+    What a human is at, by its goal, walking to it or not.
+    '''
+    return human.goal.value + (' (walking)' if human.path else '')
 
 
 def _measure_job(job):
@@ -137,8 +154,23 @@ def measure_worlds(seeds, minutes=60, christmas=False, jobs=4):
         'minutes': minutes,
         'christmas': christmas,
         'totals': totals(worlds),
+        'shares': shares(worlds),
         'worlds': worlds,
     }
+
+
+def shares(worlds):
+    '''
+    Each activity's share of the time of all grown humans, in percent.
+    '''
+    seconds = Counter()
+
+    for world in worlds:
+        seconds.update(world.get('activities', {}))
+
+    whole = sum(seconds.values()) or 1
+
+    return {name: round(100 * time / whole, 1) for name, time in sorted(seconds.items(), key=lambda entry: -entry[1])}
 
 
 def totals(worlds):
@@ -210,6 +242,23 @@ def table(columns):
     return '\n'.join(rows)
 
 
+def share_table(columns):
+    '''
+    Shares side by side, the activities of the first column first, with
+    how much each moved.
+    '''
+    names = list(dict.fromkeys(name for _, values in columns for name in values))
+    width = max(len(name) for name, _ in columns) + 2
+    rows = [' ' * 22 + ''.join(f'{name:>{width}}' for name, _ in columns) + (f'{"change":>{width}}' if len(columns) == 2 else '')]
+
+    for name in names:
+        values = [shares.get(name, 0.0) for _, shares in columns]
+        change = f'{values[1] - values[0]:>+{width}.1f}' if len(columns) == 2 else ''
+        rows.append(f'{name:22}' + ''.join(f'{value:>{width}.1f}' for value in values) + change)
+
+    return '\n'.join(rows)
+
+
 def _write_reference(result):
     REFERENCE.mkdir(exist_ok=True)
     (REFERENCE / 'fingerprint.txt').write_text(result['fingerprint'] + '\n')
@@ -253,6 +302,11 @@ def check(jobs=4):
         else:
             print(f'{name}: unchanged')
 
+        if before[name].get('shares') != now[name]['shares']:
+            differs = True
+            print(f'\n{name}, share of time, in percent:')
+            print(share_table([('reference', before[name].get('shares', {})), ('now', now[name]['shares'])]))
+
     for name in ('lake', 'lake_christmas'):
         if before[name] != now[name]:
             differs = True
@@ -282,6 +336,11 @@ def main(argv=None):
 
     commands.add_parser('fingerprint')
 
+    activities = commands.add_parser('activities')
+    activities.add_argument('--seeds', type=int, default=16)
+    activities.add_argument('--christmas', action='store_true')
+    activities.add_argument('--jobs', type=int, default=4)
+
     compare = commands.add_parser('compare')
     compare.add_argument('files', nargs='+')
 
@@ -301,6 +360,9 @@ def main(argv=None):
         print('\n'.join(story(args.minutes, args.christmas, args.scenario)))
     elif args.command == 'fingerprint':
         print(fingerprint())
+    elif args.command == 'activities':
+        result = measure_worlds(range(1, args.seeds + 1), christmas=args.christmas, jobs=args.jobs)
+        print(share_table([('christmas' if args.christmas else 'ordinary', result['shares'])]))
     elif args.command == 'compare':
         print(table([(Path(name).stem, json.loads(Path(name).read_text())['totals']) for name in args.files]))
     elif args.command == 'reference':

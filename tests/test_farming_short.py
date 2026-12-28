@@ -98,5 +98,23 @@ class RulersTest(unittest.TestCase):
         self.assertTrue(self.ruler._plant(self.world))
 
 
+class OtherRulersTest(unittest.TestCase):
+    def setUp(self):
+        self.world = World(60, 40, seed=1)
+        self.ruler = add_human(self.world, 30, 20)
+        self.territory = self.world.territories.claim(self.ruler.id, Item.WOOD, (30, 20))
+        self.territory.store.add(Item.WHEAT, 40)
+
+    def test_a_ruler_of_something_else_buys_its_wheat_instead(self):
+        self.ruler.inventory.add(Item.WHEAT, 4)
+
+        self.assertFalse(self.ruler._plant(self.world))
+
+    def test_nor_do_its_workers_plant(self):
+        worker = add_human(self.world, 31, 20, employer=self.ruler.id)
+
+        self.assertFalse(worker._plant(self.world))
+
+
 if __name__ == '__main__':
     unittest.main()

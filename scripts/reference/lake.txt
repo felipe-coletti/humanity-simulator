@@ -1,75 +1,19 @@
 2:41 #3 claimed land for wood.
 3:04 First armed guard: #12, for ruler #3.
-3:14 #5 claimed land for water.
-4:53 First trade, for wheat.
-5:29 Ruler #3 built its store.
-33:06 #1 is pregnant by #11.
-35:06 #13 was born to #1 and #11.
-41:23 First worker: #2 works for ruler #5 in exchange for food.
-56:37 #1 is pregnant by #13.
-57:39 #5 is pregnant by #2.
-58:37 #14 was born to #1 and #13.
-59:39 #15 was born to #5 and #2.
-1:04:45 A ruler bought arms for the first time: ruler #5.
-1:08:06 #5 is pregnant by #2.
-1:10:06 #16 was born to #5 and #2.
-1:10:50 #12 is pregnant by #11.
-1:12:50 #17 was born to #12 and #11.
-1:15:10 First sale on credit, to #16.
-1:16:55 #15 is pregnant by #2.
-1:18:15 First debt collected by force, from #16.
-1:18:17 #3 is pregnant by #11.
-1:18:55 #18 was born to #15 and #2.
-1:20:17 #19 was born to #3 and #11.
-1:26:29 #1 is pregnant by #13.
-1:27:48 #14 is pregnant by #11.
-1:28:29 #20 was born to #1 and #13.
-1:29:48 #21 was born to #14 and #11.
-1:30:13 #15 is pregnant by #2.
-1:31:28 #5 is pregnant by #2.
-1:32:13 #22 was born to #15 and #2.
-1:33:07 First rule broken, by #18 (secret buy).
-1:33:07 First secret purchase at a store, by #18.
-1:33:28 #23 was born to #5 and #2.
-1:33:46 First worker caught: #18, by ruler #5.
-1:36:04 #14 is pregnant by #11.
-1:36:41 #15 challenged #5.
-1:36:41 #15 took the land of ruler #5.
-1:36:41 First death: #5.
-1:37:29 #2 challenged ruler #1.
-1:37:56 #1 is pregnant by #13.
-1:38:04 #24 was born to #14 and #11.
-1:39:53 #19 is pregnant by #21.
-1:39:56 #25 was born to #1 and #13.
-1:41:45 #12 is pregnant by #22.
-1:41:53 #26 was born to #19 and #21.
-1:42:11 #16 challenged ruler #15.
-1:42:59 #3 is pregnant by #17.
-1:43:45 #27 was born to #12 and #22.
-1:43:54 #18 is pregnant by #24.
-1:44:59 #28 was born to #3 and #17.
-1:45:28 #14 is pregnant by #21.
-1:45:44 #20 is pregnant by #17.
-1:45:54 #29 was born to #18 and #24.
-1:45:59 #1 is pregnant by #22.
-1:47:28 #30 was born to #14 and #21.
-1:47:44 #31 was born to #20 and #17.
-1:47:59 #32 was born to #1 and #22.
-1:48:56 #19 is pregnant by #11.
-1:50:56 #33 was born to #19 and #11.
-1:51:41 #15 is pregnant by #11.
-1:53:35 #12 challenged #15.
-1:53:35 #12 took the land of ruler #15.
-1:54:19 #20 is pregnant by #21.
-1:54:54 #27 challenged ruler #3.
-1:54:54 Ruler #3 bought #19 from #1.
-1:54:55 Ruler #12 died.
-1:55:25 #26 is pregnant by #17.
-1:55:50 #3 is pregnant by #17.
-1:56:19 #34 was born to #20 and #21.
-1:57:25 #35 was born to #26 and #17.
-1:57:29 #14 is pregnant by #21.
-1:57:50 #36 was born to #3 and #17.
-1:58:06 #18 is pregnant by #21.
-1:59:29 #37 was born to #14 and #21.
-alive #1 #3 #13 #14 #17 #18 #19 #21 #29 #37
+3:12 #5 claimed land for stone.
+4:52 First trade, for wheat.
+5:30 Ruler #3 built its store.
+7:23 Ruler #5 planted its own wheat: ruler #1, who claimed the wheat, now trades only bread.
+13:36 Ruler #5 built its store.
+1:21:55 Ruler #1 built its store.
+1:27:44 #3 is pregnant by #2.
+1:29:44 #13 was born to #3 and #2.
+1:32:55 First sale on credit, to #2.
+1:35:08 #13 is pregnant by #11.
+1:36:04 First debt collected by force, from #2.
+1:37:08 #14 was born to #13 and #11.
+1:42:45 #5 is pregnant by #11.
+1:44:45 #15 was born to #5 and #11.
+1:56:40 #1 is pregnant by #2.
+1:58:40 #16 was born to #1 and #2.
+alive #1 #2 #3 #5 #11 #12 #13 #14 #15 #16

@@ -290,13 +290,11 @@ class Ruling:
 
     def _plant(self, world):
         '''
-        Wheat is planted where it runs short: by the ruler of wheat, its
-        workers and the free, wherever they farm (see _farm), when the
-        wheat plants they know there are fewer than PLANTS_PER_MOUTH for
-        each one they feed (see _mouths). A ruler of something else, and
-        its workers, plant none for that: the ruler buys its wheat. Only
-        while someone rules wheat does such a ruler plant in its land,
-        whatever there is. It plants on graves first (wheat grows
+        Wheat is planted where it runs short: by anyone, wherever it farms
+        (see _farm), when the wheat plants it knows there are fewer than
+        PLANTS_PER_MOUTH for each one it feeds (see _mouths). A ruler with
+        no wheat in its land, while another's land has some, plants in its
+        own whatever there is. It plants on graves first (wheat grows
         faster there), with the wheat it can spare: beyond its own
         reserve, or beyond what the store keeps.
         '''
@@ -304,7 +302,7 @@ class Ruling:
         own = self._own_territory(world)
         reacting = own is not None and Item.WHEAT not in own.items and world.territories.ruled(Item.WHEAT)
 
-        if not reacting and not (self._grows_wheat(territory) and self._wheat_short(world, within)):
+        if not reacting and not self._wheat_short(world, within):
             return False
 
         field = sum(
@@ -368,13 +366,6 @@ class Ruling:
             self._arrive(world)
 
         return True
-
-    @staticmethod
-    def _grows_wheat(territory):
-        '''
-        Whether the land it farms is for wheat: the free farm none.
-        '''
-        return territory is None or Item.WHEAT in territory.items
 
     def _farm(self, world):
         '''

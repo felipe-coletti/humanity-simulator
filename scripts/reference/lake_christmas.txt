@@ -1,15 +1,11 @@
 5:02 #3 claimed land for wood.
 5:24 First armed guard: #12, for ruler #3.
 5:51 First trade, for wheat.
-6:23 #5 claimed land for water.
-9:46 Ruler #3 built its store.
-10:52 Ruler #1 built its store.
-15:36 Ruler #5 built its store.
-1:06:56 #12 is pregnant by #11.
-1:08:56 #13 was born to #12 and #11.
-1:30:33 #3 is pregnant by #2.
-1:32:33 #14 was born to #3 and #2.
-1:36:34 First help: #12 gave water to #3.
-1:37:57 First sale on credit, to #14.
-1:38:06 A ruler bought arms for the first time: ruler #3.
-alive #1 #2 #3 #5 #11 #12 #13 #14
+6:23 #5 claimed land for stone.
+8:39 Ruler #3 built its store.
+11:08 Ruler #1 built its store.
+16:30 Ruler #5 built its store.
+1:13:43 #12 is pregnant by #11.
+1:15:43 #13 was born to #12 and #11.
+1:58:15 #3 is pregnant by #2.
+alive #1 #2 #3 #5 #11 #12 #13

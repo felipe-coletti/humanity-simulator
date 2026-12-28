@@ -105,16 +105,17 @@ class OtherRulersTest(unittest.TestCase):
         self.territory = self.world.territories.claim(self.ruler.id, Item.WOOD, (30, 20))
         self.territory.store.add(Item.WHEAT, 40)
 
-    def test_a_ruler_of_something_else_buys_its_wheat_instead(self):
+    def test_a_ruler_of_something_else_plants_its_wheat_too(self):
         self.ruler.inventory.add(Item.WHEAT, 4)
 
-        self.assertFalse(self.ruler._plant(self.world))
+        self.assertTrue(self.ruler._plant(self.world))
+        self.assertIn(planted(self.world)[0], self.territory.tiles)
 
-    def test_nor_do_its_workers_plant(self):
+    def test_and_so_do_its_workers(self):
         worker = add_human(self.world, 31, 20, employer=self.ruler.id)
 
-        self.assertFalse(worker._plant(self.world))
-
+        self.assertTrue(worker._plant(self.world))
+        self.assertEqual(self.territory.store.count(Item.WHEAT), 39)
 
 if __name__ == '__main__':
     unittest.main()

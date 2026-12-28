@@ -123,6 +123,7 @@ class Actions:
         self.goal = Goal.GATHER
         self.target_item = item
         self.path = path
+        self.gather_from = (path[-1] if path else self.tile) if item in NOURISHMENT else None
 
         # Already there.
         if not path:

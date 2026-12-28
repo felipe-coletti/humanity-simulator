@@ -129,6 +129,13 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
     from_grave: bool = False
     looked_from: tuple | None = None
     home: tuple | None = None
+    # Where it was last well fed, since when it is away from home, where
+    # what it went to gather for food or water lies, and how scarce they
+    # are at home (see knowledge._settle and _leave_home).
+    fed_at: tuple | None = None
+    away_since: float | None = None
+    gather_from: tuple | None = None
+    scarcity: float = 0.0
 
     # A worker who accepted keep knew the store could run short: the
     # first time it has to pay for its own food or water, until the
@@ -368,6 +375,8 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
             return
 
         self._look(world)
+        self._leave_home(dt, world)
+        self._settle(world)
 
         if self.child:
             from simulation.agents.family import feed

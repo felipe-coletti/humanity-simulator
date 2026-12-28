@@ -418,6 +418,10 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
         self.work_time = 0.0
 
     def _decide(self, world):
+        '''
+        Takes the first step of DECISIONS that it sets out on; with none,
+        it wanders. A child only follows whoever raises it.
+        '''
         self.paying = False
         self.stealing = False
         self.from_grave = False
@@ -426,81 +430,64 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
             self._be_child(world)
             return
 
-        if self._accept_offer(world):
-            return
-
-        # Hands full with a store's goods among them: those go first, to
-        # make room.
-        if self.load.total and self.inventory.space == 0 and self._haul(world, now=True):
-            return
-
-        for attribute in self._missing_needs():
-            if self._provide(attribute, world, urgent=True):
+        for name, step in DECISIONS:
+            if step(self, world):
                 return
 
-        if self.inventory.space > 0:
-            for attribute, amount in RESERVE.items():
-                if self._supply(attribute) < amount and self._provide(attribute, world):
-                    return
+        self._wander(world)
 
-        if self._share(world):
-            return
+    def _provide_urgent(self, world):
+        return any(self._provide(attribute, world, urgent=True) for attribute in self._missing_needs())
 
-        if self._defy(world):
-            return
+    def _keep_reserve(self, world):
+        if self.inventory.space <= 0:
+            return False
 
-        if self._raise_as_guard(world):
-            return
+        return any(
+            self._supply(attribute) < amount and self._provide(attribute, world)
+            for attribute, amount in RESERVE.items()
+        )
 
-        if self._escort(world):
-            return
-
-        if self._go_collect(world):
-            return
-
-        if self._arm_guard(world):
-            return
-
-        if self._bake_for_store(world):
-            return
-
-        # What it carries for a store goes there once it is enough.
-        if self._haul(world):
-            return
-
-        if self._work(world):
-            return
-
-        if self._raise_institution(world):
-            return
-
-        if self._gather_keep(self._own_territory(world), world):
-            return
-
-        if self._restock(world):
-            return
-
-        if self._build(world):
-            return
-
-        # Nothing more to gather for it: what it carries goes now.
-        if self._haul(world, now=True):
-            return
-
-        if self._plant(world):
-            return
-
+    def _make_bread(self, world):
         # Bread feeds more than raw wheat, so wheat becomes bread as long
         # as at least one water is left afterwards.
         if can_craft(self.inventory, Item.BREAD) and self.inventory.count(Item.WATER) > 1:
             self.start_crafting(Item.BREAD)
-            return
+            return True
 
-        if self._pursue_ambition(world):
-            return
+        return False
 
-        self._wander(world)
 
+# What a grown human weighs when it decides, in order: the first it sets
+# out on is what it does. Each step is (what it is, the step), the step
+# returning whether it set out.
+DECISIONS = (
+    ('accept an offer of work', lambda human, world: human._accept_offer(world)),
+    # Hands full with a store's goods among them: those go first, to make
+    # room.
+    ('make room: carry a full load to its store', lambda human, world: bool(human.load.total) and human.inventory.space == 0 and human._haul(world, now=True)),
+    ('provide for an urgent need', Human._provide_urgent),
+    ('keep the reserve of food and water', Human._keep_reserve),
+    ('give to someone in need', lambda human, world: human._share(world)),
+    ('defy its ruler', lambda human, world: human._defy(world)),
+    ('rise as a guard', lambda human, world: human._raise_as_guard(world)),
+    ('escort its ruler', lambda human, world: human._escort(world)),
+    ('collect a debt', lambda human, world: human._go_collect(world)),
+    ('arm a guard', lambda human, world: human._arm_guard(world)),
+    ('bake bread for its store', lambda human, world: human._bake_for_store(world)),
+    # What it carries for a store goes there once it is enough.
+    ('carry a load to its store', lambda human, world: human._haul(world)),
+    ('work for its ruler', lambda human, world: human._work(world)),
+    ('raise the institution', lambda human, world: human._raise_institution(world)),
+    ('gather the keep its store lacks', lambda human, world: human._gather_keep(human._own_territory(world), world)),
+    ('restock its store', lambda human, world: human._restock(world)),
+    ('build its store', lambda human, world: human._build(world)),
+    # Nothing more to gather for it: what it carries goes now.
+    ('carry what it has to its store', lambda human, world: human._haul(world, now=True)),
+    ('plant wheat', lambda human, world: human._plant(world)),
+    ('make bread', Human._make_bread),
+    ('pursue its ambition', lambda human, world: human._pursue_ambition(world)),
+)
 
 def spawn_humans(world, count):
     '''

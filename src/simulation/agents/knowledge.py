@@ -200,6 +200,11 @@ class Knowledge:
                 self.away_since = world.time
                 return
 
+        # Freed again without a home, the time without one starts now.
+        elif self.away_since is None:
+            self.away_since = world.time
+            return
+
         if self.away_since is not None and world.time - self.away_since >= HOME_AFTER and self.fed_at is not None:
             self.home = self.fed_at
             self.away_since = None

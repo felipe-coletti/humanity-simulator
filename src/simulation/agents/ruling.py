@@ -398,7 +398,7 @@ class Ruling:
             if ruler is not None and ruler.employer is None:
                 return ruler._mouths(world)
 
-        children = sum(1 for human in world.humans if human.alive and human.child and human.raised_by == self.id)
+        children = len(self._children(world))
         workers = sum(1 for human in world.humans if human.alive and human.employer == self.id)
 
         return 1 + children + workers

@@ -146,8 +146,8 @@ def measure_world(seed, minutes=60, christmas=False):
 def death(world, human):
     '''
     What a death was: of hunger or thirst when it ran out, otherwise in
-    a conflict; at what age and time, and whether the human was free and
-    without a home.
+    a conflict; when, whether it was a child, and whether the human was
+    free and without a home.
     '''
     if human.hydration <= 0:
         cause = 'thirst'

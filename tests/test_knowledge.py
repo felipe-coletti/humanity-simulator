@@ -228,6 +228,17 @@ class HomeTest(unittest.TestCase):
 
         self.assertEqual(human.home, (10, 10))
 
+    def test_freed_without_a_home_it_settles_again(self):
+        human = add_human(self.world, 40, 20, satiety=90, hydration=90)
+        human._settle(self.world)
+        human.home = None
+        human.away_since = None
+        human._settle(self.world)
+        self.world.time += HOME_AFTER
+        human._settle(self.world)
+
+        self.assertEqual(human.home, (40, 20))
+
     def far_gatherer(self):
         human = add_human(self.world, 40, 20)
         human._look(self.world)

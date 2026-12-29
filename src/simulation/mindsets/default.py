@@ -75,3 +75,10 @@ class Default:
         Whether it makes fertilizer from flowers and plants with it.
         '''
         return True
+
+    def eats_past_full(self, world, human):
+        '''
+        Whether, carrying more food or water than its reserve, it eats
+        or drinks it until full, what goes past 100 lost.
+        '''
+        return True

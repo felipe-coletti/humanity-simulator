@@ -8,7 +8,7 @@ its reserve may go and give them a unit.
 '''
 
 from simulation.mindsets import decide
-from simulation.agents.common import FOODS, RESERVE, WALK_SPEED, Goal
+from simulation.agents.common import FOODS, FULL, RESERVE, WALK_SPEED, Goal
 from simulation.world.events import Kind
 from simulation.world.pathfinding import find_path
 
@@ -24,11 +24,66 @@ CHILD_PACE = 2.0
 
 
 class Caring:
+    def _children(self, world):
+        '''
+        The children it raises, on any day.
+        '''
+        if world is None:
+            return []
+
+        return [h for h in world.humans if h.alive and h.child and h.raised_by == self.id]
+
+    def _reserve(self, attribute, world=None):
+        '''
+        Units it keeps for a need: its own reserve and one more for each
+        child it raises, who eats and drinks from what it carries.
+        '''
+        return RESERVE[attribute] + len(self._children(world))
+
+    def _go_to_hungry_child(self, world):
+        '''
+        On Christmas, a child it raises out of reach, hungry or thirsty,
+        brings it back with what the child lacks.
+        '''
+        if not decide(world, self, 'cares_for_children'):
+            return False
+
+        for child in self._children(world):
+            if max(abs(child.tile[0] - self.tile[0]), abs(child.tile[1] - self.tile[1])) <= CHILD_REACH:
+                continue
+
+            for attribute, goods in FOODS.items():
+                if getattr(child, attribute) > FULL / 2:
+                    continue
+
+                good = next((good for good in goods if self.inventory.has(good)), None)
+
+                if good is None:
+                    continue
+
+                cx, cy = child.tile
+                path = find_path(world, self.tile, lambda x, y: abs(x - cx) <= 1 and abs(y - cy) <= 1)
+
+                if path is None:
+                    continue
+
+                self.goal = Goal.SHARE
+                self.target_item = good
+                self.share_with = child.id
+                self.path = path
+
+                if not path:
+                    self._give(world)
+
+                return True
+
+        return False
+
     def _raised_children(self, world):
         if world is None or not decide(world, self, 'cares_for_children'):
             return []
 
-        return [h for h in world.humans if h.alive and h.child and h.raised_by == self.id]
+        return self._children(world)
 
     def _waits_for_child(self, dt, world):
         '''
@@ -92,7 +147,7 @@ class Caring:
                 if key in self.share_drawn or not self._sees(*other.tile):
                     continue
 
-                if self._supply(attribute) <= RESERVE[attribute]:
+                if self._supply(attribute) <= self._reserve(attribute, world):
                     continue
 
                 self.share_drawn.add(key)

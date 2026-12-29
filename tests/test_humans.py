@@ -179,7 +179,7 @@ class HumanTest(unittest.TestCase):
     def test_same_seed_same_story(self):
         def story(seed):
             world = generate_world(40, 30, seed=seed, humans=6)
-            run(world, 30)
+            run(world, 20 * 60)
 
             return [(h.x, h.y, h.satiety, h.hydration, h.alive, h.inventory) for h in world.humans]
 

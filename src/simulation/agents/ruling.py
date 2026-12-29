@@ -14,7 +14,6 @@ from simulation.world.farming import can_plant, plant
 from simulation.world.pathfinding import find_path
 from simulation.world.resources import ResourceKind
 from simulation.agents.common import (
-    RESERVE,
     SEED_REACH,
     ARMS,
     ESCORT_DISTANCE,
@@ -311,7 +310,7 @@ class Ruling:
         )
 
         has_seed = self.seeds > 0 and self.inventory.has(Item.WHEAT)
-        has_spare = self.inventory.has(Item.WHEAT) and self._supply('satiety') > RESERVE['satiety']
+        has_spare = self.inventory.has(Item.WHEAT) and self._supply('satiety') > self._reserve('satiety', world)
 
         if not has_seed and not has_spare:
             if territory is None or self.inventory.space <= 0:
@@ -522,7 +521,7 @@ class Ruling:
         wheat beyond their food reserve, and, for wheat from the
         reserve, only a food that feeds more than wheat.
         '''
-        if seller.spare_wheat() > 0:
+        if seller.spare_wheat(world) > 0:
             return choose_payment(world, self.inventory, value(world, Item.WHEAT), exclude=(Item.WHEAT,))
 
         if not seller.inventory.has(Item.WHEAT):
@@ -532,11 +531,11 @@ class Ruling:
 
         return {food: 1} if food is not None else None
 
-    def spare_wheat(self):
+    def spare_wheat(self, world=None):
         '''
         Wheat beyond the food reserve: what a free human sells as seed.
         '''
-        return min(self.inventory.count(Item.WHEAT), self._supply('satiety') - RESERVE['satiety'])
+        return min(self.inventory.count(Item.WHEAT), self._supply('satiety') - self._reserve('satiety', world))
 
     def plant_wheat(self, world):
         '''

@@ -62,5 +62,9 @@ class Christmas:
         # Wheat can always be planted without them.
         return False
 
+    def eats_past_full(self, world, human):
+        # Only what fits: nothing is wasted.
+        return False
+
 
 CHRISTMAS = Christmas()

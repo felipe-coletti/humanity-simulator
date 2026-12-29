@@ -384,7 +384,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
 
         self._tend_store(world)
         self._feed_children(world)
-        self._consume()
+        self._consume(world)
 
         if self.working:
             self.work_time -= dt
@@ -453,8 +453,8 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
             return False
 
         return any(
-            self._supply(attribute) < amount and self._provide(attribute, world)
-            for attribute, amount in RESERVE.items()
+            self._supply(attribute) < self._reserve(attribute, world) and self._provide(attribute, world)
+            for attribute in RESERVE
         )
 
     def _make_bread(self, world):
@@ -477,6 +477,7 @@ DECISIONS = (
     ('make room: carry a full load to its store', lambda human, world: bool(human.load.total) and human.inventory.space == 0 and human._haul(world, now=True)),
     ('provide for an urgent need', Human._provide_urgent),
     ('keep the reserve of food and water', Human._keep_reserve),
+    ('go back to a hungry child', lambda human, world: human._go_to_hungry_child(world)),
     ('give to someone in need', lambda human, world: human._share(world)),
     ('defy its ruler', lambda human, world: human._defy(world)),
     ('rise as a guard', lambda human, world: human._raise_as_guard(world)),

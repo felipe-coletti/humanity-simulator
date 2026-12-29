@@ -7,5 +7,6 @@
 16:30 Ruler #5 built its store.
 1:13:43 #12 is pregnant by #11.
 1:15:43 #13 was born to #12 and #11.
-1:58:15 #3 is pregnant by #2.
-alive #1 #2 #3 #5 #11 #12 #13
+1:49:02 #1 is pregnant by #13.
+1:51:02 #14 was born to #1 and #13.
+alive #1 #2 #3 #5 #11 #12 #13 #14

@@ -10,7 +10,6 @@ from simulation.world.pathfinding import find_path
 from simulation.mindsets import decide
 from simulation.agents.common import (
     FOODS,
-    RESERVE,
     SOURCES,
     RULER_CARRY,
     HARDSHIP_LIMIT,
@@ -41,7 +40,7 @@ class Labor:
 
         return world.territories.of(self.employer)
 
-    def _take_from(self, store):
+    def _take_from(self, store, world=None):
         '''
         Takes from a store the food and water missing for the reserve.
         Returns how much it took.
@@ -50,7 +49,7 @@ class Labor:
 
         for attribute, goods in FOODS.items():
             for good in goods:
-                while self._supply(attribute) < RESERVE[attribute] and self.inventory.space > 0 and store.remove(good):
+                while self._supply(attribute) < self._reserve(attribute, world) and self.inventory.space > 0 and store.remove(good):
                     self.inventory.add(good, 1)
                     taken += 1
 
@@ -68,7 +67,7 @@ class Labor:
 
         if employer_territory is not None and self.tile in employer_territory.tiles:
             # Kept again, the first shortage has passed.
-            if self._take_from(employer_territory.store) and self.in_grace:
+            if self._take_from(employer_territory.store, world) and self.in_grace:
                 self.grace = None
                 self.in_grace = False
 
@@ -80,7 +79,7 @@ class Labor:
 
         territory = self._own_territory(world)
         store = territory.store
-        self._take_from(store)
+        self._take_from(store, world)
 
         # Wood carried beyond what it pays with goes to the building.
         spare = self.inventory.count(Item.WOOD) - RULER_CARRY
@@ -89,7 +88,7 @@ class Labor:
             self.inventory.remove(Item.WOOD, bring_wood(world, territory, spare))
 
         for item in territory.items:
-            self._carry_to_store(item, store, room(territory))
+            self._carry_to_store(item, store, room(territory), world=world)
 
         if decide(world, self, 'leaves_surplus'):
             self._leave_surplus(territory, world)
@@ -101,7 +100,7 @@ class Labor:
         '''
         for item, _ in self.inventory.items():
             if item not in territory.items and not self._holds_back(item, territory, world):
-                self._carry_to_store(item, territory.store, room(territory), take=False)
+                self._carry_to_store(item, territory.store, room(territory), take=False, world=world)
 
     @staticmethod
     def _holds_back(item, territory, world):
@@ -114,7 +113,7 @@ class Labor:
 
         return item is Item.WHEAT and Item.WHEAT not in territory.items and world.territories.ruled(Item.WHEAT)
 
-    def _carry_to_store(self, item, store, space=float('inf'), take=True):
+    def _carry_to_store(self, item, store, space=float('inf'), take=True, world=None):
         # Stone and wood are carried to trade. Food and water are kept up
         # to the reserve, counting the other goods that do the same job.
         attribute = next((a for a, goods in FOODS.items() if item in goods), None)
@@ -123,7 +122,7 @@ class Labor:
             carry = RULER_CARRY
         else:
             others = self._supply(attribute) - self.inventory.count(item)
-            carry = max(0, RESERVE[attribute] - others)
+            carry = max(0, self._reserve(attribute, world) - others)
 
         # What it set aside to pay with stays with it too.
         carry += self.set_aside.get(item, 0)
@@ -484,8 +483,8 @@ class Labor:
         self.hardship = 0.0
         self.grace = territory.owner
         self.in_grace = False
-        self._take_from(territory.store)
-        self._consume()
+        self._take_from(territory.store, world)
+        self._consume(world)
 
 
 def by_need(world, territory):

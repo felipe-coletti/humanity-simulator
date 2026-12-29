@@ -13,7 +13,6 @@ from simulation.world.crafting import RECIPES
 from simulation.world.gathering import GATHER_SECONDS, YIELD
 from simulation.agents.common import (
     FOODS,
-    RESERVE,
     EARN_ORDER,
     FAILED_PAYMENT,
     Goal,
@@ -179,7 +178,7 @@ class Trading:
         bought = 0
 
         # Buys up to the reserve, while it can pay and the store has some.
-        while self._supply(attribute) < RESERVE[attribute]:
+        while self._supply(attribute) < self._reserve(attribute, world):
             good = next((g for g in FOODS[attribute] if territory.store.has(g) and tradable(world, g)), None)
 
             # Paying for food with food, or water with water, gains nothing.

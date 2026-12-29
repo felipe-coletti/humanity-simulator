@@ -102,7 +102,7 @@ class AllianceTest(unittest.TestCase):
 
         self.assertIn(Item.WOOD, self.west.items)
         self.assertNotIn(Item.WOOD, self.west.claimed)
-        self.assertEqual(self.world.territories.ruled(Item.WOOD), 0)
+        self.assertEqual(self.world.territories.ruled(Item.WOOD), 1)
 
     def test_rulers_whose_heirs_are_of_one_line_are_allies(self):
         # The heir's own child becomes another ruler's heir.

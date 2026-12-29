@@ -23,7 +23,7 @@ LIMIT = 10
 # Raised whenever the state of a world changes shape, so older saves are
 # told apart instead of opening wrong. tests/test_save_shape.py fails
 # when the shape changes and this does not: see scripts/save_shape.py.
-SAVE_VERSION = 5
+SAVE_VERSION = 6
 
 APP_NAME = 'humanity-simulator'
 

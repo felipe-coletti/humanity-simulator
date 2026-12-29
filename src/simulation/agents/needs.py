@@ -15,6 +15,8 @@ from simulation.agents.common import (
     Goal,
 )
 from simulation.humanity.economy import Item
+from simulation.humanity.economy.barter import tradable
+from simulation.humanity.economy.prices import dear, value
 from simulation.humanity.territory import may_gather
 from simulation.world import gathering
 from simulation.world.pathfinding import find_path
@@ -39,20 +41,66 @@ class Needs:
             if restores == attribute
         )
 
-    def _consume(self):
+    def _consume(self, world=None):
         '''
         Eats or drinks one unit of whatever is low and in the inventory,
-        preferring the most nourishing item.
+        preferring the most nourishing item. Carrying more than its
+        reserve, it eats and drinks what is beyond it until full: past
+        100, the rest lost, or only what fits, as its mindset has it. It
+        keeps what it has to pay: while it gets the means to buy
+        something, or is on the way to, it eats nothing beyond its
+        reserve; owing a store, only while what is left still covers the
+        debt, unless it defies. Nor does it eat the wheat it is taking to
+        plant. What it carries for a store is apart (see load). While an
+        item is dear, it keeps its surplus to sell instead, if it may
+        sell it: after the bread monopoly, rulers and their workers sell
+        wheat only by defying.
         '''
+        keeping = (
+            self.paying
+            or self.goal in (Goal.PLANT, Goal.TRADE, Goal.SEEDS, Goal.ARM, Goal.SMUGGLE)
+            or self.fetch_payment is not None
+        )
+        owed = 0.0 if world is None or self.defiant else self._owed(world)
+
         consumed = set()
 
-        for item, (attribute, _) in NOURISHMENT.items():
+        for item, (attribute, amount) in NOURISHMENT.items():
             if attribute in consumed:
                 continue
 
-            if getattr(self, attribute) <= SEEK_THRESHOLD and self.inventory.remove(item):
+            level = getattr(self, attribute)
+            low = level <= SEEK_THRESHOLD
+            spare = (
+                world is not None
+                and not keeping
+                and not self.set_aside.get(item)
+                and level < FULL
+                and self._supply(attribute) > self._reserve(attribute, world)
+                and not (dear(world, item) and (tradable(world, item, self._free(world)) or self.defiant))
+                and (not owed or self._worth(world) - value(world, item) >= owed)
+                and (level + amount <= FULL or decide(world, self, 'eats_past_full'))
+            )
+
+            if (low or spare) and self.inventory.remove(item):
                 self._restore(item)
                 consumed.add(attribute)
+
+    def _owed(self, world):
+        '''
+        What it owes the stores, or the institution once it holds the
+        credit.
+        '''
+        if world.financial is not None:
+            return max(0.0, -world.accounts.get(self.id, 0.0))
+
+        return sum(max(0.0, -territory.ledger.get(self.id, 0.0)) for territory in world.territories)
+
+    def _worth(self, world):
+        '''
+        What what it carries would pay, at today's prices.
+        '''
+        return sum(units * value(world, item) for item, units in self.inventory.items() if tradable(world, item, self._free(world)))
 
     def _restore(self, item):
         attribute, amount = NOURISHMENT[item]

@@ -22,7 +22,6 @@ from simulation.agents.common import (
     ARRIVAL_SPARE,
     NOURISHMENT,
     SOURCES,
-    RESERVE,
     ARMS,
     WALK_SPEED,
     REST_SECONDS,
@@ -123,6 +122,7 @@ class Actions:
         self.goal = Goal.GATHER
         self.target_item = item
         self.path = path
+        self.gather_from = (path[-1] if path else self.tile) if item in NOURISHMENT else None
 
         # Already there.
         if not path:
@@ -349,7 +349,7 @@ class Actions:
         self._consume()
 
         # Water does not run out: keep filling up while there is room.
-        wants_more = item is Item.WATER and self.inventory.count(item) < RESERVE['hydration']
+        wants_more = item is Item.WATER and self.inventory.count(item) < self._reserve('hydration', world)
 
         if added and wants_more and not self.from_grave and self.inventory.space > 0 and self._may_gather_at(world, x, y, item):
             self.work_time = GATHER_SECONDS[item]

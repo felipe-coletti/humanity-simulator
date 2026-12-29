@@ -169,7 +169,7 @@ class History:
 
         if kind is Kind.BREAD_MONOPOLY:
             # Those who claimed the wheat are the ones who try to keep it.
-            claimed = sorted(t.owner for t in world.territories if Item.WHEAT in t.claimed)
+            claimed = sorted(t.owner for t in world.territories if Item.WHEAT in t.items)
 
             if len(claimed) == 1:
                 text = '{who} planted its own wheat: ruler {names}, who claimed the wheat, now trades only bread.'

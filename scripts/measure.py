@@ -96,6 +96,8 @@ def measure_world(seed, minutes=60, christmas=False):
         actions.take = counted
 
     activities = Counter()
+    deaths = []
+    alive = {human.id for human in world.humans if human.alive}
 
     for _ in range(round(minutes * 60 / STEP)):
         world.advance(STEP)
@@ -103,6 +105,11 @@ def measure_world(seed, minutes=60, christmas=False):
         for human in world.humans:
             if human.alive and not human.child:
                 activities[activity(human)] += STEP
+            elif not human.alive and human.id in alive:
+                alive.discard(human.id)
+                deaths.append(death(world, human))
+
+        alive.update(human.id for human in world.humans if human.alive)
 
     if take is not None:
         actions.take = take
@@ -132,7 +139,50 @@ def measure_world(seed, minutes=60, christmas=False):
         'institution_built': first(Kind.INSTITUTION_BUILT),
         'bread_monopoly': first(Kind.BREAD_MONOPOLY),
         'activities': {name: round(seconds, 1) for name, seconds in sorted(activities.items())},
+        'death_list': deaths,
     }
+
+
+def death(world, human):
+    '''
+    What a death was: of hunger or thirst when it ran out, otherwise in
+    a conflict; when, whether it was a child, and whether the human was
+    free and without a home.
+    '''
+    if human.hydration <= 0:
+        cause = 'thirst'
+    elif human.satiety <= 0:
+        cause = 'hunger'
+    else:
+        cause = 'conflict'
+
+    return {
+        'time': round(world.time),
+        'cause': cause,
+        'child': human.child,
+        'free': human.employer is None and world.territories.of(human.id) is None,
+        'homeless': human.home is None,
+    }
+
+
+def death_table(columns):
+    '''
+    Deaths side by side by cause, children apart from grown humans, and
+    of the grown, how many were free and how many had no home.
+    '''
+    width = max(len(name) for name, _ in columns) + 2
+    rows = [' ' * 26 + ''.join(f'{name:>{width}}' for name, _ in columns)]
+    kinds = [('children, ' + cause, lambda d, c=cause: d['child'] and d['cause'] == c) for cause in ('hunger', 'thirst', 'conflict')]
+    kinds += [('grown, ' + cause, lambda d, c=cause: not d['child'] and d['cause'] == c) for cause in ('hunger', 'thirst', 'conflict')]
+    kinds += [
+        ('grown, free', lambda d: not d['child'] and d['free']),
+        ('grown, free and homeless', lambda d: not d['child'] and d['free'] and d['homeless']),
+    ]
+
+    for name, matches in kinds:
+        rows.append(f'{name:26}' + ''.join(f'{sum(map(matches, deaths)):>{width}}' for _, deaths in columns))
+
+    return '\n'.join(rows)
 
 
 def activity(human):
@@ -371,6 +421,8 @@ def main(argv=None):
         print(table([('christmas' if args.christmas else 'ordinary', result['totals'])]))
         print()
         print(spread(result['worlds']))
+        print()
+        print(death_table([('deaths', [d for world in result['worlds'] for d in world['death_list']])]))
 
         if args.save:
             Path(args.save).write_text(json.dumps(result, indent=1) + '\n')

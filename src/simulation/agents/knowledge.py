@@ -27,6 +27,19 @@ SIGHT_FRONT = 40
 SIGHT_SIDE = 20
 SIGHT_BACK = 10
 
+# Seconds in a row away from home after which a free human makes its
+# home where it was last well fed.
+HOME_AFTER = 300
+
+# Tiles from home within which food and water must be had for a free
+# human to stay home.
+HOME_REACH = SIGHT_SIDE
+
+# Scarcity at home is a moving average over SCARCITY_WINDOW seconds;
+# from SCARCITY_LIMIT on, home is unmarked.
+SCARCITY_WINDOW = 600
+SCARCITY_LIMIT = 0.35
+
 
 class Knowledge:
     def learn_map(self, world):
@@ -159,9 +172,70 @@ class Knowledge:
             or self._seen(world, *territory.door) or self._seen(world, *territory.center)
         ]
 
+    def _settle(self, world):
+        '''
+        For a free human, home is where it was born until it spends
+        HOME_AFTER seconds in a row farther than WANDER_DISTANCE from it,
+        or HOME_AFTER seconds without a home (see _leave_home): then home
+        becomes the last place it was well fed (satiety and hydration at
+        WELL_FED or more).
+        '''
+        from simulation.agents.family import WELL_FED
+
+        if self.satiety >= WELL_FED and self.hydration >= WELL_FED:
+            self.fed_at = self.tile
+
+        if not self._free(world):
+            self.away_since = None
+            return
+
+        if self.home is not None:
+            x, y = self.tile
+
+            if max(abs(x - self.home[0]), abs(y - self.home[1])) <= WANDER_DISTANCE:
+                self.away_since = None
+                return
+
+            if self.away_since is None:
+                self.away_since = world.time
+                return
+
+        # Freed again without a home, the time without one starts now.
+        elif self.away_since is None:
+            self.away_since = world.time
+            return
+
+        if self.away_since is not None and world.time - self.away_since >= HOME_AFTER and self.fed_at is not None:
+            self.home = self.fed_at
+            self.away_since = None
+
+    def _leave_home(self, dt, world):
+        '''
+        Scarcity: a moving average, over SCARCITY_WINDOW seconds, of the
+        time a free human spends going for food or water farther than
+        HOME_REACH from home. From SCARCITY_LIMIT on there is not enough
+        of it there, and home is no longer home. Until it has another, it
+        wanders around wherever it is.
+        '''
+        if self.home is None or not self._free(world):
+            return
+
+        far = (
+            self.goal is Goal.GATHER
+            and self.gather_from is not None
+            and max(abs(self.gather_from[0] - self.home[0]), abs(self.gather_from[1] - self.home[1])) > HOME_REACH
+        )
+        self.scarcity += (float(far) - self.scarcity) * min(1.0, dt / SCARCITY_WINDOW)
+
+        if self.scarcity >= SCARCITY_LIMIT:
+            self.home = None
+            self.away_since = world.time
+            self.scarcity = 0.0
+
     def _home_tile(self, world):
         '''
-        Where it lives: its ruler's store, its own, or where it was born.
+        Where it lives: its ruler's store, its own or, for one free of
+        both, its home (see _settle).
         '''
         for owner in (self.employer, self.id):
             territory = world.territories.of(owner) if owner is not None else None

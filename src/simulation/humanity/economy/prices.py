@@ -39,6 +39,24 @@ def value(world, item):
     return force_value(world, item)
 
 
+def base_value(item):
+    '''
+    What the item is worth when nothing makes it dear: a raw resource 1,
+    as one without a ruler or the most abundant, a product its inputs.
+    '''
+    if item in PRODUCTS:
+        return sum(base_value(input) for input in PRODUCTS[item])
+
+    return 1
+
+
+def dear(world, item):
+    '''
+    Whether today's price is above the item's base.
+    '''
+    return value(world, item) > base_value(item)
+
+
 def force_value(world, item):
     if item in PRODUCTS:
         return sum(force_value(world, input) for input in PRODUCTS[item])

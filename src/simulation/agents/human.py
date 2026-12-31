@@ -221,18 +221,30 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
 
     @property
     def tile(self):
+        '''
+        The tile it stands on.
+        '''
         return round(self.x), round(self.y)
 
     @property
     def restocking(self):
+        '''
+        Whether it is gathering for a store.
+        '''
         return self.deposit_to is not None
 
     @property
     def working(self):
+        '''
+        Whether it is in the middle of gathering or making something.
+        '''
         return self.work_time > 0
 
     @property
     def activity(self):
+        '''
+        What it is doing, in words.
+        '''
         return self.doing()
 
     def doing(self, world=None):
@@ -331,14 +343,23 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
 
     @property
     def armed(self):
+        '''
+        Whether it carries a spear.
+        '''
         return self.inventory.has(Item.SPEAR)
 
     @property
     def child(self):
+        '''
+        Whether it is still a child.
+        '''
         return self.grows_at is not None
 
     @property
     def pregnant(self):
+        '''
+        Whether it is pregnant.
+        '''
         return self.pregnant_by is not None
 
     @property
@@ -349,6 +370,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
         return self.employer is not None and self.armed
 
     def fighting_strength(self, armed=None):
+        '''
+        Its strength in a fight: its own, its spear and how fed it is.
+        '''
         armed = self.armed if armed is None else armed
         condition = 0.5 + 0.5 * min(self.satiety, self.hydration) / FULL
 
@@ -359,6 +383,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
         return self.strength * (SPEAR_BONUS if armed else 1) * condition
 
     def update(self, dt, world):
+        '''
+        Lives dt seconds: needs fall, it eats, works and decides.
+        '''
         if not self.alive:
             return
 
@@ -424,6 +451,9 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
                 self.set_aside = {}
 
     def die(self):
+        '''
+        Dies where it is.
+        '''
         self.alive = False
         self.path.clear()
         self.goal = Goal.REST

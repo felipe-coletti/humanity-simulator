@@ -25,6 +25,9 @@ SOURCES = {
 
 
 def can_gather(world, x, y, item):
+    '''
+    Whether the item can be gathered on the tile.
+    '''
     if item is Item.WATER:
         return world.in_bounds(x, y) and world.next_to_water(x, y)
 

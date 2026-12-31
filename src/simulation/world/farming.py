@@ -25,6 +25,9 @@ FLOWER_SPREAD = 0.1
 
 
 def can_plant(world, x, y):
+    '''
+    Whether wheat can be planted on the tile.
+    '''
     return (
         world.in_bounds(x, y)
         and world.terrain_at(x, y) in PLANTABLE

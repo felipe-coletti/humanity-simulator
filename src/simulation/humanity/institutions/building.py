@@ -75,6 +75,9 @@ def free(world, tile):
 
 
 def owes(world, ruler_id):
+    '''
+    What the ruler still owes toward the building.
+    '''
     institution = world.institution
 
     if institution is None or institution.built:
@@ -97,6 +100,9 @@ def deliver(world, ruler_id, units):
 
 
 def inherit_part(world, ruler_id, heir_id):
+    '''
+    Passes the ruler's part in the building to its heir.
+    '''
     institution = world.institution
 
     if institution is None or ruler_id not in institution.owed:
@@ -132,6 +138,9 @@ def settle(world):
 
 
 def build(world):
+    '''
+    Raises the building on a site near its pile.
+    '''
     institution = world.institution
     site = find_site(world, institution.pile)
 
@@ -146,6 +155,9 @@ def build(world):
 
 
 def find_site(world, near):
+    '''
+    The nearest place to build it, or None.
+    '''
     if near is None:
         return None
 

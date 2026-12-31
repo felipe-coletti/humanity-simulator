@@ -34,6 +34,10 @@ MILESTONES = (
 
 @dataclass(frozen=True)
 class Line:
+    '''
+    A line of the history: when, and what happened.
+    '''
+
     time: float
 
     # The text as a phrase, shown in the current language.
@@ -45,6 +49,9 @@ class Line:
 
     @property
     def text(self):
+        '''
+        The line in the current language.
+        '''
         text = render(self.phrase)
 
         return text[0].upper() + text[1:]
@@ -55,6 +62,9 @@ LABEL = re.compile(r'[#\w-]+')
 
 
 def clock(seconds):
+    '''
+    Seconds of the world as the history shows them.
+    '''
     seconds = int(seconds)
     hours, rest = divmod(seconds, 3600)
     minutes, seconds = divmod(rest, 60)
@@ -70,6 +80,10 @@ def feminine(world, id):
 
 
 class History:
+    '''
+    The story of a world, told from its events.
+    '''
+
     def __init__(self):
         # Oldest first.
         self.lines = []
@@ -93,6 +107,9 @@ class History:
         self._read = len(world.events)
 
     def tell(self, world, event):
+        '''
+        Tells an event, if it is worth telling.
+        '''
         kind, data = event.kind, event.data
 
         if kind in MILESTONES:

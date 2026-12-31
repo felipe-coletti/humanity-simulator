@@ -37,6 +37,9 @@ _MENU_MELODY = (
 
 
 def menu_phrase():
+    '''
+    The notes of the menu track.
+    '''
     notes = []
 
     for bar, chord in enumerate(_MENU_CHORDS):

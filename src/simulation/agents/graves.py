@@ -12,6 +12,10 @@ from simulation.world.pathfinding import find_path
 
 
 class Graves:
+    '''
+    Taking what lies in graves.
+    '''
+
     def _may_take_from(self, world, x, y, item, for_ruler=None, believed=True):
         '''
         Whether it may take the item from a grave there: as far as it

@@ -26,6 +26,9 @@ WORK_RATE = 8 / 60
 
 
 def beats(stronger, weaker, armed=None):
+    '''
+    Whether the first wins a fight against the second more often than not.
+    '''
     mine, theirs = stronger.fighting_strength(), weaker.fighting_strength(armed)
 
     return mine / (mine + theirs) > 0.5
@@ -61,6 +64,9 @@ def _books(world, territory):
 
 
 def balance(world, territory, human):
+    '''
+    What the human has with the store: owed when below zero.
+    '''
     return _books(world, territory)[0].get(human.id, 0.0)
 
 
@@ -153,6 +159,9 @@ def settle(world, territory, human, amount):
 
 
 def postpone(world, territory, human):
+    '''
+    Gives the human another term to pay.
+    '''
     _books(world, territory)[1][human.id] = world.time + DEBT_TERM
 
 
@@ -185,6 +194,9 @@ def accounts_at(world, territory):
 
 
 def debtors(world):
+    '''
+    The number of humans who owe.
+    '''
     if world.financial is not None:
         return sum(1 for owed in world.accounts.values() if owed < 0)
 

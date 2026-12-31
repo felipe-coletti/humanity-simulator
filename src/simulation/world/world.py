@@ -78,29 +78,50 @@ class World:
         self.grave_goods = {}
 
     def record(self, kind, **data):
+        '''
+        Records an event at the current time.
+        '''
         return self.events.record(self.time, kind, **data)
 
     def in_bounds(self, x, y):
+        '''
+        Whether the tile is inside the world.
+        '''
         return 0 <= x < self.width and 0 <= y < self.height
 
     def terrain_at(self, x, y):
+        '''
+        What the tile is made of.
+        '''
         return self.terrain[y][x]
 
     def set_terrain(self, x, y, terrain):
+        '''
+        Changes what the tile is made of.
+        '''
         self.terrain[y][x] = terrain
 
         if not terrain.walkable:
             self.resources.pop((x, y), None)
 
     def next_to_water(self, x, y):
+        '''
+        Whether the tile touches water.
+        '''
         return any(
             self.in_bounds(x + dx, y + dy) and self.terrain_at(x + dx, y + dy) is Terrain.WATER for dx, dy in NEIGHBORS
         )
 
     def resource_at(self, x, y):
+        '''
+        The resource on the tile, or None.
+        '''
         return self.resources.get((x, y))
 
     def can_place_resource(self, x, y):
+        '''
+        Whether a resource can be put on the tile.
+        '''
         return (
             self.in_bounds(x, y)
             and self.terrain_at(x, y).walkable
@@ -122,6 +143,9 @@ class World:
         return node
 
     def remove_resource(self, x, y):
+        '''
+        Takes the resource off the tile and returns it.
+        '''
         return self.resources.pop((x, y), None)
 
     def advance(self, seconds):
@@ -141,6 +165,9 @@ class World:
         return steps
 
     def update(self, dt):
+        '''
+        Advances everything in the world by dt seconds.
+        '''
         # Imported here: the world package must not import the economy
         # at load time.
         from simulation.agents.family import inherit
@@ -277,9 +304,15 @@ class World:
         return f'#{id}'
 
     def human(self, id):
+        '''
+        The human with that number.
+        '''
         return next(human for human in self.humans if human.id == id)
 
     def humans_at(self, x, y):
+        '''
+        The humans standing on the tile.
+        '''
         return [human for human in self.humans if human.tile == (x, y)]
 
 

@@ -283,6 +283,9 @@ class Sprites:
         return growth.stages if growth else 1
 
     def resource(self, node):
+        '''
+        The sprite of a resource at its stage.
+        '''
         return self.resources[node.kind][node.stage]
 
 

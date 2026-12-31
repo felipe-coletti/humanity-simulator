@@ -20,6 +20,10 @@ from simulation.world.pathfinding import find_path
 
 
 class Labor:
+    '''
+    Working for a ruler and keeping a store.
+    '''
+
     def _free(self, world):
         '''
         No territory and no employer: bound by no ruler's decisions.
@@ -504,4 +508,7 @@ def by_need(world, territory):
 
 
 def needed(world, territory):
+    '''
+    The resource the territory's store is shortest of.
+    '''
     return by_need(world, territory)[0]

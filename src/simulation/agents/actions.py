@@ -31,6 +31,10 @@ from simulation.world.terrain import Terrain
 
 
 class Actions:
+    '''
+    What a human does once it reaches where it was going.
+    '''
+
     def _be_child(self, world):
         '''
         A child follows whoever raises it. With no one, it gathers what

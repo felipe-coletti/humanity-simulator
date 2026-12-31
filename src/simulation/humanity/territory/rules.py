@@ -69,6 +69,9 @@ def attached_source(world, x, y, item, territory):
 
 
 def is_source(world, x, y, item):
+    '''
+    Whether the tile is a source of the item.
+    '''
     if item is Item.WATER:
         return world.next_to_water(x, y)
 

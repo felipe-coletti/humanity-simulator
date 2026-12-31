@@ -80,6 +80,9 @@ def _fed(human):
 
 
 def update(world, dt):
+    '''
+    Grows children, gives birth, draws conceptions and appoints heirs.
+    '''
     _grow(world)
     _give_birth(world)
     _mate(world, dt)
@@ -126,6 +129,9 @@ def kin(a, b):
 
 
 def raised(a, b):
+    '''
+    Whether one raised the other.
+    '''
     return a.raiser == b.id or b.raiser == a.id
 
 
@@ -373,6 +379,9 @@ def _grow(world):
 
 
 def heir_of(world, ruler):
+    '''
+    Its heir: the eldest son alive, or the eldest child.
+    '''
     children = [human for human in world.humans if human.alive and ruler.id in (human.mother, human.father)]
     sons = [child for child in children if child.sex is Sex.MALE]
 
@@ -380,6 +389,9 @@ def heir_of(world, ruler):
 
 
 def appoint_heirs(world):
+    '''
+    Names an heir for each living ruler.
+    '''
     for territory in world.territories:
         ruler = _get(world, territory.owner)
 

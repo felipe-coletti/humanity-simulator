@@ -102,6 +102,10 @@ REST_SECONDS = (0.5, 2.5)
 
 
 class Goal(Enum):
+    '''
+    What a human is doing or on its way to do.
+    '''
+
     REST = 'rest'
     WANDER = 'wander'
     GATHER = 'gather'
@@ -125,11 +129,19 @@ class Goal(Enum):
 
 
 class Sex(Enum):
+    '''
+    A human's sex.
+    '''
+
     FEMALE = 'female'
     MALE = 'male'
 
 
 class Facing(Enum):
+    '''
+    The direction a human faces, its sprite's row.
+    '''
+
     DOWN = 0
     LEFT = 1
     RIGHT = 2

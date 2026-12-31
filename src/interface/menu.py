@@ -42,6 +42,9 @@ BACK = {'continue': 'main', 'new': 'main', 'create': 'main', 'save': 'pause'}
 
 
 def clock(seconds):
+    '''
+    Seconds as hours, minutes and seconds.
+    '''
     seconds = int(seconds)
 
     return f'{seconds // 3600}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}'
@@ -102,6 +105,9 @@ class Menu:
         self.open(page)
 
     def open(self, page):
+        '''
+        Shows another page of the menu.
+        '''
         # Settings go back to wherever they were opened from.
         if page == 'settings':
             self.back['settings'] = self.page
@@ -121,6 +127,9 @@ class Menu:
 
     @property
     def items(self):
+        '''
+        The items of the page shown.
+        '''
         if self._items is None:
             self._items = self._build()
 
@@ -197,6 +206,9 @@ class Menu:
         )
 
     def handle_event(self, event):
+        '''
+        Takes an event and returns what was chosen, if anything.
+        '''
         if event.type == pygame.MOUSEMOTION:
             hovered = self._item_at(event.pos)
 
@@ -387,6 +399,9 @@ class Menu:
         return ('settings',)
 
     def notice(self, text):
+        '''
+        Shows a message on the page.
+        '''
         self.error = text
 
     def _item_at(self, position):
@@ -426,6 +441,9 @@ class Menu:
         return tr('Map of a seed: {seed}', seed=self.seed + cursor)
 
     def draw(self, screen):
+        '''
+        Draws the page.
+        '''
         screen.fill(MENU_BACKGROUND)
         width, height = screen.get_size()
         items = self.items

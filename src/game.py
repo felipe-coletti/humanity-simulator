@@ -48,6 +48,10 @@ EMPTY_WAIT = 5.0
 
 
 class Game:
+    '''
+    The window, the loop and what is on screen: the menus, the editor or a world.
+    '''
+
     def __init__(self):
         pygame.display.set_caption(SCREEN_TITLE)
         self.camera = None
@@ -80,6 +84,9 @@ class Game:
             self.new_world(WORLD_SEED)
 
     def new_world(self, seed=None, scenario=None, world=None):
+        '''
+        Starts playing a world: a saved one, a scenario or a seed.
+        '''
         self.menu = None
         self.editor = None
 
@@ -140,6 +147,9 @@ class Game:
         self.observer = Observer(self.world.width * TILE_SIZE / 2, self.world.height * TILE_SIZE / 2)
 
     def run(self):
+        '''
+        Plays until the player quits.
+        '''
         while self.running:
             dt = min(self.clock.tick(FPS) / 1000, MAX_DT)
 
@@ -148,6 +158,9 @@ class Game:
             self.draw()
 
     def handle_events(self):
+        '''
+        Takes what the player and the system did since the last frame.
+        '''
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
@@ -324,6 +337,9 @@ class Game:
             self.focus = None if clicked == self.focus else clicked
 
     def update(self, dt):
+        '''
+        Advances the sound, the world and the interface by dt seconds.
+        '''
         # The menu's track in the menus and the editor; in a world, the
         # music of its seed, which goes on behind the pause menu and
         # while the world is paused. The wind and the rain stop with it.
@@ -393,6 +409,9 @@ class Game:
         return self._whole
 
     def draw(self):
+        '''
+        Draws what is on screen.
+        '''
         if self.menu is not None:
             self.menu.draw(self.screen)
             self._present()

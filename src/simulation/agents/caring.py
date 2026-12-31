@@ -25,6 +25,10 @@ CHILD_PACE = 2.0
 
 
 class Caring:
+    '''
+    Caring for kin and giving to others, as a mindset may have it.
+    '''
+
     def _children(self, world):
         '''
         The children it raises, on any day.

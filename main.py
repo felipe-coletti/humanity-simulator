@@ -10,6 +10,9 @@ from game import Game
 
 
 def main():
+    '''
+    Opens the game and plays it.
+    '''
     pygame.init()
 
     game = Game()

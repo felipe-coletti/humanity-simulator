@@ -6,6 +6,10 @@ simulation.mindsets).
 
 
 class Default:
+    '''
+    The mindset of every day, which answers every question.
+    '''
+
     name = 'default'
 
     # Power and force.

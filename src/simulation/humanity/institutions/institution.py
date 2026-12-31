@@ -33,6 +33,9 @@ class Institution:
 
     @property
     def built(self):
+        '''
+        Whether its building stands.
+        '''
         return self.site is not None
 
     @property

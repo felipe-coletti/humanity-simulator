@@ -10,6 +10,10 @@ CLAIM_SIZE = 10
 
 @dataclass
 class Territory:
+    '''
+    Land a ruler claimed, its store and what it produces.
+    '''
+
     id: int
 
     # Id of the human who rules it.
@@ -97,12 +101,21 @@ class Territories:
         return len(self._territories)
 
     def get(self, id):
+        '''
+        The territory with that id, or None.
+        '''
         return next((t for t in self._territories if t.id == id), None)
 
     def at(self, x, y):
+        '''
+        The territory a tile belongs to, or None.
+        '''
         return self._by_tile.get((x, y))
 
     def of(self, owner):
+        '''
+        The territory a human rules, or None.
+        '''
         return next((t for t in self._territories if t.owner == owner), None)
 
     def ruled(self, item):
@@ -284,6 +297,9 @@ class Territories:
         return tiles
 
     def raise_building(self, territory):
+        '''
+        Marks the store's building as standing.
+        '''
         from simulation.humanity.territory.buildings import STORE_BLOCKED, footprint
 
         self.built |= footprint(territory.site)
@@ -347,6 +363,9 @@ class Territories:
         return keep
 
     def transfer(self, territory, new_owner):
+        '''
+        Gives the territory to another ruler.
+        '''
         territory.owner = new_owner
 
 

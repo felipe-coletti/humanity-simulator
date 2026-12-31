@@ -162,10 +162,16 @@ def dumps(data):
 
 
 def save(world, path, generated=None):
+    '''
+    Writes the world as a scenario.
+    '''
     Path(path).write_text(dumps(capture(world, generated)))
 
 
 def load(path):
+    '''
+    Reads a scenario.
+    '''
     return json.loads(Path(path).read_text())
 
 
@@ -280,6 +286,9 @@ def name_human(world, human, name):
 
 
 def remove_human(world, human):
+    '''
+    Takes a human off the map.
+    '''
     world.humans.remove(human)
     _number(world)
 

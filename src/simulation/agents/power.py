@@ -17,6 +17,10 @@ from simulation.world.pathfinding import find_path
 
 
 class Power:
+    '''
+    Arming, claiming land and fighting for it.
+    '''
+
     def _go_challenge(self, world, only_rival=False):
         '''
         Walks to its rival or, without one, to the nearest ruler of what

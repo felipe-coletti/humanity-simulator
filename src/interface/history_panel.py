@@ -34,13 +34,22 @@ class HistoryPanel:
         self._rows = {}
 
     def toggle(self):
+        '''
+        Opens or closes the panel.
+        '''
         self.open = not self.open
         self.scroll = 0
 
     def scroll_by(self, rows):
+        '''
+        Scrolls the history by that many rows.
+        '''
         self.scroll = max(0, self.scroll + rows)
 
     def draw(self, screen, history):
+        '''
+        Draws the history, the latest at the bottom.
+        '''
         if not self.open:
             return
 

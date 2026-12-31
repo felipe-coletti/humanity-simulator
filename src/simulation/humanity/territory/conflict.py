@@ -53,6 +53,9 @@ def odds(side, other, member=-1):
 
 
 def guards_of(world, leader):
+    '''
+    The armed workers of a ruler.
+    '''
     return [human for human in world.humans if human.alive and human.employer == leader.id and human.armed]
 
 
@@ -107,6 +110,9 @@ def stake(world, human, leader, ruler, side):
 
 
 def take_sides(world, challenger, ruler):
+    '''
+    Who fights with the challenger and who with the ruler.
+    '''
     attack, defense = [challenger], [ruler]
     rx, ry = ruler.tile
 

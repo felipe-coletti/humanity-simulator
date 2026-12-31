@@ -136,10 +136,16 @@ def made():
 
 
 def recorded():
+    '''
+    The shapes recorded for each save version.
+    '''
     return json.loads(SHAPES.read_text()) if SHAPES.exists() else {}
 
 
 def main():
+    '''
+    Records the shape of the current save version, or fails if it changed.
+    '''
     _setup()
     from storage import SAVE_VERSION
 

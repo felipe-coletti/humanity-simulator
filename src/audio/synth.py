@@ -13,6 +13,9 @@ RATE = 22050
 
 
 def note_frequency(midi):
+    '''
+    The frequency of a MIDI note, in hertz.
+    '''
     return 440.0 * 2 ** ((midi - 69) / 12)
 
 

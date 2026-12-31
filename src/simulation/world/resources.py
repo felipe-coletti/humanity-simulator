@@ -3,6 +3,10 @@ from enum import Enum
 
 
 class ResourceKind(Enum):
+    '''
+    Kinds of resource on the map.
+    '''
+
     STONE = 'stone'
     TREE = 'tree'
     WHEAT = 'wheat'
@@ -11,6 +15,10 @@ class ResourceKind(Enum):
 
 @dataclass(frozen=True)
 class Growth:
+    '''
+    How a resource grows back after a harvest.
+    '''
+
     # Number of stages, the last one being mature (ready to harvest).
     stages: int
 
@@ -33,6 +41,10 @@ DEPOSITS = {ResourceKind.STONE: 8, ResourceKind.FLOWER: 1}
 
 @dataclass
 class ResourceNode:
+    '''
+    A resource on a tile and its stage of growth.
+    '''
+
     kind: ResourceKind
     x: int
     y: int
@@ -57,17 +69,29 @@ class ResourceNode:
 
     @property
     def growth(self):
+        '''
+        How the resource grows, or None if it does not.
+        '''
         return GROWTH.get(self.kind)
 
     @property
     def max_stage(self):
+        '''
+        Its last stage, when it is ready to harvest.
+        '''
         return self.growth.stages - 1 if self.growth else 0
 
     @property
     def mature(self):
+        '''
+        Whether it is ready to harvest.
+        '''
         return self.stage >= self.max_stage
 
     def update(self, dt):
+        '''
+        Grows by dt seconds.
+        '''
         if self.growth is None or self.mature:
             return
 

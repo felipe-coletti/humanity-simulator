@@ -135,6 +135,9 @@ class Editor:
 
     @property
     def typing(self):
+        '''
+        Whether a name is being typed.
+        '''
         return self.naming is not None or self.labeling is not None
 
     def _type_label(self, event):
@@ -228,9 +231,15 @@ class Editor:
 
     @property
     def focus(self):
+        '''
+        The number of the selected human, if any.
+        '''
         return self.selected.id if self.selected is not None else None
 
     def draw(self, screen):
+        '''
+        Draws the editor's lines over the map.
+        '''
         name = tr(TOOLS[self.tool][0])
         world = self.world
         seed = tr('seed {seed}', seed=world.seed)

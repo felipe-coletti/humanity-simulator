@@ -145,6 +145,9 @@ class Sequencer:
         self.ready.set()
 
     def update(self, dt, volume):
+        '''
+        Queues the next phrase in time and follows the volume.
+        '''
         if not self.ready.is_set():
             return
 
@@ -165,11 +168,18 @@ class Sequencer:
                 channel.play(sound)
 
     def stop(self):
+        '''
+        Silences the track.
+        '''
         for channel in self.channels:
             channel.stop()
 
 
 class Audio:
+    '''
+    The game's sound: effects, ambience and music, made at start.
+    '''
+
     def __init__(self):
         try:
             # pygame.init may have opened the mixer in a format of its
@@ -207,6 +217,9 @@ class Audio:
         self.wind = pygame.mixer.Sound(buffer=to_bytes(_loop(8.0, 0.97, WIND_LEVEL, seed=21, wobble=0.6)))
 
     def apply(self, settings):
+        '''
+        Takes the volumes from the settings.
+        '''
         self.settings = settings
 
     def _level(self, kind):
@@ -221,6 +234,9 @@ class Audio:
         return settings['volume'] * settings['effects']
 
     def play(self, name):
+        '''
+        Plays an effect at the effects volume.
+        '''
         if self.enabled and name in self.effects:
             level = self._level('effects')
 
@@ -249,6 +265,9 @@ class Audio:
             self.music = Sequencer(self.music_channels, composer.phrase, composer.tempo)
 
     def update(self, dt):
+        '''
+        Advances the music and the ambience.
+        '''
         if not self.enabled:
             return
 

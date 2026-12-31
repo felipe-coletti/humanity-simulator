@@ -25,6 +25,10 @@ from simulation.world.pathfinding import find_path
 
 
 class Needs:
+    '''
+    Hunger and thirst: eating, reserves and getting food and water.
+    '''
+
     def _need(self, item):
         attribute, _ = NOURISHMENT[item]
 

@@ -219,6 +219,9 @@ def _measure_job(job):
 
 
 def measure_worlds(seeds, minutes=60, christmas=False, jobs=4):
+    '''
+    Measures the seeds in parallel, with their totals and shares.
+    '''
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         worlds = list(pool.map(_measure_job, [(seed, minutes, christmas) for seed in seeds]))
 
@@ -247,6 +250,9 @@ def shares(worlds):
 
 
 def totals(worlds):
+    '''
+    What the worlds add up to, and in how many each first happened.
+    '''
     result = {key: sum(world[key] for world in worlds) for key in COUNTED}
 
     for key in FIRSTS:
@@ -276,6 +282,9 @@ def story(minutes=120, christmas=False, scenario='lake'):
 
 
 def fingerprint():
+    '''
+    The number of lines and a hash of the first minutes of a story.
+    '''
     lines = story(FINGERPRINT_MINUTES, scenario=FINGERPRINT_SEED)[:-1]
 
     return f'{len(lines)} {hashlib.md5(chr(10).join(lines).encode()).hexdigest()}'
@@ -286,6 +295,9 @@ def _story_job(christmas):
 
 
 def everything(jobs=4):
+    '''
+    Everything the reference keeps: the stories and the worlds.
+    '''
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         stories = pool.map(_story_job, (False, True))
         ordinary = measure_worlds(range(1, 17), jobs=jobs)
@@ -411,6 +423,9 @@ def check(jobs=4):
 
 
 def main(argv=None):
+    '''
+    Runs the command given.
+    '''
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     commands = parser.add_subparsers(dest='command', required=True)
 

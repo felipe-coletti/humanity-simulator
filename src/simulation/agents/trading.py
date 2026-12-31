@@ -20,6 +20,10 @@ from simulation.world.pathfinding import find_path
 
 
 class Trading:
+    '''
+    Buying, selling and paying.
+    '''
+
     def _not_to_pay_with(self, world, attribute):
         '''
         Paying for food with food, or water with water, gains nothing.

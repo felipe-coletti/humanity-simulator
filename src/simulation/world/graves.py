@@ -27,6 +27,9 @@ def leave(world, human, tile):
 
 
 def holds(world, x, y, item):
+    '''
+    Whether the grave there holds the item.
+    '''
     return world.grave_goods.get((x, y), {}).get(item, 0) > 0
 
 

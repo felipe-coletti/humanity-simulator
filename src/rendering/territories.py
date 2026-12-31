@@ -28,6 +28,9 @@ EDGES = (
 
 
 def territory_color(territory):
+    '''
+    The color a territory is drawn in.
+    '''
     return COLORS[territory.id % len(COLORS)]
 
 
@@ -56,6 +59,9 @@ class TerritoryRenderer:
         return self._fills[color]
 
     def draw(self, canvas, world, camera, visible):
+        '''
+        Draws the territories on the visible tiles.
+        '''
         left, top, right, bottom = visible
 
         for y in range(max(0, top), min(world.height, bottom)):

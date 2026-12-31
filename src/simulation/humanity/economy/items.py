@@ -2,6 +2,10 @@ from enum import Enum
 
 
 class Item(Enum):
+    '''
+    Everything that can be carried, traded or kept.
+    '''
+
     STONE = 'stone'
     WOOD = 'wood'
     WHEAT = 'wheat'

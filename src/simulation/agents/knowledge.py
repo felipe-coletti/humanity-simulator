@@ -43,6 +43,10 @@ SCARCITY_LIMIT = 0.35
 
 
 class Knowledge:
+    '''
+    What a human has seen and remembers, and where its home is.
+    '''
+
     def learn_map(self, world):
         '''
         Makes it know the whole map as it is now, as if it had seen

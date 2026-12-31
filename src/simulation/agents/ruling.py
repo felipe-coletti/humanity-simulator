@@ -30,6 +30,10 @@ PLANTS_PER_MOUTH = 1
 
 
 class Ruling:
+    '''
+    What a ruler and its guards do, and planting wheat.
+    '''
+
     def _escort(self, world):
         '''
         A guard stays near its ruler instead of working.

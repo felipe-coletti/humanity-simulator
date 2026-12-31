@@ -43,6 +43,9 @@ class HUD:
         self.small = pygame.font.Font(None, 20)
 
     def draw(self, screen, world, paused, mouse_pos, tile):
+        '''
+        Draws the top and bottom lines.
+        '''
         scenario = f' + {world.scenario}' if world.scenario else ''
         top = tr(
             'seed {seed}{scenario}   alive {alive}/{all}   territories {territories}',

@@ -20,9 +20,15 @@ class Camera:
 
     @property
     def view_size(self):
+        '''
+        The size of the world shown, in pixels of the world.
+        '''
         return (math.ceil(self.screen_width / self.zoom), math.ceil(self.screen_height / self.zoom))
 
     def change_zoom(self, step):
+        '''
+        Zooms in or out by that many steps.
+        '''
         self.zoom = max(ZOOM_MIN, min(ZOOM_MAX, self.zoom + step))
 
     def follow(self, target_x, target_y, world):
@@ -47,6 +53,9 @@ class Camera:
         return max(0, min(world_size - view_size, value))
 
     def screen_to_tile(self, screen_x, screen_y):
+        '''
+        The tile under a point of the screen.
+        '''
         return (
             math.floor((self.x + screen_x / self.zoom) / TILE_SIZE),
             math.floor((self.y + screen_y / self.zoom) / TILE_SIZE),

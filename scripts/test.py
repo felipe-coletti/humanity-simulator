@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run(module, verbose):
+    '''
+    Runs one test module and returns its name, exit code, test count, output and seconds.
+    '''
     start = time.time()
     command = [sys.executable, '-m', 'unittest', module] + (['-v'] if verbose else [])
     env = dict(os.environ, SDL_VIDEODRIVER=os.environ.get('SDL_VIDEODRIVER', 'dummy'))
@@ -31,6 +34,9 @@ def run(module, verbose):
 
 
 def main(argv=None):
+    '''
+    Runs every test module, one per processor at a time.
+    '''
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--jobs', type=int, default=os.cpu_count() or 1)
     parser.add_argument('-v', '--verbose', action='store_true')

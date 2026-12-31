@@ -20,6 +20,10 @@ TRACE_MARK = (255, 0, 255)
 
 
 class WorldRenderer:
+    '''
+    Draws the world: terrain, resources, buildings, territories and humans.
+    '''
+
     def __init__(self, sprites):
         self.sprites = sprites
         self._canvas = None

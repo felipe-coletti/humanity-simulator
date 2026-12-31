@@ -53,15 +53,25 @@ def _catalog(language):
 
 
 def set_language(language):
+    '''
+    Shows the texts in that language from now on.
+    '''
     global _language
     _language = language
 
 
 def language():
+    '''
+    The code of the language the texts are shown in.
+    '''
     return _language
 
 
 class Phrase:
+    '''
+    A text and what fills its blanks, translated when shown.
+    '''
+
     def __init__(self, template, feminine=False, **params):
         self.template = template
         self.feminine = feminine

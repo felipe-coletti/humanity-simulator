@@ -29,6 +29,10 @@ APP_NAME = 'humanity-simulator'
 
 
 class LimitReachedError(Exception):
+    '''
+    No room for another file of that kind.
+    '''
+
     pass
 
 
@@ -61,14 +65,23 @@ def _folder(name):
 
 
 def maps_dir():
+    '''
+    The folder of the player's maps.
+    '''
     return _folder('maps')
 
 
 def saves_dir():
+    '''
+    The folder of the saved games.
+    '''
     return _folder('saves')
 
 
 def custom_maps():
+    '''
+    The player's maps, by name.
+    '''
     return sorted(maps_dir().glob('*.json'), key=lambda path: path.stem)
 
 
@@ -149,6 +162,9 @@ def load_game(path):
 
 
 def delete(path):
+    '''
+    Deletes a saved game or map.
+    '''
     Path(path).unlink(missing_ok=True)
 
 
@@ -202,6 +218,9 @@ def load_settings():
 
 
 def save_settings(settings):
+    '''
+    Writes the settings.
+    '''
     import json
 
     (data_dir() / 'settings.json').write_text(json.dumps(settings, indent=1) + '\n')

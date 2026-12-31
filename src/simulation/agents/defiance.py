@@ -19,6 +19,10 @@ from simulation.world.pathfinding import find_path
 
 
 class Defiance:
+    '''
+    Breaking its ruler's rules, and being caught.
+    '''
+
     def _defies_at(self, world, x, y):
         '''
         A defiant worker gathers for itself in its ruler's territory and,

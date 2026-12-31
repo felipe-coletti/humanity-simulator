@@ -32,6 +32,9 @@ class Observer:
         self.facing = 0
 
     def update(self, dt, keys, world):
+        '''
+        Moves with the keys held, or follows the human in focus.
+        '''
         dx = any(keys[k] for k in RIGHT_KEYS) - any(keys[k] for k in LEFT_KEYS)
         dy = any(keys[k] for k in DOWN_KEYS) - any(keys[k] for k in UP_KEYS)
 
@@ -60,6 +63,9 @@ class Observer:
         return 0 if dy > 0 else 3
 
     def draw(self, surface, frames, camera):
+        '''
+        Draws the observer floating over the map.
+        '''
         sprite = frames[self.facing]
         bob = math.sin(self.time * BOB_SPEED) * BOB_PIXELS
         surface.blit(

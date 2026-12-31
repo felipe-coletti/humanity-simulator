@@ -181,7 +181,7 @@ The number of growth stages in `src/simulation/world/resources.py` must match th
 
 ## 9. Technical structure
 
-Python with pygame-ce, like the other projects. Simulation logic is kept apart from rendering and interface: nothing in `src/simulation/` imports pygame, so the world can be tested without a graphical environment (`python scripts/test.py`, which runs a test file per processor at a time; `python -m unittest` runs the same tests one after another). A test that runs a whole world runs at least its first 20 minutes, so the story has time to unfold.
+Python with pygame-ce, like the other projects. Simulation logic is kept apart from rendering and interface: nothing in `src/simulation/` imports pygame, so the world can be tested without a graphical environment (`python scripts/test.py`, which runs a test file per processor at a time; `python -m unittest` runs the same tests one after another). The game finds its own files from one place, `src/resources.py`: the project folder or, in a built executable, the folder it unpacks them to. A test that runs a whole world runs at least its first 20 minutes, so the story has time to unfold.
 
 ```text
 project/

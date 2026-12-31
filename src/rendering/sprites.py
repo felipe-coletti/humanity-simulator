@@ -1,13 +1,13 @@
 from functools import lru_cache
-from pathlib import Path
 
 import pygame
 
+from resources import ROOT
 from settings import TILE_SIZE, WATER_FRAMES
 from simulation.world import GROWTH, ResourceKind, Terrain
 
 
-SPRITES_DIR = Path(__file__).resolve().parents[2] / 'assets' / 'sprites'
+SPRITES_DIR = ROOT / 'assets' / 'sprites'
 
 
 @lru_cache(maxsize=None)

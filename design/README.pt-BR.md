@@ -181,7 +181,7 @@ O número de estágios de crescimento em `src/simulation/world/resources.py` dev
 
 ## 9. Estrutura técnica
 
-Python com pygame-ce, como os outros projetos. A lógica da simulação fica separada da renderização e da interface: nada em `src/simulation/` importa pygame, o que permite testar o mundo sem ambiente gráfico (`python scripts/test.py`, que roda um arquivo de teste por processador de cada vez; `python -m unittest` roda os mesmos testes um depois do outro). Um teste que roda um mundo inteiro roda pelo menos os primeiros 20 minutos, para a história ter tempo de acontecer.
+Python com pygame-ce, como os outros projetos. A lógica da simulação fica separada da renderização e da interface: nada em `src/simulation/` importa pygame, o que permite testar o mundo sem ambiente gráfico (`python scripts/test.py`, que roda um arquivo de teste por processador de cada vez; `python -m unittest` roda os mesmos testes um depois do outro). O jogo acha os próprios arquivos a partir de um lugar só, `src/resources.py`: a pasta do projeto ou, num executável gerado, a pasta onde ele os descompacta. Um teste que roda um mundo inteiro roda pelo menos os primeiros 20 minutos, para a história ter tempo de acontecer.
 
 ```text
 project/

@@ -1,4 +1,4 @@
-from pathlib import Path
+from resources import ROOT
 
 # The window's size and full screen are chosen in Settings (see storage).
 SCREEN_TITLE = 'Humanity Simulator'
@@ -27,7 +27,7 @@ WORLD_SEED = None
 
 # Scenarios: a seed and changes to its map, one JSON file each (see
 # simulation/world/scenario.py).
-SCENARIOS_DIR = Path(__file__).resolve().parent.parent / 'scenarios'
+SCENARIOS_DIR = ROOT / 'scenarios'
 
 # Integer zoom keeps pixel art sharp (nearest neighbor scaling).
 ZOOM_DEFAULT = 3

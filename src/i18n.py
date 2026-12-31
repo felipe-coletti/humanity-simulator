@@ -15,10 +15,11 @@ an item's name, is translated too.
 '''
 
 import json
-from pathlib import Path
+
+from resources import ROOT
 
 
-LOCALES = Path(__file__).resolve().parent / 'locales'
+LOCALES = ROOT / 'src' / 'locales'
 
 # Added to a text's key for its feminine form.
 FEMININE = '|female'

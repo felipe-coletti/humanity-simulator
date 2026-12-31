@@ -1,5 +1,6 @@
 from resources import ROOT
 
+
 # The window's size and full screen are chosen in Settings (see storage).
 SCREEN_TITLE = 'Humanity Simulator'
 

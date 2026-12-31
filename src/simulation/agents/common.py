@@ -26,29 +26,16 @@ SEEK_THRESHOLD = 55
 
 # What consuming one unit restores, in order of preference: bread is
 # eaten before raw wheat.
-NOURISHMENT = {
-    Item.BREAD: ('satiety', 50),
-    Item.WHEAT: ('satiety', 30),
-    Item.WATER: ('hydration', 40)
-}
+NOURISHMENT = {Item.BREAD: ('satiety', 50), Item.WHEAT: ('satiety', 30), Item.WATER: ('hydration', 40)}
 
 # Goods that restore each need, best first.
-FOODS = {
-    'satiety': (Item.BREAD, Item.WHEAT),
-    'hydration': (Item.WATER,)
-}
+FOODS = {'satiety': (Item.BREAD, Item.WHEAT), 'hydration': (Item.WATER,)}
 
 # What a human gathers when a need is low and it has nothing to consume.
-SOURCES = {
-    'satiety': Item.WHEAT,
-    'hydration': Item.WATER
-}
+SOURCES = {'satiety': Item.WHEAT, 'hydration': Item.WATER}
 
 # Units a human keeps in reserve when nothing is urgent, for each need.
-RESERVE = {
-    'satiety': 2,
-    'hydration': 2
-}
+RESERVE = {'satiety': 2, 'hydration': 2}
 
 # Units of their own resource a ruler keeps in the store for sale, and
 # carries to pay for what it buys (stone and wood only).
@@ -176,5 +163,5 @@ def richer_than(food):
 
     return sorted(
         (item for item, (restores, more) in NOURISHMENT.items() if restores == attribute and more > amount),
-        key=lambda item: -NOURISHMENT[item][1]
+        key=lambda item: -NOURISHMENT[item][1],
     )

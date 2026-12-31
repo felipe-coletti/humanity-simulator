@@ -2,9 +2,11 @@ import sys
 import unittest
 from pathlib import Path
 
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
 import save_shape
+
 from storage import SAVE_VERSION
 
 
@@ -18,7 +20,8 @@ class SaveShapeTest(unittest.TestCase):
 
         if now != recorded:
             changed = sorted(
-                name for kind in ('classes', 'enums')
+                name
+                for kind in ('classes', 'enums')
                 for name in set(now[kind]) | set(recorded[kind])
                 if now[kind].get(name) != recorded[kind].get(name)
             )

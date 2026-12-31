@@ -2,8 +2,16 @@
 Claims, borders and the rules of society about territory.
 '''
 
-from simulation.humanity.territory.rules import attached_source, claimable_source, may_buy, may_claim, may_extend, may_gather
+from simulation.humanity.territory.rules import (
+    attached_source,
+    claimable_source,
+    may_buy,
+    may_claim,
+    may_extend,
+    may_gather,
+)
 from simulation.humanity.territory.territory import CLAIM_SIZE, Territories, Territory
+
 
 __all__ = [
     'CLAIM_SIZE',
@@ -14,5 +22,5 @@ __all__ = [
     'may_buy',
     'may_claim',
     'may_extend',
-    'may_gather'
+    'may_gather',
 ]

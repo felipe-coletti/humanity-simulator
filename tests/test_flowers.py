@@ -89,7 +89,14 @@ class PlantingTest(unittest.TestCase):
 
         for _ in range(600):
             world.update(0.1)
-            node = next((n for (x, y), n in world.resources.items() if n.kind is ResourceKind.WHEAT and (x, y) in territory.tiles), None)
+            node = next(
+                (
+                    n
+                    for (x, y), n in world.resources.items()
+                    if n.kind is ResourceKind.WHEAT and (x, y) in territory.tiles
+                ),
+                None,
+            )
 
             if node is not None:
                 break

@@ -21,7 +21,7 @@ RAW = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER, Item.FLOWER)
 PRODUCTS = {
     Item.BREAD: (Item.WHEAT, Item.WATER),
     Item.SPEAR: (Item.STONE, Item.WOOD),
-    Item.FERTILIZER: (Item.FLOWER, Item.FLOWER)
+    Item.FERTILIZER: (Item.FLOWER, Item.FLOWER),
 }
 
 

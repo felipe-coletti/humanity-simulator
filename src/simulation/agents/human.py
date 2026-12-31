@@ -6,35 +6,34 @@ split by subject into the classes it inherits from.
 from dataclasses import dataclass, field
 
 from i18n import _, she
-from simulation.agents.appearance import give_looks
-from simulation.humanity.economy import Inventory, Item
-from simulation.world.crafting import can_craft
-from simulation.agents.needs import Needs
-from simulation.agents.trading import Trading
-from simulation.agents.labor import Labor
-from simulation.agents.ruling import Ruling
-from simulation.agents.power import Power
-from simulation.agents.defiance import Defiance
-from simulation.agents.graves import Graves
 from simulation.agents.actions import Actions
-from simulation.agents.knowledge import Knowledge
+from simulation.agents.appearance import give_looks
 from simulation.agents.caring import Caring
-
 from simulation.agents.common import (
-    PREGNANCY_DEMAND,
     FULL,
-    SATIETY_DECAY,
-    HYDRATION_DECAY,
-    SEEK_THRESHOLD,
-    RESERVE,
-    STRENGTH_RANGE,
-    SPEAR_BONUS,
     HARDSHIP_WINDOW,
+    HYDRATION_DECAY,
+    PREGNANCY_DEMAND,
+    RESERVE,
     REST_SECONDS,
+    SATIETY_DECAY,
+    SEEK_THRESHOLD,
+    SPEAR_BONUS,
+    STRENGTH_RANGE,
+    Facing,
     Goal,
     Sex,
-    Facing,
 )
+from simulation.agents.defiance import Defiance
+from simulation.agents.graves import Graves
+from simulation.agents.knowledge import Knowledge
+from simulation.agents.labor import Labor
+from simulation.agents.needs import Needs
+from simulation.agents.power import Power
+from simulation.agents.ruling import Ruling
+from simulation.agents.trading import Trading
+from simulation.humanity.economy import Inventory, Item
+from simulation.world.crafting import can_craft
 
 
 # Goals for which what was set aside to pay with is kept.
@@ -241,6 +240,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
         What it is doing, in words; with the world, the humans it names
         are shown as the world shows them.
         '''
+
         def who(id):
             return world.label(id) if world is not None else id
 
@@ -321,8 +321,11 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
             return _('going to offer work')
 
         if self.goal is Goal.SHARE:
-            return _('going to give {item} to {human}', item=self.target_item.value, human=world.label(self.share_with) if world is not None else self.share_with)
-
+            return _(
+                'going to give {item} to {human}',
+                item=self.target_item.value,
+                human=world.label(self.share_with) if world is not None else self.share_with,
+            )
 
         return _(self.goal.value)
 
@@ -380,6 +383,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
 
         if self.child:
             from simulation.agents.family import feed
+
             feed(world, self)
 
         self._tend_store(world)
@@ -474,7 +478,10 @@ DECISIONS = (
     ('accept an offer of work', lambda human, world: human._accept_offer(world)),
     # Hands full with a store's goods among them: those go first, to make
     # room.
-    ('make room: carry a full load to its store', lambda human, world: bool(human.load.total) and human.inventory.space == 0 and human._haul(world, now=True)),
+    (
+        'make room: carry a full load to its store',
+        lambda human, world: bool(human.load.total) and human.inventory.space == 0 and human._haul(world, now=True),
+    ),
     ('provide for an urgent need', Human._provide_urgent),
     ('keep the reserve of food and water', Human._keep_reserve),
     ('go back to a hungry child', lambda human, world: human._go_to_hungry_child(world)),
@@ -498,6 +505,7 @@ DECISIONS = (
     ('make bread', Human._make_bread),
     ('pursue its ambition', lambda human, world: human._pursue_ambition(world)),
 )
+
 
 def spawn_humans(world, count):
     '''

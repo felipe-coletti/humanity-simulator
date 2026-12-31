@@ -20,12 +20,7 @@ NULL_SHA = "0" * 40
 
 
 def git(*args):
-    return subprocess.run(
-        ["git", *args],
-        check=True,
-        capture_output=True,
-        text=True
-    ).stdout
+    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
 
 
 def read_pairs():

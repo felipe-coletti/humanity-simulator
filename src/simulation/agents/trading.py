@@ -2,21 +2,21 @@
 Buying food and water at the stores, and getting the means to pay.
 '''
 
-from simulation.mindsets import bread_monopoly
+from simulation.agents.common import (
+    EARN_ORDER,
+    FAILED_PAYMENT,
+    FOODS,
+    Goal,
+)
 from simulation.humanity.economy import Inventory, Item
 from simulation.humanity.economy.barter import choose_payment, tradable, trade
 from simulation.humanity.economy.credit import balance, may_owe
 from simulation.humanity.economy.prices import value
 from simulation.humanity.territory.rules import may_buy
-from simulation.world.pathfinding import find_path
+from simulation.mindsets import bread_monopoly
 from simulation.world.crafting import RECIPES
 from simulation.world.gathering import GATHER_SECONDS, YIELD
-from simulation.agents.common import (
-    FOODS,
-    EARN_ORDER,
-    FAILED_PAYMENT,
-    Goal,
-)
+from simulation.world.pathfinding import find_path
 
 
 class Trading:
@@ -70,7 +70,12 @@ class Trading:
 
             price -= max(0.0, balance(world, territory, self))
 
-        return choose_payment(world, self.inventory, price, exclude=self._not_to_pay_with(world, attribute), free=self._free(world)) is not None
+        return (
+            choose_payment(
+                world, self.inventory, price, exclude=self._not_to_pay_with(world, attribute), free=self._free(world)
+            )
+            is not None
+        )
 
     def _go_buy(self, attribute, world, route=None):
         '''
@@ -185,7 +190,15 @@ class Trading:
             if good is None or not may_buy(world, self, good):
                 break
 
-            if not trade(world, self.inventory, territory.store, good, self._not_to_pay_with(world, attribute), free=self._free(world), account=(territory, self)):
+            if not trade(
+                world,
+                self.inventory,
+                territory.store,
+                good,
+                self._not_to_pay_with(world, attribute),
+                free=self._free(world),
+                account=(territory, self),
+            ):
                 break
 
             bought += 1
@@ -229,7 +242,10 @@ def earning_rate(world, item):
     gathering two flowers and making it.
     '''
     if item is Item.FERTILIZER:
-        seconds = RECIPES[Item.FERTILIZER].inputs[Item.FLOWER] * GATHER_SECONDS[Item.FLOWER] + RECIPES[Item.FERTILIZER].seconds
+        seconds = (
+            RECIPES[Item.FERTILIZER].inputs[Item.FLOWER] * GATHER_SECONDS[Item.FLOWER]
+            + RECIPES[Item.FERTILIZER].seconds
+        )
 
         return value(world, Item.FERTILIZER) / seconds
 

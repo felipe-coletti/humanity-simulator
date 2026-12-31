@@ -4,9 +4,9 @@ import unittest
 from simulation.agents import Human
 from simulation.agents.caring import CHILD_WAIT
 from simulation.agents.family import CHILDHOOD
+from simulation.humanity.economy import Item
 from simulation.mindsets import DEFAULT, decide
 from simulation.mindsets.christmas import CHRISTMAS, is_christmas
-from simulation.humanity.economy import Item
 from simulation.world import ResourceKind, Terrain, World
 from simulation.world.events import Kind
 
@@ -287,8 +287,8 @@ class BreadMonopolyTest(unittest.TestCase):
         self.world.bread_monopoly = 100.0
 
     def test_on_christmas_a_begun_monopoly_holds_off(self):
-        from simulation.mindsets import bread_monopoly
         from simulation.humanity.economy.barter import tradable
+        from simulation.mindsets import bread_monopoly
 
         self.assertTrue(bread_monopoly(self.world))
         self.assertFalse(tradable(self.world, Item.WHEAT))

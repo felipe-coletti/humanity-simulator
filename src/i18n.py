@@ -31,10 +31,16 @@ _language = 'en'
 # governante": joined as the language joins them.
 CONTRACTIONS = {
     'pt': (
-        (' de o ', ' do '), (' por o ', ' pelo '), (' em o ', ' no '), (' a o ', ' ao '),
-        (' de a ', ' da '), (' por a ', ' pela '), (' em a ', ' na '), (' a a ', ' à ')
+        (' de o ', ' do '),
+        (' por o ', ' pelo '),
+        (' em o ', ' no '),
+        (' a o ', ' ao '),
+        (' de a ', ' da '),
+        (' por a ', ' pela '),
+        (' em a ', ' na '),
+        (' a a ', ' à '),
     ),
-    'es': ((' de el ', ' del '), (' a el ', ' al '))
+    'es': ((' de el ', ' del '), (' a el ', ' al ')),
 }
 
 
@@ -65,7 +71,11 @@ class Phrase:
         return render(self)
 
     def __eq__(self, other):
-        return isinstance(other, Phrase) and (self.template, self.feminine, self.params) == (other.template, other.feminine, other.params)
+        return isinstance(other, Phrase) and (self.template, self.feminine, self.params) == (
+            other.template,
+            other.feminine,
+            other.params,
+        )
 
     def __repr__(self):
         return f'Phrase({self.template!r}, {self.params!r})'
@@ -146,12 +156,45 @@ def joined(names):
 # Words the simulation names that reach the screen alone or in a blank:
 # items, resources, terrain, sexes, goals, broken rules and editor tools.
 WORDS = (
-    'stone', 'wood', 'wheat', 'water', 'bread', 'spear', 'flower', 'fertilizer', 'tree',
-    'grass', 'dirt', 'female', 'male',
-    'rest', 'wander', 'gather', 'craft', 'claim', 'trade', 'home', 'join', 'plant', 'seeds',
-    'secret', 'escort', 'collect', 'smuggle', 'arm', 'challenge', 'raise', 'wait',
-    'secret buy', 'secret trade', 'hidden', 'gathered',
-    'green wheat', 'ripe wheat', 'human', 'eraser',
+    'stone',
+    'wood',
+    'wheat',
+    'water',
+    'bread',
+    'spear',
+    'flower',
+    'fertilizer',
+    'tree',
+    'grass',
+    'dirt',
+    'female',
+    'male',
+    'rest',
+    'wander',
+    'gather',
+    'craft',
+    'claim',
+    'trade',
+    'home',
+    'join',
+    'plant',
+    'seeds',
+    'secret',
+    'escort',
+    'collect',
+    'smuggle',
+    'arm',
+    'challenge',
+    'raise',
+    'wait',
+    'secret buy',
+    'secret trade',
+    'hidden',
+    'gathered',
+    'green wheat',
+    'ripe wheat',
+    'human',
+    'eraser',
 )
 
 # Texts kept in constants.

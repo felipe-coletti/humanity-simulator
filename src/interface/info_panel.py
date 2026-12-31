@@ -2,7 +2,6 @@ import pygame
 
 from i18n import _ as tr
 from interface.hud import info_sections
-
 from settings import TEXT_COLOR
 
 

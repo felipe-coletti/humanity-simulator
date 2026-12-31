@@ -19,6 +19,7 @@ import sys
 from enum import Enum
 from pathlib import Path
 
+
 ROOT = Path(__file__).resolve().parents[1]
 SHAPES = ROOT / 'scripts' / 'save_shapes.json'
 STEP = 0.1

@@ -17,16 +17,17 @@ defends better; an heir is the one ally whose interest is the ruler's
 land.
 '''
 
-from simulation.mindsets import decide
 from simulation.agents.appearance import give_looks
+from simulation.agents.common import FOODS, FULL, STRENGTH_RANGE, Sex
+from simulation.agents.human import Human
 from simulation.humanity.economy.barter import choose_payment
 from simulation.humanity.economy.credit import DEBT_TERM, WORK_RATE
 from simulation.humanity.economy.prices import value
 from simulation.humanity.territory.alliance import allied
 from simulation.humanity.territory.conflict import guards_of, odds, order
+from simulation.mindsets import decide
 from simulation.world.events import Kind
-from simulation.agents.human import Human
-from simulation.agents.common import FOODS, FULL, Sex, STRENGTH_RANGE
+
 
 # Seconds a pregnancy lasts, a childhood lasts, and a mother waits
 # before she can become pregnant again.
@@ -94,7 +95,8 @@ def _mate(world, dt):
             continue
 
         nearby = [
-            male for male in males
+            male
+            for male in males
             if _near(male, female, MATE_REACH) and not _waiting(world, male, female) and _thinkable(world, female, male)
         ]
 
@@ -209,10 +211,7 @@ def _aunts_and_uncles(world, human):
         if parent is None or not _parents(parent):
             continue
 
-        found |= {
-            other.id for other in world.humans
-            if other.id != parent.id and _parents(other) & _parents(parent)
-        }
+        found |= {other.id for other in world.humans if other.id != parent.id and _parents(other) & _parents(parent)}
 
     return found
 
@@ -323,11 +322,16 @@ def _give_birth(world):
         parents = [mother] + ([father] if father is not None else [])
         child = Human(world.next_human_id, *mother.tile)
         child.sex = rng.choice((Sex.MALE, Sex.FEMALE))
-        child.strength = min(STRENGTH_RANGE[1] * 1.5, max(
-            STRENGTH_RANGE[0] / 2,
-            sum(p.strength for p in parents) / len(parents) + rng.gauss(0, TRAIT_SPREAD),
-        ))
-        child.ambition = min(1.0, max(0.0, sum(p.ambition for p in parents) / len(parents) + rng.gauss(0, TRAIT_SPREAD)))
+        child.strength = min(
+            STRENGTH_RANGE[1] * 1.5,
+            max(
+                STRENGTH_RANGE[0] / 2,
+                sum(p.strength for p in parents) / len(parents) + rng.gauss(0, TRAIT_SPREAD),
+            ),
+        )
+        child.ambition = min(
+            1.0, max(0.0, sum(p.ambition for p in parents) / len(parents) + rng.gauss(0, TRAIT_SPREAD))
+        )
         # A child of kin may be born weaker.
         weaker = father is not None and kin(mother, father) and rng.random() < WEAKER_CHANCE
 
@@ -373,10 +377,7 @@ def _grow(world):
 
 
 def heir_of(world, ruler):
-    children = [
-        human for human in world.humans
-        if human.alive and ruler.id in (human.mother, human.father)
-    ]
+    children = [human for human in world.humans if human.alive and ruler.id in (human.mother, human.father)]
     sons = [child for child in children if child.sex is Sex.MALE]
 
     return min(sons or children, key=lambda child: child.born_at, default=None)
@@ -412,7 +413,11 @@ def _bring(world, ruler, heir):
         mother = _get(world, heir.mother)
 
         if mother is not None and mother.alive and mother is not ruler:
-            if world.territories.of(mother.id) is None and mother.employer != ruler.id and _acquire(world, ruler, mother):
+            if (
+                world.territories.of(mother.id) is None
+                and mother.employer != ruler.id
+                and _acquire(world, ruler, mother)
+            ):
                 mother.employer = ruler.id
                 mother.bound = False
                 mother.defiant = False
@@ -497,6 +502,7 @@ def inherit(world, territory, ruler):
 
     # A founder's part of the institution's wood passes with its land.
     from simulation.humanity.institutions.building import inherit_part
+
     inherit_part(world, ruler.id, heir.id)
     world.record(Kind.INHERITANCE, territory=territory.id, ruler=ruler.id, heir=heir.id)
 

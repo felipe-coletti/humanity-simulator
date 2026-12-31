@@ -5,10 +5,10 @@ else's land only stealing. A mindset that does not turn to graves first
 takes from them only when it knows no other way (see simulation.mindsets).
 '''
 
+from simulation.agents.common import FOODS, Goal
 from simulation.humanity.territory.rules import may_gather
 from simulation.world.graves import holds
 from simulation.world.pathfinding import find_path
-from simulation.agents.common import FOODS, Goal
 
 
 class Graves:
@@ -53,7 +53,7 @@ class Graves:
             path = find_path(
                 world,
                 self.tile,
-                lambda x, y: (x, y) in territory.tiles and self._may_take_from(world, x, y, item, for_ruler=True)
+                lambda x, y: (x, y) in territory.tiles and self._may_take_from(world, x, y, item, for_ruler=True),
             )
 
             if path is not None:

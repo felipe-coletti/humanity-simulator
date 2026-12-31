@@ -62,7 +62,10 @@ class Observer:
     def draw(self, surface, frames, camera):
         sprite = frames[self.facing]
         bob = math.sin(self.time * BOB_SPEED) * BOB_PIXELS
-        surface.blit(sprite, (
-            round(self.x - camera.x - sprite.get_width() / 2),
-            round(self.y - camera.y - sprite.get_height() / 2 + bob)
-        ))
+        surface.blit(
+            sprite,
+            (
+                round(self.x - camera.x - sprite.get_width() / 2),
+                round(self.y - camera.y - sprite.get_height() / 2 + bob),
+            ),
+        )

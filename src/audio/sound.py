@@ -44,12 +44,14 @@ def _effects():
         'move': tone(880, 0.035, volume=0.18, release=0.02),
         'choose': mix(tone(660, 0.05, volume=0.2), (0.05, tone(990, 0.07, volume=0.2))),
         'back': mix(tone(990, 0.05, volume=0.2), (0.05, tone(660, 0.07, volume=0.2))),
-        'birth': mix(*[(i * 0.08, tone(n(midi), 0.1, wave='triangle', volume=0.35)) for i, midi in enumerate((84, 88, 91))]),
+        'birth': mix(
+            *[(i * 0.08, tone(n(midi), 0.1, wave='triangle', volume=0.35)) for i, midi in enumerate((84, 88, 91))]
+        ),
         'death': tone(330, 0.45, volume=0.2, slide=0.5, release=0.2, decay=2.0),
         'claim': mix(
             tone(n(79), 0.1, wave='triangle', volume=0.35),
             (0.1, tone(n(84), 0.1, wave='triangle', volume=0.35)),
-            (0.2, tone(n(88), 0.3, wave='triangle', volume=0.35, release=0.15))
+            (0.2, tone(n(88), 0.3, wave='triangle', volume=0.35, release=0.15)),
         ),
         'conflict': mix(noise(0.18, volume=0.35, decay=12, seed=1), tone(110, 0.22, volume=0.25, slide=0.7)),
         'owner': mix(tone(n(57), 0.14, volume=0.22), (0.15, tone(n(52), 0.25, volume=0.22, release=0.12))),
@@ -264,7 +266,7 @@ class Audio:
 
         for name, channel, sound, on in (
             ('rain', self.rain_channel, self.rain, raining and outdoors),
-            ('wind', self.wind_channel, self.wind, outdoors)
+            ('wind', self.wind_channel, self.wind, outdoors),
         ):
             # Only on a change: a fade asked again every frame would
             # never end.

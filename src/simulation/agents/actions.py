@@ -4,30 +4,30 @@ Walking, gathering, making and arriving where a goal leads.
 
 import math
 
-from simulation.humanity.territory.buildings import bring_wood, room
+from simulation.agents.common import (
+    ARMS,
+    ARRIVAL_SPARE,
+    HYDRATION_DECAY,
+    NOURISHMENT,
+    PREGNANCY_DEMAND,
+    REST_SECONDS,
+    SATIETY_DECAY,
+    SOURCES,
+    WALK_SPEED,
+    Facing,
+    Goal,
+)
 from simulation.humanity.economy import CARRY_CAPACITY, Inventory, Item
 from simulation.humanity.economy.credit import creditor, settle
 from simulation.humanity.economy.prices import value
+from simulation.humanity.territory.buildings import bring_wood, room
 from simulation.humanity.territory.rules import claimable_source, is_source, may_claim, may_extend, may_gather
-from simulation.world.events import Kind
 from simulation.world.crafting import RECIPES, can_craft, craft
+from simulation.world.events import Kind
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
 from simulation.world.graves import TAKE_SECONDS, take
 from simulation.world.pathfinding import NEIGHBORS, find_path
 from simulation.world.terrain import Terrain
-from simulation.agents.common import (
-    HYDRATION_DECAY,
-    PREGNANCY_DEMAND,
-    SATIETY_DECAY,
-    ARRIVAL_SPARE,
-    NOURISHMENT,
-    SOURCES,
-    ARMS,
-    WALK_SPEED,
-    REST_SECONDS,
-    Goal,
-    Facing,
-)
 
 
 class Actions:
@@ -78,7 +78,9 @@ class Actions:
         if for_ruler is None:
             for_ruler = self.restocking
 
-        return can_gather(world, x, y, item) and (may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y))
+        return can_gather(world, x, y, item) and (
+            may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y)
+        )
 
     def _may_target(self, world, x, y, item, for_ruler=None):
         '''
@@ -87,7 +89,9 @@ class Actions:
         if for_ruler is None:
             for_ruler = self.restocking
 
-        return self._believes_gatherable(world, x, y, item) and (may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y))
+        return self._believes_gatherable(world, x, y, item) and (
+            may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y)
+        )
 
     def _gather_path(self, item, world):
         path = find_path(world, self.tile, lambda x, y: self._may_target(world, x, y, item))
@@ -252,7 +256,9 @@ class Actions:
 
         if self.goal is Goal.CLAIM and self.expanding and may_extend(world, self):
             self._grow(world, x, y)
-        elif self.goal is Goal.CLAIM and not self.expanding and claimable_source(world, x, y, self.target_item, self.id):
+        elif (
+            self.goal is Goal.CLAIM and not self.expanding and claimable_source(world, x, y, self.target_item, self.id)
+        ):
             if may_claim(world, self):
                 territory = world.territories.claim(self.id, self.target_item, (x, y))
                 self.aspiring = False
@@ -351,7 +357,13 @@ class Actions:
         # Water does not run out: keep filling up while there is room.
         wants_more = item is Item.WATER and self.inventory.count(item) < self._reserve('hydration', world)
 
-        if added and wants_more and not self.from_grave and self.inventory.space > 0 and self._may_gather_at(world, x, y, item):
+        if (
+            added
+            and wants_more
+            and not self.from_grave
+            and self.inventory.space > 0
+            and self._may_gather_at(world, x, y, item)
+        ):
             self.work_time = GATHER_SECONDS[item]
             return
 

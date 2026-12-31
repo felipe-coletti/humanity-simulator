@@ -128,8 +128,7 @@ class Territories:
         conflict, which does not exist yet.
         '''
         return all(
-            tile not in self._by_tile or self._by_tile[tile].owner == owner
-            for tile in self._square(center, size)
+            tile not in self._by_tile or self._by_tile[tile].owner == owner for tile in self._square(center, size)
         )
 
     def attached_extension(self, territory, source, size=CLAIM_SIZE):
@@ -172,8 +171,7 @@ class Territories:
                     x, y = ox + i, oy + j
                     inside = 0 <= x < self.width and 0 <= y < self.height
                     table[j + 1][i + 1] = (
-                        (1 if inside and test(x, y) else 0)
-                        + table[j][i + 1] + table[j + 1][i] - table[j][i]
+                        (1 if inside and test(x, y) else 0) + table[j][i + 1] + table[j + 1][i] - table[j][i]
                     )
 
             sums[name] = table
@@ -220,12 +218,7 @@ class Territories:
 
         left, top, right, bottom = best
 
-        return {
-            (x, y)
-            for x in range(left, right)
-            for y in range(top, bottom)
-            if (x, y) not in self._by_tile
-        }
+        return {(x, y) for x in range(left, right) for y in range(top, bottom) if (x, y) not in self._by_tile}
 
     def annex(self, territory, tiles):
         '''

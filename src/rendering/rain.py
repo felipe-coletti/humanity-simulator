@@ -145,11 +145,9 @@ class Rain:
 
         while self._pending >= 1:
             self._pending -= 1
-            self.drops.append([
-                camera.x + random.uniform(0, view_width),
-                camera.y + random.uniform(0, view_height),
-                0.0
-            ])
+            self.drops.append(
+                [camera.x + random.uniform(0, view_width), camera.y + random.uniform(0, view_height), 0.0]
+            )
 
     def draw(self, surface, sprites, camera):
         if self.gloom > 0:

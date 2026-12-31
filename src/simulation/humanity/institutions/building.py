@@ -6,9 +6,7 @@ work, on free land between their stores. Until it is built, prices are
 still imposed by force, and credit does not pass to it.
 '''
 
-from simulation.humanity.territory.buildings import (
-    INSTITUTION_COST, INSTITUTION_DOOR, INSTITUTION_TILES, footprint
-)
+from simulation.humanity.territory.buildings import INSTITUTION_COST, INSTITUTION_DOOR, INSTITUTION_TILES, footprint
 from simulation.world.events import Kind
 
 
@@ -57,10 +55,7 @@ def pile_for(world, founders):
 
     mx = sum(x for x, _ in doors) / len(doors)
     my = sum(y for _, y in doors) / len(doors)
-    tiles = [
-        (x, y) for y in range(world.height) for x in range(world.width)
-        if free(world, (x, y))
-    ]
+    tiles = [(x, y) for y in range(world.height) for x in range(world.width) if free(world, (x, y))]
 
     return min(tiles, key=lambda tile: (abs(tile[0] - mx) + abs(tile[1] - my), tile), default=None)
 
@@ -157,7 +152,7 @@ def find_site(world, near):
     nx, ny = near
     sites = sorted(
         ((x, y) for y in range(world.height) for x in range(world.width)),
-        key=lambda tile: (abs(tile[0] + 1 - nx) + abs(tile[1] + 1 - ny), tile)
+        key=lambda tile: (abs(tile[0] + 1 - nx) + abs(tile[1] + 1 - ny), tile),
     )
 
     for site in sites:

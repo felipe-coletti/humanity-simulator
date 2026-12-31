@@ -1,15 +1,14 @@
 import pygame
 
-from simulation.mindsets import bread_monopoly
+from i18n import _ as tr
+from i18n import she
+from rendering.territories import COLORS
+from settings import TEXT_COLOR
 from simulation.humanity.economy.credit import accounts_at, debtors
 from simulation.humanity.economy.prices import price_list
-
-from rendering.territories import COLORS
 from simulation.humanity.territory.buildings import INSTITUTION_COST, STORE_COST, STORE_LIMIT
+from simulation.mindsets import bread_monopoly
 from simulation.world.history import clock
-
-from i18n import _ as tr, she
-from settings import TEXT_COLOR
 
 
 SHADOW_COLOR = (0, 0, 0)
@@ -44,8 +43,11 @@ class HUD:
         scenario = f' + {world.scenario}' if world.scenario else ''
         top = tr(
             'seed {seed}{scenario}   alive {alive}/{all}   territories {territories}',
-            seed=world.seed, scenario=scenario, alive=sum(h.alive for h in world.humans),
-            all=len(world.humans), territories=len(world.territories)
+            seed=world.seed,
+            scenario=scenario,
+            alive=sum(h.alive for h in world.humans),
+            all=len(world.humans),
+            territories=len(world.territories),
         )
         self._text(screen, top, (MARGIN, MARGIN))
         self._text(screen, tr(CONTROLS), (MARGIN, screen.get_height() - MARGIN - LINE_HEIGHT))
@@ -127,11 +129,22 @@ class HUD:
         territory = world.territories.at(x, y)
 
         if territory is not None:
-            rows.append(_title(tr('Territory of ruler ', _she(world, territory.owner)), _number(world, territory.owner)))
+            rows.append(
+                _title(tr('Territory of ruler ', _she(world, territory.owner)), _number(world, territory.owner))
+            )
             rows.append(_row(tr('produces {items}', items=', '.join(tr(item.value) for item in territory.items))))
 
             if territory.site is None:
-                rows.append(_row(tr('store unbuilt: wood {wood} of {cost}, keeps {limit} gathered', wood=territory.wood, cost=STORE_COST, limit=STORE_LIMIT)))
+                rows.append(
+                    _row(
+                        tr(
+                            'store unbuilt: wood {wood} of {cost}, keeps {limit} gathered',
+                            wood=territory.wood,
+                            cost=STORE_COST,
+                            limit=STORE_LIMIT,
+                        )
+                    )
+                )
             else:
                 rows.append(_row(tr('store built')))
             stock = [f'{tr(item.value)} {count}' for item, count in territory.store.items()]
@@ -153,13 +166,27 @@ class HUD:
                 rows.append(parents)
             rows.append(HUD._rank(world, human))
             rows.append(_row(human.doing(world)))
-            rows.append(_row(tr('satiety {satiety} · hydration {hydration}', satiety=f'{human.satiety:.0f}', hydration=f'{human.hydration:.0f}')))
+            rows.append(
+                _row(
+                    tr(
+                        'satiety {satiety} · hydration {hydration}',
+                        satiety=f'{human.satiety:.0f}',
+                        hydration=f'{human.hydration:.0f}',
+                    )
+                )
+            )
             carrying = [f'{tr(item.value)} {count}' for item, count in human.inventory.items()]
             rows += _listed(tr('carrying'), carrying or [tr('nothing')])
-            rows.append(_row(tr(
-                'strength {strength} · ambition {ambition} · hardship {hardship}',
-                strength=f'{human.fighting_strength():.2f}', ambition=f'{human.ambition:.2f}', hardship=f'{human.hardship:.2f}'
-            )))
+            rows.append(
+                _row(
+                    tr(
+                        'strength {strength} · ambition {ambition} · hardship {hardship}',
+                        strength=f'{human.fighting_strength():.2f}',
+                        ambition=f'{human.ambition:.2f}',
+                        hardship=f'{human.hardship:.2f}',
+                    )
+                )
+            )
 
         return rows
 
@@ -172,7 +199,9 @@ class HUD:
         else:
             source = tr('prices by scarcity, institution since {time}', time=clock(world.institution.founded_at))
 
-        prices = ' · '.join(f'{tr(item.value)} {price:.2f}'.rstrip('0').rstrip('.') for item, price in price_list(world).items())
+        prices = ' · '.join(
+            f'{tr(item.value)} {price:.2f}'.rstrip('0').rstrip('.') for item, price in price_list(world).items()
+        )
 
         return f'{source}: {prices}'
 
@@ -216,15 +245,28 @@ class HUD:
     def _disobedience(world):
         return tr(
             'rules broken {broken} · workers caught {caught} · secret trades {trades} · secret buys {buys} · thefts {thefts} (caught {thieves})',
-            broken=world.broken_rules, caught=world.caught, trades=world.secret_trades,
-            buys=world.secret_buys, thefts=world.thefts, thieves=world.thieves_caught
+            broken=world.broken_rules,
+            caught=world.caught,
+            trades=world.secret_trades,
+            buys=world.secret_buys,
+            thefts=world.thefts,
+            thieves=world.thieves_caught,
         )
 
     @staticmethod
     def _credit(world):
-        keeper = tr('per store') if world.financial is None else tr('by the institution since {time}', time=clock(world.financial))
+        keeper = (
+            tr('per store')
+            if world.financial is None
+            else tr('by the institution since {time}', time=clock(world.financial))
+        )
 
-        return tr('credit {keeper} · debtors {debtors} · defaults {defaults}', keeper=keeper, debtors=debtors(world), defaults=world.defaults)
+        return tr(
+            'credit {keeper} · debtors {debtors} · defaults {defaults}',
+            keeper=keeper,
+            debtors=debtors(world),
+            defaults=world.defaults,
+        )
 
     @staticmethod
     def _society(world):
@@ -237,8 +279,10 @@ class HUD:
 
         return tr(
             '{monopoly} · conflicts {conflicts} · owners changed {owners} · guards {guards}',
-            monopoly=monopoly, conflicts=world.conflicts, owners=world.owners_changed,
-            guards=sum(1 for human in world.humans if human.alive and human.guard)
+            monopoly=monopoly,
+            conflicts=world.conflicts,
+            owners=world.owners_changed,
+            guards=sum(1 for human in world.humans if human.alive and human.guard),
         )
 
     @staticmethod
@@ -254,7 +298,11 @@ class HUD:
         if human.employer is not None:
             defiant = tr(', defiant', she(human)) if human.defiant else ''
 
-            return _row(tr('works for ruler ', _she(world, human.employer)), _number(world, human.employer), (defiant, TEXT_COLOR))
+            return _row(
+                tr('works for ruler ', _she(world, human.employer)),
+                _number(world, human.employer),
+                (defiant, TEXT_COLOR),
+            )
 
         if human.aspiring:
             return _row(tr('free, aspiring'))
@@ -291,27 +339,32 @@ def info_sections(world, camera, rain):
     elif not institution.built:
         owed = ', '.join(f'{world.label(id)} {units}' for id, units in sorted(institution.owed.items()) if units)
         source = [
-            tr('by force'), tr('institution founded {time}', time=clock(institution.founded_at)),
-            tr('building: wood {wood} of {cost}', wood=institution.wood, cost=INSTITUTION_COST), tr('owed: {owed}', owed=owed or tr('none'))
+            tr('by force'),
+            tr('institution founded {time}', time=clock(institution.founded_at)),
+            tr('building: wood {wood} of {cost}', wood=institution.wood, cost=INSTITUTION_COST),
+            tr('owed: {owed}', owed=owed or tr('none')),
         ]
     else:
         source = [tr('by scarcity'), tr('institution since {time}', time=clock(institution.founded_at))]
 
     return [
-        (tr('World'), [
-            tr('zoom {zoom}x', zoom=camera.zoom) + (' · ' + tr('rain') if rain else ''),
-            tr('workers {count}', count=sum(h.employer is not None for h in alive)),
-            tr('trades {trades} · births {births}', trades=world.trades, births=world.births)
-        ]),
+        (
+            tr('World'),
+            [
+                tr('zoom {zoom}x', zoom=camera.zoom) + (' · ' + tr('rain') if rain else ''),
+                tr('workers {count}', count=sum(h.employer is not None for h in alive)),
+                tr('trades {trades} · births {births}', trades=world.trades, births=world.births),
+            ],
+        ),
         (tr('Prices'), [*source, *(' · '.join(group) for group in _groups(items.split(' · '), 3))]),
         (tr('Society'), HUD._society(world).split(' · ')),
         (tr('Disobedience'), HUD._disobedience(world).split(' · ')),
-        (tr('Credit'), HUD._credit(world).split(' · '))
+        (tr('Credit'), HUD._credit(world).split(' · ')),
     ]
 
 
 def _groups(items, size):
-    return [items[i:i + size] for i in range(0, len(items), size)]
+    return [items[i : i + size] for i in range(0, len(items), size)]
 
 
 TITLE_COLOR = (200, 200, 200)

@@ -86,7 +86,9 @@ class RenderTest(unittest.TestCase):
 
         self.assertEqual(render(phrase, 'es'), '#5 desafió al gobernante #3.')
 
-        debt = Phrase('{debtor} defaulted on its debt to the store of {owner}.', debtor='#4', owner=Phrase('ruler {id}', id='#3'))
+        debt = Phrase(
+            '{debtor} defaulted on its debt to the store of {owner}.', debtor='#4', owner=Phrase('ruler {id}', id='#3')
+        )
 
         self.assertEqual(render(debt, 'pt'), '#4 deu calote na dívida com o armazém do governante #3.')
 
@@ -95,7 +97,10 @@ class RenderTest(unittest.TestCase):
         built = Phrase('{debtor} defaulted on its debt to the store of {owner}.', debtor='#4', owner=ruler)
 
         self.assertEqual(render(built, 'pt'), '#4 deu calote na dívida com o armazém da governante #1.')
-        self.assertEqual(render(Phrase('{challenger} challenged {who}.', challenger='#5', who=ruler), 'es'), '#5 desafió a la gobernante #1.')
+        self.assertEqual(
+            render(Phrase('{challenger} challenged {who}.', challenger='#5', who=ruler), 'es'),
+            '#5 desafió a la gobernante #1.',
+        )
         self.assertEqual(render(ruler, 'en'), 'ruler #1')
 
     def test_names_are_listed(self):

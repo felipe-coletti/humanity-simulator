@@ -41,7 +41,7 @@ def tone(frequency, seconds, wave='square', volume=0.5, attack=0.005, release=0.
 
     for i in range(n):
         progress = i / n
-        f = frequency * (slide ** progress if slide else 1.0)
+        f = frequency * (slide**progress if slide else 1.0)
         phase = (phase + f / RATE) % 1.0
 
         if wave == 'square':

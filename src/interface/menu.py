@@ -3,10 +3,9 @@ from pathlib import Path
 
 import pygame
 
-from i18n import _ as tr
-
-from settings import SCREEN_TITLE
 import storage
+from i18n import _ as tr
+from settings import SCREEN_TITLE
 
 
 # White and black, like the observer.
@@ -32,7 +31,7 @@ TITLES = {
     'create': 'Create a custom map',
     'pause': 'Paused',
     'save': 'Save game',
-    'settings': 'Settings'
+    'settings': 'Settings',
 }
 
 # Volumes change by this, with the arrows or a click.
@@ -54,7 +53,9 @@ class Item:
     list (a map or a saved game).
     '''
 
-    def __init__(self, label, action, field=False, path=None, listed=False, deletable=False, enabled=True, setting=None):
+    def __init__(
+        self, label, action, field=False, path=None, listed=False, deletable=False, enabled=True, setting=None
+    ):
         self.label = label
         self.action = action
         # The setting it changes, with the arrows or a click.
@@ -134,7 +135,7 @@ class Menu:
                 Item('New game', 'page new'),
                 Item('Create a custom map', 'page create'),
                 Item('Settings', 'page settings'),
-                Item('Quit', 'quit')
+                Item('Quit', 'quit'),
             ]
 
         if page == 'settings':
@@ -145,7 +146,7 @@ class Menu:
                 Item('Effects', 'setting', setting='effects'),
                 Item('Music', 'setting', setting='music_on'),
                 Item('Music volume', 'setting', setting='music', enabled=self.settings['music_on']),
-                Item('Language', 'setting', setting='language')
+                Item('Language', 'setting', setting='language'),
             ]
 
         if page == 'pause':
@@ -155,7 +156,7 @@ class Menu:
                 Item('Save game', 'page save'),
                 Item('Settings', 'page settings'),
                 Item('Main menu', 'main'),
-                Item('Quit', 'quit')
+                Item('Quit', 'quit'),
             ]
 
         if page == 'continue':
@@ -169,7 +170,13 @@ class Menu:
             ]
 
         maps = [
-            Item(path.stem + ('' if custom else '  ' + tr('(comes with the game)')), f'{page} map', path=path, listed=True, deletable=custom)
+            Item(
+                path.stem + ('' if custom else '  ' + tr('(comes with the game)')),
+                f'{page} map',
+                path=path,
+                listed=True,
+                deletable=custom,
+            )
             for path, custom in self._maps()
         ]
 
@@ -185,7 +192,9 @@ class Menu:
         if not save.readable:
             label += '  ' + tr('(another version)')
 
-        return Item(label, action, path=save.path, listed=True, deletable=True, enabled=save.readable or action == 'save over')
+        return Item(
+            label, action, path=save.path, listed=True, deletable=True, enabled=save.readable or action == 'save over'
+        )
 
     def handle_event(self, event):
         if event.type == pygame.MOUSEMOTION:
@@ -296,7 +305,9 @@ class Menu:
 
         if not item.enabled:
             if item.action == 'save new':
-                self.error = tr('{limit} games saved: choose one to replace, or delete one with Delete', limit=storage.LIMIT)
+                self.error = tr(
+                    '{limit} games saved: choose one to replace, or delete one with Delete', limit=storage.LIMIT
+                )
             elif item.action == 'continue':
                 self.error = tr('this game was saved by another version and cannot be opened')
 
@@ -408,7 +419,9 @@ class Menu:
         cursor = '_' if pygame.time.get_ticks() // 500 % 2 == 0 else ' '
 
         if self.page == 'new':
-            return tr('Seed: {seed}', seed=self.seed + cursor) + ('' if self.seed else '  ' + tr('(empty for a random one)'))
+            return tr('Seed: {seed}', seed=self.seed + cursor) + (
+                '' if self.seed else '  ' + tr('(empty for a random one)')
+            )
 
         return tr('Map of a seed: {seed}', seed=self.seed + cursor)
 
@@ -432,14 +445,20 @@ class Menu:
         if self.page in ('new', 'create', 'continue', 'save'):
             y += 14
             name = tr('Maps') if self.page in ('new', 'create') else tr('Saved games')
-            self._text(screen, self.heading_font, name if listed else tr('{name}: none yet', name=name), HINT_COLOR, (width // 2, y + ROW_HEIGHT // 2))
+            self._text(
+                screen,
+                self.heading_font,
+                name if listed else tr('{name}: none yet', name=name),
+                HINT_COLOR,
+                (width // 2, y + ROW_HEIGHT // 2),
+            )
             y += ROW_HEIGHT
 
             if self.selected in listed:
                 position = listed.index(self.selected)
                 self.top = min(max(self.top, position - LIST_ROWS + 1), position)
 
-            for index in listed[self.top:self.top + LIST_ROWS]:
+            for index in listed[self.top : self.top + LIST_ROWS]:
                 y = self._row(screen, index, items[index], width, y)
 
         if self.page == 'settings':

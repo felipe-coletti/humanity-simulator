@@ -1,11 +1,9 @@
 import pygame
 
 from i18n import _ as tr
-
 from rendering.territories import COLORS
-from simulation.world.history import LABEL, clock
-
 from settings import TEXT_COLOR
+from simulation.world.history import LABEL, clock
 
 
 SHADOW_COLOR = (0, 0, 0)
@@ -62,7 +60,7 @@ class HistoryPanel:
         fits = (height - 3 * MARGIN - LINE_HEIGHT) // LINE_HEIGHT
         self.scroll = min(self.scroll, max(0, len(rows) - fits))
         end = len(rows) - self.scroll
-        shown = rows[max(0, end - fits):end]
+        shown = rows[max(0, end - fits) : end]
 
         if not shown:
             shown = [(((tr('Nothing has happened yet.'), TEXT_COLOR),),)]
@@ -108,7 +106,11 @@ class HistoryPanel:
             return ((word, TEXT_COLOR),)
 
         start, end = match.span()
-        pieces = ((word[:start], TEXT_COLOR), (word[start:end], COLORS[territory % len(COLORS)]), (word[end:], TEXT_COLOR))
+        pieces = (
+            (word[:start], TEXT_COLOR),
+            (word[start:end], COLORS[territory % len(COLORS)]),
+            (word[end:], TEXT_COLOR),
+        )
 
         return tuple(piece for piece in pieces if piece[0])
 

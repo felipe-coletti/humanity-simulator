@@ -96,4 +96,3 @@ class TripTest(unittest.TestCase):
         self.assertEqual(human._short_on([(x, 5) for x in range(2, 106)]), [])
         human.target_item = Item.WATER
         self.assertEqual(human._short_on([(x, 5) for x in range(2, 106)]), ['satiety'])
-

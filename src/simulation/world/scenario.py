@@ -15,8 +15,8 @@ import json
 from pathlib import Path
 
 from i18n import Phrase
-from simulation.humanity.economy.items import Item
 from simulation.agents.appearance import give_looks
+from simulation.humanity.economy.items import Item
 from simulation.humanity.territory.territory import refresh_found
 from simulation.world.generation import generate_world
 from simulation.world.resources import ResourceKind
@@ -25,11 +25,7 @@ from simulation.world.world import World
 
 
 # One character per tile in the terrain rows.
-TERRAIN_CHARS = {
-    Terrain.GRASS: '.',
-    Terrain.DIRT: ':',
-    Terrain.WATER: '~'
-}
+TERRAIN_CHARS = {Terrain.GRASS: '.', Terrain.DIRT: ':', Terrain.WATER: '~'}
 TERRAIN_OF = {char: terrain for terrain, char in TERRAIN_CHARS.items()}
 
 # Attributes kept for each human, besides its sex.
@@ -75,14 +71,20 @@ def capture(world, generated=None):
             # In the world's own order, which its draws follow.
             for (x, y), node in world.resources.items()
         ],
-        'humans': [_human(human, index) for index, human in enumerate(world.humans)]
+        'humans': [_human(human, index) for index, human in enumerate(world.humans)],
     }
 
     # A territory whose ruler is no longer on the map goes with it.
     ids = {human.id for human in world.humans}
     territories = [
-        {'owner': t.owner, 'item': t.item.value, 'center': list(t.center), 'tiles': sorted(list(tile) for tile in t.tiles)}
-        for t in world.territories if t.owner in ids
+        {
+            'owner': t.owner,
+            'item': t.item.value,
+            'center': list(t.center),
+            'tiles': sorted(list(tile) for tile in t.tiles),
+        }
+        for t in world.territories
+        if t.owner in ids
     ]
 
     if territories:
@@ -135,7 +137,9 @@ def build(data):
         world.humans.append(human)
 
     for kept in data.get('territories', []):
-        territory = world.territories.restore(kept['owner'], Item(kept['item']), tuple(kept['center']), [tuple(tile) for tile in kept['tiles']])
+        territory = world.territories.restore(
+            kept['owner'], Item(kept['item']), tuple(kept['center']), [tuple(tile) for tile in kept['tiles']]
+        )
         refresh_found(world, territory)
 
     return world
@@ -176,6 +180,7 @@ def generate_scenario(path):
 
 
 # Editing a map, in the editor.
+
 
 def blank(width, height, seed):
     '''

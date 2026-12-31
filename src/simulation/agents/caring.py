@@ -7,10 +7,11 @@ someone its mindset gives to short of food or water it carries beyond
 its reserve may go and give them a unit.
 '''
 
-from simulation.mindsets import decide
 from simulation.agents.common import FOODS, FULL, RESERVE, WALK_SPEED, Goal
+from simulation.mindsets import decide
 from simulation.world.events import Kind
 from simulation.world.pathfinding import find_path
+
 
 # Tiles within which a child eats and drinks from what its raiser
 # carries (see family.feed), and kin are given to.

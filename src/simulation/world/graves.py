@@ -6,6 +6,7 @@ it up.
 
 from collections import Counter
 
+
 # Seconds to take what lies in a grave.
 TAKE_SECONDS = 1.0
 

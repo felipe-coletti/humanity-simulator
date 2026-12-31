@@ -1,7 +1,6 @@
 import unittest
 
 from simulation.agents import Human, Sex
-from simulation.agents.family import CHILDHOOD
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.credit import may_owe
 from simulation.humanity.territory.alliance import allied
@@ -28,7 +27,12 @@ class AllianceTest(unittest.TestCase):
         self.west = self.world.territories.claim(self.father.id, Item.STONE, (5, 5))
         self.east = self.world.territories.claim(self.mother.id, Item.WATER, (20, 5))
         self.heir = add_human(
-            self.world, 9, 6, sex=Sex.MALE, mother=self.mother.id, father=self.father.id,
+            self.world,
+            9,
+            6,
+            sex=Sex.MALE,
+            mother=self.mother.id,
+            father=self.father.id,
             employer=self.mother.id,
         )
         self.world.update(0.1)

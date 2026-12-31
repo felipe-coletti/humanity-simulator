@@ -1,7 +1,7 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.agents.common import Goal, HARDSHIP_LIMIT, HARDSHIP_WINDOW, SEEK_THRESHOLD, offers_keep
+from simulation.agents.common import HARDSHIP_LIMIT, HARDSHIP_WINDOW, SEEK_THRESHOLD, Goal, offers_keep
 from simulation.humanity.economy import Inventory, Item
 from simulation.humanity.territory import may_gather
 from simulation.world import GROWTH, ResourceKind, Terrain, World
@@ -41,7 +41,7 @@ class LaborTest(unittest.TestCase):
 
         # Already in debt, not yet due: no more credit.
         self.territory.ledger[worker.id] = -1
-        self.territory.due[worker.id] = 10 ** 9
+        self.territory.due[worker.id] = 10**9
 
         run(self.world, 15)
 
@@ -217,7 +217,9 @@ class HarvestTest(unittest.TestCase):
         # Harvested, then carried to the store's door; the ruler and the
         # worker may take their reserve from it.
         self.assertEqual(world.resource_at(8, 10).stage, 0)
-        self.assertEqual(sum(holder.count(Item.WHEAT) for holder in (territory.store, ruler.inventory, worker.inventory)), 2)
+        self.assertEqual(
+            sum(holder.count(Item.WHEAT) for holder in (territory.store, ruler.inventory, worker.inventory)), 2
+        )
 
 
 class CarryTest(unittest.TestCase):

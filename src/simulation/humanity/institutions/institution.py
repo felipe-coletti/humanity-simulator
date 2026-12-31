@@ -130,7 +130,8 @@ def gains_of(world, ids):
     by force to prices by scarcity.
     '''
     rulers = [
-        (world.human(territory.owner), territory) for territory in world.territories
+        (world.human(territory.owner), territory)
+        for territory in world.territories
         if world.human(territory.owner) is not None and world.human(territory.owner).alive
     ]
     by_force = [wealth(world, ruler, territory, force_value) for ruler, territory in rulers]

@@ -21,10 +21,7 @@ class GenerationTest(unittest.TestCase):
     def test_water_exists_and_has_no_resources(self):
         world = generate_world(60, 40, seed=3)
         water = [
-            (x, y)
-            for y in range(world.height)
-            for x in range(world.width)
-            if world.terrain_at(x, y) is Terrain.WATER
+            (x, y) for y in range(world.height) for x in range(world.width) if world.terrain_at(x, y) is Terrain.WATER
         ]
 
         self.assertTrue(water)
@@ -71,7 +68,6 @@ class GrowthTest(unittest.TestCase):
         world.update(1000)
         self.assertEqual(stone.stage, 0)
         self.assertTrue(stone.mature)
-
 
 
 class GraveTest(unittest.TestCase):

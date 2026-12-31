@@ -2,11 +2,11 @@ import unittest
 
 from simulation.agents import Human, Sex
 from simulation.agents.family import CHILDHOOD, _fears, first_lover, heir_of, inherit, worker_price
-from simulation.humanity.economy.prices import value
-from simulation.world.events import Kind
 from simulation.humanity.economy import Item
+from simulation.humanity.economy.prices import value
 from simulation.humanity.territory.conflict import take_sides
 from simulation.world import World
+from simulation.world.events import Kind
 
 
 def run(world, seconds, step=0.1):
@@ -26,9 +26,15 @@ def add_human(world, x, y, armed=False, **attributes):
 
 def add_child(world, mother, father, born_at, sex, x=None, y=None):
     child = add_human(
-        world, x if x is not None else mother.x, y if y is not None else mother.y,
-        sex=sex, mother=mother.id, father=father.id, born_at=born_at,
-        grows_at=world.time + CHILDHOOD, raised_by=mother.id,
+        world,
+        x if x is not None else mother.x,
+        y if y is not None else mother.y,
+        sex=sex,
+        mother=mother.id,
+        father=father.id,
+        born_at=born_at,
+        grows_at=world.time + CHILDHOOD,
+        raised_by=mother.id,
     )
 
     return child
@@ -65,7 +71,9 @@ class BirthTest(unittest.TestCase):
         child = self.world.humans[-1]
         self.assertEqual(self.world.births, 1)
         self.assertTrue(child.child)
-        self.assertEqual((child.mother, child.father, child.raised_by), (self.mother.id, self.father.id, self.mother.id))
+        self.assertEqual(
+            (child.mother, child.father, child.raised_by), (self.mother.id, self.father.id, self.mother.id)
+        )
         self.assertAlmostEqual(child.strength, 1.2, delta=0.5)
         self.assertFalse(self.mother.pregnant)
 
@@ -274,6 +282,7 @@ class HeirTest(unittest.TestCase):
 class FatherTest(unittest.TestCase):
     def test_the_strong_and_ambitious_father_more_children(self):
         from simulation.agents.family import _choose_father
+
         world = World(10, 10, seed=1)
         strong, weak = Human(0, 1, 1), Human(1, 1, 1)
         strong.strength, strong.ambition = 1.0, 0.9
@@ -286,6 +295,7 @@ class FatherTest(unittest.TestCase):
 
     def test_low_ambition_mates_with_the_first_male_nearby(self):
         from simulation.agents.family import _choose_father
+
         world = World(10, 10, seed=1)
         first, strong = Human(0, 1, 1), Human(1, 1, 1)
         first.strength, first.ambition = 0.5, 0.1
@@ -300,6 +310,7 @@ class FatherTest(unittest.TestCase):
 
     def test_with_no_ambition_any_may_father(self):
         from simulation.agents.family import _choose_father
+
         world = World(10, 10, seed=1)
         men = [Human(i, 1, 1) for i in range(2)]
 
@@ -308,9 +319,11 @@ class FatherTest(unittest.TestCase):
 
         self.assertEqual({_choose_father(world, men).id for _ in range(200)}, {0, 1})
 
+
 class KinTest(unittest.TestCase):
     def setUp(self):
         from simulation.agents.family import CHILDHOOD
+
         self.world = World(20, 20, seed=1)
         self.mother = Human(0, 5, 5)
         self.son = Human(1, 5, 5)
@@ -332,7 +345,8 @@ class KinTest(unittest.TestCase):
         self.assertFalse(_waiting(self.world, self.mother, self.son))
 
     def test_whoever_raised_a_child_is_only_waiting(self):
-        from simulation.agents.family import KIN_WAIT, _waiting, _refuses, kin
+        from simulation.agents.family import KIN_WAIT, _refuses, _waiting, kin
+
         raiser = Human(2, 5, 5)
         raiser.born_at = -1000.0
         child = Human(3, 5, 5)
@@ -346,6 +360,7 @@ class KinTest(unittest.TestCase):
 
     def test_a_ruler_with_no_heir_always_refuses_kin(self):
         from simulation.agents.family import _refuses
+
         self.mother.inventory.add(Item.SPEAR, 1)
         self.world.territories.claim(self.mother.id, Item.STONE, (5, 5))
 
@@ -353,11 +368,13 @@ class KinTest(unittest.TestCase):
 
     def test_others_refuse_kin_now_and_then(self):
         from simulation.agents.family import _refuses
+
         refusals = sum(_refuses(self.world, self.mother, self.son) for _ in range(2000))
 
         # 12.5% of the time.
         self.assertGreater(refusals, 150)
         self.assertLess(refusals, 350)
+
 
 class FirstLoverTest(unittest.TestCase):
     def setUp(self):
@@ -431,6 +448,7 @@ class HardshipTest(unittest.TestCase):
 
     def test_without_hardship_nothing_is_drawn(self):
         from simulation.agents.family import _strained
+
         state = self.world.rng.getstate()
 
         self.assertFalse(_strained(self.world, self.female, self.male))

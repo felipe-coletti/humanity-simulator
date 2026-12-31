@@ -13,9 +13,9 @@ could pay working until the debt falls due. The store that sold on
 credit still collects.
 '''
 
-from simulation.humanity.economy.items import Item
 from simulation.humanity.economy.prices import regulated, value
 from simulation.world.events import Kind
+
 
 # Seconds a debtor has to pay before the ruler collects.
 DEBT_TERM = 180
@@ -163,7 +163,8 @@ def overdue(world, territory):
     due = _books(world, territory)[1]
 
     return [
-        human for human in world.humans
+        human
+        for human in world.humans
         if human.alive
         and creditor(world, territory, human) is territory
         and due.get(human.id, float('inf')) <= world.time
@@ -179,8 +180,7 @@ def accounts_at(world, territory):
         return sorted(territory.ledger.items())
 
     return sorted(
-        (id, owed) for id, owed in world.accounts.items()
-        if owed < 0 and world.creditors.get(id) == territory.id
+        (id, owed) for id, owed in world.accounts.items() if owed < 0 and world.creditors.get(id) == territory.id
     )
 
 
@@ -198,7 +198,11 @@ def watch_defaults(world):
     '''
     for territory in world.territories:
         for human in overdue(world, territory):
-            if human.id not in world.defaulted and not ally_of(world, territory, human) and not enforceable(world, territory, human):
+            if (
+                human.id not in world.defaulted
+                and not ally_of(world, territory, human)
+                and not enforceable(world, territory, human)
+            ):
                 world.defaulted.add(human.id)
                 world.record(Kind.DEFAULT, territory=territory.id, debtor=human.id)
 
@@ -207,8 +211,7 @@ def watch_defaults(world):
 
     # A debtor who pays may default again on a later debt.
     world.defaulted &= {
-        id for territory in world.territories
-        for id, owed in _books(world, territory)[0].items() if owed < 0
+        id for territory in world.territories for id, owed in _books(world, territory)[0].items() if owed < 0
     }
 
 

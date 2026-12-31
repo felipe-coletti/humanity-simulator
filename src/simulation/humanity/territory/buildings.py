@@ -5,9 +5,6 @@ over 2x2 tiles: the two below block the way, the two above can be
 walked through, and the store is used at its door, the tile below.
 '''
 
-from simulation.humanity.economy.items import Item
-
-
 # Wood a store costs.
 STORE_COST = 20
 

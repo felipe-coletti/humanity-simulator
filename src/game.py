@@ -1,11 +1,13 @@
-import pygame
-
 import os
 import random
 import time
 
+import pygame
+
+import storage
 from audio import Audio
-from i18n import _ as tr, set_language
+from i18n import _ as tr
+from i18n import set_language
 from interface.editor import Editor
 from interface.history_panel import HistoryPanel
 from interface.hud import HUD
@@ -26,13 +28,13 @@ from settings import (
     TILE_SIZE,
     WORLD_HEIGHT,
     WORLD_SEED,
-    WORLD_WIDTH
+    WORLD_WIDTH,
 )
-from simulation.mindsets.christmas import CHRISTMAS as CHRISTMAS_MINDSET, is_christmas
+from simulation.mindsets.christmas import CHRISTMAS as CHRISTMAS_MINDSET
+from simulation.mindsets.christmas import is_christmas
 from simulation.world import generate_world
-from simulation.world.scenario import blank, build, capture, generate_scenario, load
 from simulation.world.history import History
-import storage
+from simulation.world.scenario import blank, build, capture, generate_scenario, load
 
 
 ZOOM_IN_KEYS = (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS)
@@ -135,10 +137,7 @@ class Game:
     def _watch(self):
         # Id of the human the player clicked on, outlined in white.
         self.focus = None
-        self.observer = Observer(
-            self.world.width * TILE_SIZE / 2,
-            self.world.height * TILE_SIZE / 2
-        )
+        self.observer = Observer(self.world.width * TILE_SIZE / 2, self.world.height * TILE_SIZE / 2)
 
     def run(self):
         while self.running:
@@ -171,7 +170,11 @@ class Game:
                     self.camera.change_zoom(1 if event.y > 0 else -1)
                     continue
 
-                if event.type == pygame.KEYDOWN and event.key in ZOOM_IN_KEYS + ZOOM_OUT_KEYS and not self.editor.typing:
+                if (
+                    event.type == pygame.KEYDOWN
+                    and event.key in ZOOM_IN_KEYS + ZOOM_OUT_KEYS
+                    and not self.editor.typing
+                ):
                     self.camera.change_zoom(1 if event.key in ZOOM_IN_KEYS else -1)
                     continue
 
@@ -300,7 +303,9 @@ class Game:
         try:
             storage.save_game(name, self.world, self.history, label)
         except storage.LimitReached:
-            self.menu.notice(tr('{limit} games saved: choose one to replace, or delete one with Delete', limit=storage.LIMIT))
+            self.menu.notice(
+                tr('{limit} games saved: choose one to replace, or delete one with Delete', limit=storage.LIMIT)
+            )
             return
 
         self.menu = Menu(SCENARIOS_DIR, page='pause')
@@ -376,7 +381,11 @@ class Game:
         '''
         size = (self.world.width * TILE_SIZE, self.world.height * TILE_SIZE)
 
-        if getattr(self, '_whole', None) is None or self._whole.screen_width != size[0] or self._whole.screen_height != size[1]:
+        if (
+            getattr(self, '_whole', None) is None
+            or self._whole.screen_width != size[0]
+            or self._whole.screen_height != size[1]
+        ):
             self._whole = Camera(size)
             self._whole.zoom = 1
             self._whole_canvas = pygame.Surface(size)
@@ -404,7 +413,7 @@ class Game:
             weather=(lambda canvas, camera: self.rain.draw(canvas, self.sprites, camera),),
             shade=self.rain.shade,
             overlays=(lambda canvas, camera: self.observer.draw(canvas, self.sprites.observer, camera),),
-            focus=self.focus if self.editor is None else self.editor.focus
+            focus=self.focus if self.editor is None else self.editor.focus,
         )
 
         if self.editor is not None:
@@ -436,7 +445,7 @@ class Game:
             camera,
             pygame.time.get_ticks(),
             weather=(lambda surface, view: self.rain.draw(surface, self.sprites, view),),
-            shade=self.rain.shade
+            shade=self.rain.shade,
         )
 
         screen_width, screen_height = self.screen.get_size()

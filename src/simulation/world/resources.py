@@ -22,16 +22,13 @@ class Growth:
 # frames in the resource's spritesheet.
 GROWTH = {
     ResourceKind.TREE: Growth(stages=6, seconds_per_stage=30),
-    ResourceKind.WHEAT: Growth(stages=3, seconds_per_stage=20)
+    ResourceKind.WHEAT: Growth(stages=3, seconds_per_stage=20),
 }
 
 
 # Finite resources: units a deposit holds when it appears. Resources
 # not listed here never run out.
-DEPOSITS = {
-    ResourceKind.STONE: 8,
-    ResourceKind.FLOWER: 1
-}
+DEPOSITS = {ResourceKind.STONE: 8, ResourceKind.FLOWER: 1}
 
 
 @dataclass

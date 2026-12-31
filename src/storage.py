@@ -167,7 +167,7 @@ DEFAULT_SETTINGS = {
     'effects': 1.0,
     'music': 1.0,
     'music_on': True,
-    'language': 'en'
+    'language': 'en',
 }
 
 

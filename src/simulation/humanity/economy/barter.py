@@ -4,10 +4,10 @@ given back; with one, overpaying leaves credit and, for whom the store
 trusts by force, underpaying leaves debt (see credit).
 '''
 
-from simulation.mindsets import bread_monopoly
 from simulation.humanity.economy.items import Item
-from simulation.world.events import Kind
 from simulation.humanity.economy.prices import force_value, scarcity_value, value
+from simulation.mindsets import bread_monopoly
+from simulation.world.events import Kind
 
 
 def tradable(world, item, free=False):
@@ -98,10 +98,7 @@ def trade(world, buyer, store, item, exclude=(), free=False, account=None, ruler
         if account is None:
             return False
 
-        payment = {
-            good: units for good, units in buyer.items()
-            if tradable(world, good, free) and good not in exclude
-        }
+        payment = {good: units for good, units in buyer.items() if tradable(world, good, free) and good not in exclude}
         owing = price - sum(value(world, good) * units for good, units in payment.items())
 
         if not may_owe(world, *account, owing=owing):

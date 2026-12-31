@@ -12,6 +12,7 @@ any of it, only the balance of power does.
 from simulation.humanity.territory.alliance import allied
 from simulation.world.events import Kind
 
+
 # Tiles from the ruler within which humans may take a side.
 ALLY_REACH = 5
 
@@ -52,10 +53,7 @@ def odds(side, other, member=-1):
 
 
 def guards_of(world, leader):
-    return [
-        human for human in world.humans
-        if human.alive and human.employer == leader.id and human.armed
-    ]
+    return [human for human in world.humans if human.alive and human.employer == leader.id and human.armed]
 
 
 def keeps(leader, guards):
@@ -117,9 +115,13 @@ def take_sides(world, challenger, ruler):
 
     near = sorted(
         (
-            human for human in world.humans
-            if human.alive and human is not challenger and human is not ruler
-            and not human.child and not human.pregnant
+            human
+            for human in world.humans
+            if human.alive
+            and human is not challenger
+            and human is not ruler
+            and not human.child
+            and not human.pregnant
             and distance(human) <= ALLY_REACH
         ),
         key=distance,

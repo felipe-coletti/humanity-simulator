@@ -20,10 +20,7 @@ class Camera:
 
     @property
     def view_size(self):
-        return (
-            math.ceil(self.screen_width / self.zoom),
-            math.ceil(self.screen_height / self.zoom)
-        )
+        return (math.ceil(self.screen_width / self.zoom), math.ceil(self.screen_height / self.zoom))
 
     def change_zoom(self, step):
         self.zoom = max(ZOOM_MIN, min(ZOOM_MAX, self.zoom + step))
@@ -52,7 +49,7 @@ class Camera:
     def screen_to_tile(self, screen_x, screen_y):
         return (
             math.floor((self.x + screen_x / self.zoom) / TILE_SIZE),
-            math.floor((self.y + screen_y / self.zoom) / TILE_SIZE)
+            math.floor((self.y + screen_y / self.zoom) / TILE_SIZE),
         )
 
     def visible_tiles(self):
@@ -66,5 +63,5 @@ class Camera:
             math.floor(self.x / TILE_SIZE),
             math.floor(self.y / TILE_SIZE),
             math.ceil((self.x + view_width) / TILE_SIZE),
-            math.ceil((self.y + view_height) / TILE_SIZE) + 1
+            math.ceil((self.y + view_height) / TILE_SIZE) + 1,
         )

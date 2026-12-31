@@ -1,4 +1,4 @@
-from functools import lru_cache
+from functools import cache
 
 import pygame
 
@@ -10,7 +10,7 @@ from simulation.world import GROWTH, ResourceKind, Terrain
 SPRITES_DIR = ROOT / 'assets' / 'sprites'
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_image(*parts):
     '''
     Loads an image from assets/sprites/ only once.
@@ -97,10 +97,7 @@ def load_strip(*parts, frames):
     sheet = load_image(*parts)
     width = sheet.get_width() // frames
 
-    return [
-        sheet.subsurface((i * width, 0, width, sheet.get_height()))
-        for i in range(frames)
-    ]
+    return [sheet.subsurface((i * width, 0, width, sheet.get_height())) for i in range(frames)]
 
 
 class Sprites:
@@ -111,14 +108,13 @@ class Sprites:
     def __init__(self):
         self.terrain = {
             Terrain.GRASS: load_image('terrain', 'grass.png'),
-            Terrain.DIRT: load_image('terrain', 'dirt.png')
+            Terrain.DIRT: load_image('terrain', 'dirt.png'),
         }
         self.water = load_strip('terrain', 'water.png', frames=WATER_FRAMES)
 
         # One frame per growth stage.
         self.resources = {
-            kind: load_strip('resources', f'{kind.value}.png', frames=self._stages(kind))
-            for kind in ResourceKind
+            kind: load_strip('resources', f'{kind.value}.png', frames=self._stages(kind)) for kind in ResourceKind
         }
 
         # Facing down, left, right and up.
@@ -133,10 +129,7 @@ class Sprites:
         # Humans, a sheet for each age and sex and one for a pregnant
         # woman: rows facing down, right and up; standing, then two
         # steps. Facing left is facing right mirrored.
-        self.looks = {
-            look: self._human_sheet('characters', 'human', *path)
-            for look, path in HUMAN_SHEETS.items()
-        }
+        self.looks = {look: self._human_sheet('characters', 'human', *path) for look, path in HUMAN_SHEETS.items()}
         self._painted = {}
         # The sprite points up and to the right; held to the side the
         # holder faces, and straight up when it faces or turns away from
@@ -194,7 +187,7 @@ class Sprites:
             'down': down,
             'right': right,
             'left': [pygame.transform.flip(frame, True, False) for frame in right],
-            'up': up
+            'up': up,
         }
 
     def upright_spear(self, zoom):
@@ -298,7 +291,4 @@ def tile_anchor(sprite, tile_x, tile_y):
     Position to blit a sprite standing on a tile: sprites taller than a
     tile (such as trees) grow upwards from the bottom of the tile.
     '''
-    return (
-        tile_x * TILE_SIZE + (TILE_SIZE - sprite.get_width()) // 2,
-        (tile_y + 1) * TILE_SIZE - sprite.get_height()
-    )
+    return (tile_x * TILE_SIZE + (TILE_SIZE - sprite.get_width()) // 2, (tile_y + 1) * TILE_SIZE - sprite.get_height())

@@ -3,14 +3,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
+
 os.environ.setdefault('SDL_VIDEODRIVER', 'dummy')
 
 import pygame
 
+import storage
 from interface.menu import Menu
 from simulation.world import generate_world
 from simulation.world.history import History
-import storage
 
 
 def key(menu, k, unicode=''):
@@ -112,7 +113,6 @@ class MenuTest(unittest.TestCase):
 
         self.assertIsNone(key(menu, pygame.K_RETURN))
         self.assertEqual(key(menu, pygame.K_RETURN)[0], 'save')
-
 
     def test_settings_change_with_the_arrows_and_are_kept(self):
         pick(self.menu, 'Settings')

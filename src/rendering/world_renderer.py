@@ -11,13 +11,13 @@ from simulation.humanity.territory.buildings import INSTITUTION_COST, STORE_COST
 from simulation.world import Terrain
 
 
-
 FOCUS_COLOR = (255, 255, 255)
 
 # Room around the human in focus to trace its outline, and the color
 # its outline is drawn in there, to be found: no sprite uses it.
 TRACE_SIZE = 48
 TRACE_MARK = (255, 0, 255)
+
 
 class WorldRenderer:
     def __init__(self, sprites):
@@ -79,7 +79,18 @@ class WorldRenderer:
             if thing.id == focus:
                 outline = FOCUS_COLOR
 
-            draw_human(canvas, thing, camera, self.sprites, outline, upright, world.time, territory_color(territory) if territory else None, thing.id == focus, spear)
+            draw_human(
+                canvas,
+                thing,
+                camera,
+                self.sprites,
+                outline,
+                upright,
+                world.time,
+                territory_color(territory) if territory else None,
+                thing.id == focus,
+                spear,
+            )
 
     def _finish(self, canvas, world, camera, focus, weather, shade, overlays):
         '''
@@ -114,12 +125,14 @@ class WorldRenderer:
         if human.facing is Facing.UP:
             self._draw_thing(cover, world, shifted, 1, human, focus, spear=False)
 
-        for _, layer, thing in drawables[index + 1:]:
+        for _, layer, thing in drawables[index + 1 :]:
             self._draw_thing(cover, world, shifted, layer, thing, focus)
 
         self._finish(cover, world, shifted, focus, weather, shade, overlays)
 
-        screen.blit(pygame.transform.scale(cover, (area.width * zoom, area.height * zoom)), (area.x * zoom, area.y * zoom))
+        screen.blit(
+            pygame.transform.scale(cover, (area.width * zoom, area.height * zoom)), (area.x * zoom, area.y * zoom)
+        )
 
     def _trace_focus(self, canvas, world, camera, focus):
         '''
@@ -135,12 +148,14 @@ class WorldRenderer:
         alone = pygame.Surface((TRACE_SIZE, TRACE_SIZE), pygame.SRCALPHA)
         origin = SimpleNamespace(
             x=round(human.x * TILE_SIZE + TILE_SIZE / 2) - TRACE_SIZE // 2,
-            y=round((human.y + 1) * TILE_SIZE) - TRACE_SIZE + TILE_SIZE // 2
+            y=round((human.y + 1) * TILE_SIZE) - TRACE_SIZE + TILE_SIZE // 2,
         )
         draw_human(alone, human, origin, self.sprites, TRACE_MARK, time=world.time, spear=False, ring=TRACE_MARK)
         ring = pygame.mask.from_threshold(alone, TRACE_MARK, (1, 1, 1, 255))
 
-        canvas.blit(ring.to_surface(setcolor=FOCUS_COLOR, unsetcolor=(0, 0, 0, 0)), (origin.x - camera.x, origin.y - camera.y))
+        canvas.blit(
+            ring.to_surface(setcolor=FOCUS_COLOR, unsetcolor=(0, 0, 0, 0)), (origin.x - camera.x, origin.y - camera.y)
+        )
 
     def _canvas_for(self, size):
         if self._canvas is None or self._canvas.get_size() != size:
@@ -198,7 +213,9 @@ class WorldRenderer:
 
                 if left - 2 <= sx <= right and top - 2 <= sy <= bottom:
                     drawables.append((sy + 1, 0.5, territory))
-            elif territory.wood and left - 1 <= territory.center[0] <= right and top - 1 <= territory.center[1] <= bottom:
+            elif (
+                territory.wood and left - 1 <= territory.center[0] <= right and top - 1 <= territory.center[1] <= bottom
+            ):
                 drawables.append((territory.center[1], 0.8, territory))
 
         # The institution stands on its lower rows; before, its wood is

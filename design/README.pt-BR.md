@@ -181,7 +181,7 @@ O número de estágios de crescimento em `src/simulation/world/resources.py` dev
 
 ## 9. Estrutura técnica
 
-Python com pygame-ce, como os outros projetos. A lógica da simulação fica separada da renderização e da interface: nada em `src/simulation/` importa pygame, o que permite testar o mundo sem ambiente gráfico (`python scripts/test.py`, que roda um arquivo de teste por processador de cada vez; `python -m unittest` roda os mesmos testes um depois do outro). O jogo acha os próprios arquivos a partir de um lugar só, `src/resources.py`: a pasta do projeto ou, num executável gerado, a pasta onde ele os descompacta. Um teste que roda um mundo inteiro roda pelo menos os primeiros 20 minutos, para a história ter tempo de acontecer.
+Python com pygame-ce, como os outros projetos. A lógica da simulação fica separada da renderização e da interface: nada em `src/simulation/` importa pygame, o que permite testar o mundo sem ambiente gráfico (`python scripts/test.py`, que roda um arquivo de teste por processador de cada vez; `python -m unittest` roda os mesmos testes um depois do outro). O jogo acha os próprios arquivos a partir de um lugar só, `src/resources.py`: a pasta do projeto ou, num executável gerado, a pasta onde ele os descompacta. Um teste que roda um mundo inteiro roda pelo menos os primeiros 20 minutos, para a história ter tempo de acontecer. Os requisitos guardam versões exatas e seus hashes, e o CI confere o código com o ruff: nomes, a documentação do que é público, exceções silenciosas e formato, como pede o [conventions](https://github.com/felipe-coletti/conventions).
 
 ```text
 project/
@@ -674,3 +674,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-31 | Uma release publicada recebe o jogo gerado para Windows, macOS e Linux, um executável único compactado para cada, anexado por um workflow. |
 | 2026-12-31 | Um jogo salvo que não pode ser lido mostra o aviso só para os erros de ler um arquivo: um quebrado, um cortado ou um de outra versão. Qualquer outro erro é um defeito e para o jogo, em vez de passar por um jogo salvo quebrado. |
 | 2026-12-31 | `python main.py <semente>` abre o mundo dessa semente, sem o menu, como faz o modelo de jogo das convenções. |
+| 2026-12-31 | O projeto segue o modelo de jogo das convenções: pygame-ce 2.5.9 e ruff fixados com seus hashes, toda classe e função pública documentada, ruff no CI e as actions dos workflows fixadas por commit, com permissão só de leitura. O gatilho de push continua em toda branch, para o trabalho enviado fora da main seguir testado. |

@@ -1,3 +1,4 @@
+import argparse
 import sys
 from pathlib import Path
 
@@ -13,9 +14,13 @@ def main():
     '''
     Opens the game and plays it.
     '''
+    parser = argparse.ArgumentParser()
+    parser.add_argument('seed', type=int, nargs='?', help='opens the world of this seed; without it, the menu')
+    seed = parser.parse_args().seed
+
     pygame.init()
 
-    game = Game()
+    game = Game(seed)
     game.run()
 
     pygame.quit()

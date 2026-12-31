@@ -52,7 +52,7 @@ class Game:
     The window, the loop and what is on screen: the menus, the editor or a world.
     '''
 
-    def __init__(self):
+    def __init__(self, seed=WORLD_SEED):
         pygame.display.set_caption(SCREEN_TITLE)
         self.camera = None
         self._apply_display()
@@ -80,8 +80,8 @@ class Game:
         self.editor = None
         self.world = None
 
-        if WORLD_SEED is not None:
-            self.new_world(WORLD_SEED)
+        if seed is not None:
+            self.new_world(seed)
 
     def new_world(self, seed=None, scenario=None, world=None):
         '''

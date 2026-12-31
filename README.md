@@ -16,6 +16,8 @@ pip install -r requirements.txt
 python main.py
 ```
 
+`python main.py <seed>` opens the world of a seed, without the menu; the seed is shown at the top of the screen.
+
 Tests, a test file per processor at a time:
 
 ```bash

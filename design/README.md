@@ -673,3 +673,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-31 | The market sprite is symmetric: the left post had its light and dark wood swapped on three rows. |
 | 2026-12-31 | A published release gets the game built for Windows, macOS and Linux, a single executable zipped for each, attached by a workflow. |
 | 2026-12-31 | A save that can't be read shows its notice only for the errors of reading a file: a broken one, one cut short or one from another version. Any other error is a bug and stops the game, instead of passing for a broken save. |
+| 2026-12-31 | `python main.py <seed>` opens the world of that seed, without the menu, as the conventions' game template does. |

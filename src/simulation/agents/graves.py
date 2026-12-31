@@ -34,7 +34,9 @@ class Graves:
             return False
 
         for item in FOODS[attribute]:
-            path = find_path(world, self.tile, lambda x, y: self._may_take_from(world, x, y, item, for_ruler=False))
+            path = find_path(
+                world, self.tile, lambda x, y, item=item: self._may_take_from(world, x, y, item, for_ruler=False)
+            )
 
             if path is not None and (far or self._reaches(attribute, path, gathering=False)):
                 return self._set_out_to_take(item, path, world)
@@ -53,7 +55,9 @@ class Graves:
             path = find_path(
                 world,
                 self.tile,
-                lambda x, y: (x, y) in territory.tiles and self._may_take_from(world, x, y, item, for_ruler=True),
+                lambda x, y, item=item: (
+                    (x, y) in territory.tiles and self._may_take_from(world, x, y, item, for_ruler=True)
+                ),
             )
 
             if path is not None:

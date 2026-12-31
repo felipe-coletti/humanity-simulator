@@ -45,7 +45,7 @@ class StorageTest(unittest.TestCase):
         for n in range(storage.LIMIT):
             storage.save_game(str(n), world, History(), 'seed 3')
 
-        with self.assertRaises(storage.LimitReached):
+        with self.assertRaises(storage.LimitReachedError):
             storage.save_game('new', world, History(), 'seed 3')
 
         storage.save_game('0', world, History(), 'seed 3')

@@ -24,7 +24,9 @@ class InstitutionTest(unittest.TestCase):
 
     def claim_all(self):
         for ruler, (item, center) in zip(
-            self.rulers, [(Item.STONE, (5, 5)), (Item.WOOD, (25, 5)), (Item.WHEAT, (5, 25)), (Item.WATER, (25, 25))]
+            self.rulers,
+            [(Item.STONE, (5, 5)), (Item.WOOD, (25, 5)), (Item.WHEAT, (5, 25)), (Item.WATER, (25, 25))],
+            strict=True,
         ):
             self.world.territories.claim(ruler.id, item, center)
 

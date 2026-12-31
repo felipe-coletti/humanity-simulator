@@ -122,9 +122,12 @@ def _scatter(world, rng, kind, clusters, radius, density, near_water=False):
             for y in range(cy - r, cy + r + 1):
                 falloff = 1 - ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 / (r + 1)
 
-                if falloff > 0 and rng.random() < density * falloff:
-                    if world.add_resource(kind, x, y, _initial_stage(rng, kind)):
-                        placed += 1
+                if (
+                    falloff > 0
+                    and rng.random() < density * falloff
+                    and world.add_resource(kind, x, y, _initial_stage(rng, kind))
+                ):
+                    placed += 1
 
     # Guarantees at least one of each kind.
     while placed == 0:

@@ -169,7 +169,9 @@ class Power:
             path = find_path(
                 world,
                 self.tile,
-                lambda x, y: self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id),
+                lambda x, y, item=item: (
+                    self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id)
+                ),
             )
 
         # No free source of it is left anywhere: nothing to grow over.
@@ -194,7 +196,9 @@ class Power:
             path = find_path(
                 world,
                 self.tile,
-                lambda x, y: self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id),
+                lambda x, y, item=item: (
+                    self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id)
+                ),
             )
 
             if path is not None:

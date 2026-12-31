@@ -200,7 +200,8 @@ WORDS = (
 # Texts kept in constants.
 CONSTANTS = (
     'Paused',
-    'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · Tab decoration · Esc menu',
+    'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · '
+    'Tab decoration · Esc menu',
     'History (H to close, wheel to scroll)',
     'Info (I to close)',
 )

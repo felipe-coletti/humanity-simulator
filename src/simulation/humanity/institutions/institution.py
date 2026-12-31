@@ -111,7 +111,7 @@ def founders(world):
 
     gainers, losers = [], []
 
-    for (ruler, _), forced, scarce in zip(rulers, by_force, by_scarcity):
+    for (ruler, _), forced, scarce in zip(rulers, by_force, by_scarcity, strict=True):
         gains = scarce / sum(by_scarcity) > forced / sum(by_force)
         (gainers if gains else losers).append(ruler)
 
@@ -140,7 +140,7 @@ def gains_of(world, ids):
 
     return {
         ruler.id: max(0.0, scarce / scarce_total - forced / forced_total)
-        for (ruler, _), forced, scarce in zip(rulers, by_force, by_scarcity)
+        for (ruler, _), forced, scarce in zip(rulers, by_force, by_scarcity, strict=True)
         if ruler.id in ids
     }
 

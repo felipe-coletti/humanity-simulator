@@ -458,7 +458,9 @@ class Labor:
             path = find_path(
                 world,
                 self.tile,
-                lambda x, y: (x, y) in territory.tiles and self._may_target(world, x, y, item, for_ruler=True),
+                lambda x, y, item=item: (
+                    (x, y) in territory.tiles and self._may_target(world, x, y, item, for_ruler=True)
+                ),
             )
 
             if path is not None:

@@ -222,25 +222,21 @@ class Actions:
         if self.goal is Goal.ARM:
             self._buy_arms(world)
 
-        if self.goal is Goal.COLLECT and not self._seize(world):
-            # The debtor walked away: follow them.
-            if self._go_collect(world):
-                return
+        # The debtor walked away: follow them.
+        if self.goal is Goal.COLLECT and not self._seize(world) and self._go_collect(world):
+            return
 
-        if self.goal is Goal.CHALLENGE and self._challenge(world) is None:
-            # The ruler walked away: follow them.
-            if self._go_challenge(world):
-                return
+        # The ruler walked away: follow them.
+        if self.goal is Goal.CHALLENGE and self._challenge(world) is None and self._go_challenge(world):
+            return
 
-        if self.goal is Goal.SECRET and self._trade_in_secret(world) is None:
-            # The partner walked away: follow them.
-            if self._go_trade_in_secret(world):
-                return
+        # The partner walked away: follow them.
+        if self.goal is Goal.SECRET and self._trade_in_secret(world) is None and self._go_trade_in_secret(world):
+            return
 
-        if self.goal is Goal.SEEDS and self._buy_seeds(world) is None:
-            # The seller walked away: follow them.
-            if self._go_buy_seeds(world):
-                return
+        # The seller walked away: follow them.
+        if self.goal is Goal.SEEDS and self._buy_seeds(world) is None and self._go_buy_seeds(world):
+            return
 
         if self.goal is Goal.RAISE:
             self._deliver_wood(world)
@@ -258,13 +254,12 @@ class Actions:
             self._grow(world, x, y)
         elif (
             self.goal is Goal.CLAIM and not self.expanding and claimable_source(world, x, y, self.target_item, self.id)
-        ):
-            if may_claim(world, self):
-                territory = world.territories.claim(self.id, self.target_item, (x, y))
-                self.aspiring = False
+        ) and may_claim(world, self):
+            territory = world.territories.claim(self.id, self.target_item, (x, y))
+            self.aspiring = False
 
-                if territory is not None:
-                    world.record(Kind.CLAIM, ruler=self.id, territory=territory.id, item=self.target_item)
+            if territory is not None:
+                world.record(Kind.CLAIM, ruler=self.id, territory=territory.id, item=self.target_item)
 
         # The target was gone (someone else harvested it first): a short
         # rest, then the human decides again.

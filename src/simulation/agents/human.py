@@ -443,7 +443,7 @@ class Human(Needs, Trading, Labor, Ruling, Power, Defiance, Graves, Actions, Kno
             self._be_child(world)
             return
 
-        for name, step in DECISIONS:
+        for _name, step in DECISIONS:
             if step(self, world):
                 return
 

@@ -144,9 +144,6 @@ def _spear(canvas, human, sprites, rect, base_y, foot, upright, shift=0):
 
         spear = sprites.spears[human.facing.name.lower()]
 
-        if human.facing is Facing.LEFT:
-            spear_x = rect.left - spear.get_width() + 4 + shift
-        else:
-            spear_x = rect.right - 4 - shift
+        spear_x = rect.left - spear.get_width() + 4 + shift if human.facing is Facing.LEFT else rect.right - 4 - shift
 
         canvas.blit(spear, (spear_x, base_y - spear.get_height()))

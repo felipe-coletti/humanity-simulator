@@ -302,7 +302,7 @@ class Game:
 
         try:
             storage.save_game(name, self.world, self.history, label)
-        except storage.LimitReached:
+        except storage.LimitReachedError:
             self.menu.notice(
                 tr('{limit} games saved: choose one to replace, or delete one with Delete', limit=storage.LIMIT)
             )

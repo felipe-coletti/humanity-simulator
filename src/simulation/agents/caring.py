@@ -63,7 +63,7 @@ class Caring:
                     continue
 
                 cx, cy = child.tile
-                path = find_path(world, self.tile, lambda x, y: abs(x - cx) <= 1 and abs(y - cy) <= 1)
+                path = find_path(world, self.tile, lambda x, y, cx=cx, cy=cy: abs(x - cx) <= 1 and abs(y - cy) <= 1)
 
                 if path is None:
                     continue
@@ -157,7 +157,7 @@ class Caring:
                     continue
 
                 ox, oy = other.tile
-                path = find_path(world, self.tile, lambda x, y: abs(x - ox) <= 1 and abs(y - oy) <= 1)
+                path = find_path(world, self.tile, lambda x, y, ox=ox, oy=oy: abs(x - ox) <= 1 and abs(y - oy) <= 1)
 
                 if path is None:
                     continue

@@ -167,11 +167,7 @@ def _strained(world, female, male):
     equal to its hardship. Nothing is drawn for one without hardship, so
     those who do not struggle conceive as before.
     '''
-    for parent in (female, male):
-        if parent.hardship > 0 and world.rng.random() < parent.hardship:
-            return True
-
-    return False
+    return any(parent.hardship > 0 and world.rng.random() < parent.hardship for parent in (female, male))
 
 
 def _ancestors(world, human):

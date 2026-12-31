@@ -179,10 +179,10 @@ class Territories:
         def count(name, left, top, right, bottom):
             # Tiles in [left, right) x [top, bottom), in world coordinates.
             table = sums[name]
-            l, r = left - ox, right - ox
-            tp, b = top - oy, bottom - oy
+            lt, rt = left - ox, right - ox
+            tp, bt = top - oy, bottom - oy
 
-            return table[b][r] - table[tp][r] - table[b][l] + table[tp][l]
+            return table[bt][rt] - table[tp][rt] - table[bt][lt] + table[tp][lt]
 
         # Nothing of the territory near: no rectangle can touch it.
         if not count('own', ox, oy, ox + w, oy + h):

@@ -28,7 +28,7 @@ SAVE_VERSION = 6
 APP_NAME = 'humanity-simulator'
 
 
-class LimitReached(Exception):
+class LimitReachedError(Exception):
     pass
 
 
@@ -113,13 +113,13 @@ def saves():
 
 def save_game(name, world, history, label):
     '''
-    Writes a saved game. Raises LimitReached, writing nothing, when LIMIT
+    Writes a saved game. Raises LimitReachedError, writing nothing, when LIMIT
     are kept and none has the name.
     '''
     folder = saves_dir()
 
     if not room_for(folder, name, '.save'):
-        raise LimitReached(name)
+        raise LimitReachedError(name)
 
     header = {'version': SAVE_VERSION, 'time': world.time, 'saved_at': time.time(), 'label': label}
     path = folder / f'{name}.save'

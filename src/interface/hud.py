@@ -17,7 +17,10 @@ LINE_HEIGHT = 18
 
 PAUSED = 'Paused'
 
-CONTROLS = 'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · Tab decoration · Esc menu'
+CONTROLS = (
+    'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · '
+    'Tab decoration · Esc menu'
+)
 
 BACKING_COLOR = (0, 0, 0, 120)
 TOOLTIP_LINE = 17
@@ -244,7 +247,8 @@ class HUD:
     @staticmethod
     def _disobedience(world):
         return tr(
-            'rules broken {broken} · workers caught {caught} · secret trades {trades} · secret buys {buys} · thefts {thefts} (caught {thieves})',
+            'rules broken {broken} · workers caught {caught} · secret trades {trades} · secret buys {buys} · '
+            'thefts {thefts} (caught {thieves})',
             broken=world.broken_rules,
             caught=world.caught,
             trades=world.secret_trades,

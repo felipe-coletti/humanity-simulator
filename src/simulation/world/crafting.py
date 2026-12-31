@@ -11,6 +11,10 @@ from simulation.humanity.economy.items import Item
 
 @dataclass(frozen=True)
 class Recipe:
+    '''
+    What making an item takes, and how long.
+    '''
+
     inputs: dict
     seconds: float
 
@@ -18,11 +22,14 @@ class Recipe:
 RECIPES = {
     Item.SPEAR: Recipe(inputs={Item.STONE: 1, Item.WOOD: 1}, seconds=5.0),
     Item.BREAD: Recipe(inputs={Item.WHEAT: 1, Item.WATER: 1}, seconds=3.0),
-    Item.FERTILIZER: Recipe(inputs={Item.FLOWER: 2}, seconds=3.0)
+    Item.FERTILIZER: Recipe(inputs={Item.FLOWER: 2}, seconds=3.0),
 }
 
 
 def can_craft(inventory, item):
+    '''
+    Whether the inventory holds what the item takes.
+    '''
     return all(inventory.has(input, amount) for input, amount in RECIPES[item].inputs.items())
 
 

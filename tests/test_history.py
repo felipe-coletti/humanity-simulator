@@ -1,10 +1,9 @@
 import unittest
 
 from simulation.humanity.economy import Item
-from simulation.world import generate_world
-from simulation.world.events import Event, Kind
+from simulation.world import World, generate_world
+from simulation.world.events import Kind
 from simulation.world.history import History, clock
-from simulation.world import World
 
 
 class HistoryTest(unittest.TestCase):
@@ -82,10 +81,15 @@ class HistoryTest(unittest.TestCase):
 
         history.follow(world)
 
-        self.assertEqual([line.text for line in history.lines], [
-            '#1 is pregnant by #2.', '#5 was born to #1 and #2.',
-            '#1 is pregnant by #2.', '#6 was born to #1 and #2.'
-        ])
+        self.assertEqual(
+            [line.text for line in history.lines],
+            [
+                '#1 is pregnant by #2.',
+                '#5 was born to #1 and #2.',
+                '#1 is pregnant by #2.',
+                '#6 was born to #1 and #2.',
+            ],
+        )
 
     def test_a_long_world_tells_a_history(self):
         world = generate_world(80, 60, 3, 12)

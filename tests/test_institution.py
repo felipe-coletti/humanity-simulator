@@ -23,12 +23,11 @@ class InstitutionTest(unittest.TestCase):
         self.rulers = [add_human(self.world, 59, i) for i in range(4)]
 
     def claim_all(self):
-        for ruler, (item, center) in zip(self.rulers, [
-            (Item.STONE, (5, 5)),
-            (Item.WOOD, (25, 5)),
-            (Item.WHEAT, (5, 25)),
-            (Item.WATER, (25, 25))
-        ]):
+        for ruler, (item, center) in zip(
+            self.rulers,
+            [(Item.STONE, (5, 5)), (Item.WOOD, (25, 5)), (Item.WHEAT, (5, 25)), (Item.WATER, (25, 25))],
+            strict=True,
+        ):
             self.world.territories.claim(ruler.id, item, center)
 
     def found(self):
@@ -180,7 +179,6 @@ class InstitutionTest(unittest.TestCase):
         self.assertFalse(may_buy(self.world, worker, Item.WOOD))
         self.assertTrue(may_buy(self.world, worker, Item.WATER))
         self.assertTrue(may_buy(self.world, free, Item.STONE))
-
 
     def test_stock_target_follows_the_price(self):
         self.assertEqual(stock_target(self.world, Item.WATER), STOCK_TARGET)

@@ -181,7 +181,7 @@ The number of growth stages in `src/simulation/world/resources.py` must match th
 
 ## 9. Technical structure
 
-Python with pygame-ce, like the other projects. Simulation logic is kept apart from rendering and interface: nothing in `src/simulation/` imports pygame, so the world can be tested without a graphical environment (`python scripts/test.py`, which runs a test file per processor at a time; `python -m unittest` runs the same tests one after another). A test that runs a whole world runs at least its first 20 minutes, so the story has time to unfold.
+Python with pygame-ce, like the other projects. Simulation logic is kept apart from rendering and interface: nothing in `src/simulation/` imports pygame, so the world can be tested without a graphical environment (`python scripts/test.py`, which runs a test file per processor at a time; `python -m unittest` runs the same tests one after another). The game finds its own files from one place, `src/resources.py`: the project folder or, in a built executable, the folder it unpacks them to. A test that runs a whole world runs at least its first 20 minutes, so the story has time to unfold. The requirements hold exact versions and their hashes, and CI checks the code with ruff: names, the docs of what is public, silent exceptions and format, as [conventions](https://github.com/felipe-coletti/conventions) asks.
 
 ```text
 project/
@@ -671,3 +671,7 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-29 | Tests that run a whole world run at least 20 minutes of it. |
 | 2026-12-29 | A free human left without a home and then freed again from a ruler counts its time without one from then, and settles again; before, it never did. |
 | 2026-12-31 | The market sprite is symmetric: the left post had its light and dark wood swapped on three rows. |
+| 2026-12-31 | A published release gets the game built for Windows, macOS and Linux, a single executable zipped for each, attached by a workflow. |
+| 2026-12-31 | A save that can't be read shows its notice only for the errors of reading a file: a broken one, one cut short or one from another version. Any other error is a bug and stops the game, instead of passing for a broken save. |
+| 2026-12-31 | `python main.py <seed>` opens the world of that seed, without the menu, as the conventions' game template does. |
+| 2026-12-31 | The project follows the conventions' game template: pygame-ce 2.5.9 and ruff pinned with their hashes, every public class and function documented, ruff in CI and the workflows' actions pinned by commit, with read-only permissions. The push trigger stays on every branch, so work pushed outside main is still tested. |

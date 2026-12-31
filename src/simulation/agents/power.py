@@ -2,21 +2,25 @@
 Ambition: claiming land, growing it and challenging rulers.
 '''
 
-from simulation.mindsets import decide
+from simulation.agents.common import (
+    ASPIRE_CHANCE,
+    CLAIM_ORDER,
+    EXPAND_CHANCE,
+    SOURCES,
+    Goal,
+)
 from simulation.humanity.economy import Item
 from simulation.humanity.territory.conflict import fight
 from simulation.humanity.territory.rules import attached_source, claimable_source
+from simulation.mindsets import decide
 from simulation.world.pathfinding import find_path
-from simulation.agents.common import (
-    SOURCES,
-    ASPIRE_CHANCE,
-    EXPAND_CHANCE,
-    CLAIM_ORDER,
-    Goal,
-)
 
 
 class Power:
+    '''
+    Arming, claiming land and fighting for it.
+    '''
+
     def _go_challenge(self, world, only_rival=False):
         '''
         Walks to its rival or, without one, to the nearest ruler of what
@@ -159,10 +163,20 @@ class Power:
 
         # Land next to their own comes first; only without it does the
         # territory grow a separate piece, a whole square.
-        path = find_path(world, self.tile, lambda x, y: self._believes_source(world, x, y, item) and attached_source(world, x, y, item, territory))
+        path = find_path(
+            world,
+            self.tile,
+            lambda x, y: self._believes_source(world, x, y, item) and attached_source(world, x, y, item, territory),
+        )
 
         if path is None:
-            path = find_path(world, self.tile, lambda x, y: self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id))
+            path = find_path(
+                world,
+                self.tile,
+                lambda x, y, item=item: (
+                    self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id)
+                ),
+            )
 
         # No free source of it is left anywhere: nothing to grow over.
         if path is None:
@@ -183,7 +197,13 @@ class Power:
         items = sorted(CLAIM_ORDER, key=lambda item: (territories.ruled(item), CLAIM_ORDER.index(item)))
 
         for item in items:
-            path = find_path(world, self.tile, lambda x, y: self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id))
+            path = find_path(
+                world,
+                self.tile,
+                lambda x, y, item=item: (
+                    self._believes_source(world, x, y, item) and claimable_source(world, x, y, item, self.id)
+                ),
+            )
 
             if path is not None:
                 self.goal = Goal.CLAIM

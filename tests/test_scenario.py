@@ -4,7 +4,19 @@ import unittest
 from pathlib import Path
 
 from simulation.world import ResourceKind, Terrain, generate_world
-from simulation.world.scenario import blank, build, capture, erase, generate_scenario, load, name_human, paint, place, place_human, save
+from simulation.world.scenario import (
+    blank,
+    build,
+    capture,
+    erase,
+    generate_scenario,
+    load,
+    name_human,
+    paint,
+    place,
+    place_human,
+    save,
+)
 
 
 SCENARIOS = Path(__file__).resolve().parent.parent / 'scenarios'

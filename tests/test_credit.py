@@ -1,9 +1,20 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.humanity.economy import Inventory, Item
+from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import trade
-from simulation.humanity.economy.credit import DEBT_TERM, WORK_RATE, balance, creditor, enforceable, limit, may_owe, settle, take_over, watch_defaults
+from simulation.humanity.economy.credit import (
+    DEBT_TERM,
+    WORK_RATE,
+    balance,
+    creditor,
+    enforceable,
+    limit,
+    may_owe,
+    settle,
+    take_over,
+    watch_defaults,
+)
 from simulation.humanity.economy.prices import value
 from simulation.humanity.institutions import Institution
 from simulation.world import World
@@ -33,7 +44,9 @@ class CreditTest(unittest.TestCase):
         self.buyer = add_human(self.world, 10, 10)
 
     def buy(self):
-        return trade(self.world, self.buyer.inventory, self.territory.store, Item.WHEAT, account=(self.territory, self.buyer))
+        return trade(
+            self.world, self.buyer.inventory, self.territory.store, Item.WHEAT, account=(self.territory, self.buyer)
+        )
 
     def test_who_the_ruler_or_its_guards_would_beat_may_owe(self):
         self.assertTrue(enforceable(self.world, self.territory, self.buyer))

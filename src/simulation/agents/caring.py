@@ -7,10 +7,11 @@ someone its mindset gives to short of food or water it carries beyond
 its reserve may go and give them a unit.
 '''
 
-from simulation.mindsets import decide
 from simulation.agents.common import FOODS, FULL, RESERVE, WALK_SPEED, Goal
+from simulation.mindsets import decide
 from simulation.world.events import Kind
 from simulation.world.pathfinding import find_path
+
 
 # Tiles within which a child eats and drinks from what its raiser
 # carries (see family.feed), and kin are given to.
@@ -24,6 +25,10 @@ CHILD_PACE = 2.0
 
 
 class Caring:
+    '''
+    Caring for kin and giving to others, as a mindset may have it.
+    '''
+
     def _children(self, world):
         '''
         The children it raises, on any day.
@@ -62,7 +67,7 @@ class Caring:
                     continue
 
                 cx, cy = child.tile
-                path = find_path(world, self.tile, lambda x, y: abs(x - cx) <= 1 and abs(y - cy) <= 1)
+                path = find_path(world, self.tile, lambda x, y, cx=cx, cy=cy: abs(x - cx) <= 1 and abs(y - cy) <= 1)
 
                 if path is None:
                     continue
@@ -156,7 +161,7 @@ class Caring:
                     continue
 
                 ox, oy = other.tile
-                path = find_path(world, self.tile, lambda x, y: abs(x - ox) <= 1 and abs(y - oy) <= 1)
+                path = find_path(world, self.tile, lambda x, y, ox=ox, oy=oy: abs(x - ox) <= 1 and abs(y - oy) <= 1)
 
                 if path is None:
                     continue

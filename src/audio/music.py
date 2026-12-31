@@ -15,14 +15,31 @@ MENU_TEMPO = 72
 
 _MENU_CHORDS = ((48, 52, 55), (45, 48, 52), (41, 45, 48), (43, 47, 50))
 _MENU_MELODY = (
-    (0, 2, 72), (2, 1, 74), (3, 1, 76), (4, 3, 79), (7, 1, 76),
-    (8, 2, 76), (10, 1, 74), (11, 1, 72), (12, 4, 69),
-    (16, 2, 69), (18, 1, 72), (19, 1, 74), (20, 3, 72), (23, 1, 69),
-    (24, 2, 67), (26, 1, 69), (27, 1, 71), (28, 4, 74),
+    (0, 2, 72),
+    (2, 1, 74),
+    (3, 1, 76),
+    (4, 3, 79),
+    (7, 1, 76),
+    (8, 2, 76),
+    (10, 1, 74),
+    (11, 1, 72),
+    (12, 4, 69),
+    (16, 2, 69),
+    (18, 1, 72),
+    (19, 1, 74),
+    (20, 3, 72),
+    (23, 1, 69),
+    (24, 2, 67),
+    (26, 1, 69),
+    (27, 1, 71),
+    (28, 4, 74),
 )
 
 
 def menu_phrase():
+    '''
+    The notes of the menu track.
+    '''
     notes = []
 
     for bar, chord in enumerate(_MENU_CHORDS):
@@ -38,22 +55,16 @@ def menu_phrase():
 
 
 # Pentatonic scales, in semitones above the root.
-SCALES = {
-    'major': (0, 2, 4, 7, 9),
-    'minor': (0, 3, 5, 7, 10)
-}
+SCALES = {'major': (0, 2, 4, 7, 9), 'minor': (0, 3, 5, 7, 10)}
 
 # Chords as scale degrees of the root, by mode.
 PROGRESSIONS = {
     'major': ((0, 5, 3, 4), (0, 3, 0, 4), (0, 5, 0, 3), (3, 0, 4, 0)),
-    'minor': ((0, 5, 3, 0), (0, 3, 5, 4), (0, 0, 5, 3), (5, 3, 0, 4))
+    'minor': ((0, 5, 3, 0), (0, 3, 5, 4), (0, 0, 5, 3), (5, 3, 0, 4)),
 }
 
 # Semitones of each degree of a major or minor scale, for the chords.
-DEGREES = {
-    'major': (0, 2, 4, 5, 7, 9, 11),
-    'minor': (0, 2, 3, 5, 7, 8, 10)
-}
+DEGREES = {'major': (0, 2, 4, 5, 7, 9, 11), 'minor': (0, 2, 3, 5, 7, 8, 10)}
 
 # Bars a phrase lasts, and beats a bar.
 PHRASE_BARS = 8

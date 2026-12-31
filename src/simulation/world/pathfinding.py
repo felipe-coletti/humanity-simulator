@@ -5,6 +5,9 @@ NEIGHBORS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
 def walkable_neighbors(world, x, y):
+    '''
+    The walkable tiles next to one.
+    '''
     for dx, dy in NEIGHBORS:
         nx, ny = x + dx, y + dy
 

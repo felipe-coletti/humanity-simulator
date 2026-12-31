@@ -33,6 +33,9 @@ class Institution:
 
     @property
     def built(self):
+        '''
+        Whether its building stands.
+        '''
         return self.site is not None
 
     @property
@@ -111,7 +114,7 @@ def founders(world):
 
     gainers, losers = [], []
 
-    for (ruler, _), forced, scarce in zip(rulers, by_force, by_scarcity):
+    for (ruler, _), forced, scarce in zip(rulers, by_force, by_scarcity, strict=True):
         gains = scarce / sum(by_scarcity) > forced / sum(by_force)
         (gainers if gains else losers).append(ruler)
 
@@ -130,7 +133,8 @@ def gains_of(world, ids):
     by force to prices by scarcity.
     '''
     rulers = [
-        (world.human(territory.owner), territory) for territory in world.territories
+        (world.human(territory.owner), territory)
+        for territory in world.territories
         if world.human(territory.owner) is not None and world.human(territory.owner).alive
     ]
     by_force = [wealth(world, ruler, territory, force_value) for ruler, territory in rulers]
@@ -139,7 +143,7 @@ def gains_of(world, ids):
 
     return {
         ruler.id: max(0.0, scarce / scarce_total - forced / forced_total)
-        for (ruler, _), forced, scarce in zip(rulers, by_force, by_scarcity)
+        for (ruler, _), forced, scarce in zip(rulers, by_force, by_scarcity, strict=True)
         if ruler.id in ids
     }
 

@@ -1,10 +1,9 @@
 import unittest
 
-from simulation.humanity.territory.buildings import STORE_COST, build
-
 from simulation.agents import Human, Sex
 from simulation.agents.common import RULER_SIGHT, Goal
 from simulation.humanity.economy import Item
+from simulation.humanity.territory.buildings import STORE_COST, build
 from simulation.world import GROWTH, ResourceKind, World
 
 

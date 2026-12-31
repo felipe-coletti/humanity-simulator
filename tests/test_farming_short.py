@@ -84,7 +84,7 @@ class RulersTest(unittest.TestCase):
         self.assertIn(planted(self.world)[0], self.territory.tiles)
 
     def test_a_ruler_counts_its_workers(self):
-        for (x, y) in list(self.territory.tiles)[:2]:
+        for x, y in list(self.territory.tiles)[:2]:
             self.world.add_resource(ResourceKind.WHEAT, x, y, RIPE)
 
         self.ruler._look(self.world)
@@ -116,6 +116,7 @@ class OtherRulersTest(unittest.TestCase):
 
         self.assertTrue(worker._plant(self.world))
         self.assertEqual(self.territory.store.count(Item.WHEAT), 39)
+
 
 if __name__ == '__main__':
     unittest.main()

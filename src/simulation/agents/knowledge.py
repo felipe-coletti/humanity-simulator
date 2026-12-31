@@ -14,12 +14,13 @@ What it seeks, it seeks among what it knows; on arriving, it finds the
 tile as it really is.
 '''
 
-from simulation.world.gathering import SOURCES as RESOURCE_OF, can_gather
-from simulation.world.graves import holds
-from simulation.world.farming import PLANTABLE
-from simulation.world.pathfinding import find_path
-from simulation.humanity.economy import Item
 from simulation.agents.common import WANDER_DISTANCE, Facing, Goal
+from simulation.humanity.economy import Item
+from simulation.world.farming import PLANTABLE
+from simulation.world.gathering import SOURCES as RESOURCE_OF
+from simulation.world.gathering import can_gather
+from simulation.world.graves import holds
+from simulation.world.pathfinding import find_path
 
 
 # Tiles a human sees ahead, to either side and behind.
@@ -42,6 +43,10 @@ SCARCITY_LIMIT = 0.35
 
 
 class Knowledge:
+    '''
+    What a human has seen and remembers, and where its home is.
+    '''
+
     def learn_map(self, world):
         '''
         Makes it know the whole map as it is now, as if it had seen
@@ -167,9 +172,11 @@ class Knowledge:
         store it saw.
         '''
         return [
-            territory for territory in world.territories
+            territory
+            for territory in world.territories
             if territory.owner in (self.id, self.employer)
-            or self._seen(world, *territory.door) or self._seen(world, *territory.center)
+            or self._seen(world, *territory.door)
+            or self._seen(world, *territory.center)
         ]
 
     def _settle(self, world):
@@ -269,7 +276,7 @@ class Knowledge:
         hx, hy = self._home_tile(world) or self.tile
         target = (
             hx + rng.randint(-WANDER_DISTANCE, WANDER_DISTANCE),
-            hy + rng.randint(-WANDER_DISTANCE, WANDER_DISTANCE)
+            hy + rng.randint(-WANDER_DISTANCE, WANDER_DISTANCE),
         )
         far = max(abs(self.tile[0] - hx), abs(self.tile[1] - hy)) > WANDER_DISTANCE
         path = find_path(world, self.tile, lambda x, y: (x, y) == target, None if far else WANDER_DISTANCE * 2)

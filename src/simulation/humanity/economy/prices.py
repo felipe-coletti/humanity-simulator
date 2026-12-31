@@ -21,7 +21,7 @@ RAW = (Item.STONE, Item.WOOD, Item.WHEAT, Item.WATER, Item.FLOWER)
 PRODUCTS = {
     Item.BREAD: (Item.WHEAT, Item.WATER),
     Item.SPEAR: (Item.STONE, Item.WOOD),
-    Item.FERTILIZER: (Item.FLOWER, Item.FLOWER)
+    Item.FERTILIZER: (Item.FLOWER, Item.FLOWER),
 }
 
 
@@ -33,6 +33,9 @@ def regulated(world):
 
 
 def value(world, item):
+    '''
+    What the item is worth today: by force, or by scarcity once regulated.
+    '''
     if regulated(world):
         return scarcity_value(world, item)
 
@@ -58,6 +61,9 @@ def dear(world, item):
 
 
 def force_value(world, item):
+    '''
+    The item's price imposed by force.
+    '''
     if item in PRODUCTS:
         return sum(force_value(world, input) for input in PRODUCTS[item])
 
@@ -65,6 +71,9 @@ def force_value(world, item):
 
 
 def scarcity_value(world, item):
+    '''
+    The item's price by scarcity.
+    '''
     if item in PRODUCTS:
         return sum(scarcity_value(world, input) for input in PRODUCTS[item])
 
@@ -109,4 +118,7 @@ def scarcity_prices(world):
 
 
 def price_list(world):
+    '''
+    Today's price of every item.
+    '''
     return {item: value(world, item) for item in Item}

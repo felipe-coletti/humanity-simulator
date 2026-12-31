@@ -1,9 +1,9 @@
 import unittest
 
 from simulation.agents import Human
-from simulation.mindsets.christmas import CHRISTMAS
 from simulation.humanity.economy import Item
 from simulation.humanity.territory.buildings import STORE_COST, build
+from simulation.mindsets.christmas import CHRISTMAS
 from simulation.world import Terrain, World
 
 

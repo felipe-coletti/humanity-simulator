@@ -9,3 +9,7 @@ venv/
 # Python cache
 __pycache__/
 *.pyc
+
+# Executables built by scripts/build.py
+build/
+dist/

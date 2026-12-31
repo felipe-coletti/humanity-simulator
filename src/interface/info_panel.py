@@ -2,7 +2,6 @@ import pygame
 
 from i18n import _ as tr
 from interface.hud import info_sections
-
 from settings import TEXT_COLOR
 
 
@@ -30,9 +29,15 @@ class InfoPanel:
         self.open = False
 
     def toggle(self):
+        '''
+        Opens or closes the panel.
+        '''
         self.open = not self.open
 
     def draw(self, screen, world, camera, rain):
+        '''
+        Draws what is known of the human in focus or of the world.
+        '''
         if not self.open:
             return
 

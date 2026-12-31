@@ -2,14 +2,15 @@
 Hunger and thirst: consuming, reserves and what a human lacks.
 '''
 
+from simulation.agents.actions import _spare
 from simulation.agents.common import (
     ARRIVAL_SPARE,
     FULL,
     HYDRATION_DECAY,
+    NOURISHMENT,
     PREGNANCY_DEMAND,
     SATIETY_DECAY,
     SEEK_THRESHOLD,
-    NOURISHMENT,
     SOURCES,
     WALK_SPEED,
     Goal,
@@ -18,14 +19,16 @@ from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import tradable
 from simulation.humanity.economy.prices import dear, value
 from simulation.humanity.territory import may_gather
+from simulation.mindsets import decide
 from simulation.world import gathering
 from simulation.world.pathfinding import find_path
-from simulation.mindsets import decide
-from simulation.agents.actions import _spare
-
 
 
 class Needs:
+    '''
+    Hunger and thirst: eating, reserves and getting food and water.
+    '''
+
     def _need(self, item):
         attribute, _ = NOURISHMENT[item]
 
@@ -35,11 +38,7 @@ class Needs:
         '''
         Units in the inventory that restore the given need.
         '''
-        return sum(
-            self.inventory.count(item)
-            for item, (restores, _) in NOURISHMENT.items()
-            if restores == attribute
-        )
+        return sum(self.inventory.count(item) for item, (restores, _) in NOURISHMENT.items() if restores == attribute)
 
     def _consume(self, world=None):
         '''
@@ -100,7 +99,11 @@ class Needs:
         '''
         What what it carries would pay, at today's prices.
         '''
-        return sum(units * value(world, item) for item, units in self.inventory.items() if tradable(world, item, self._free(world)))
+        return sum(
+            units * value(world, item)
+            for item, units in self.inventory.items()
+            if tradable(world, item, self._free(world))
+        )
 
     def _restore(self, item):
         attribute, amount = NOURISHMENT[item]
@@ -112,7 +115,8 @@ class Needs:
         them, most urgent first.
         '''
         missing = [
-            attribute for attribute in SOURCES
+            attribute
+            for attribute in SOURCES
             if getattr(self, attribute) <= SEEK_THRESHOLD and not self._supply(attribute)
         ]
 
@@ -131,7 +135,9 @@ class Needs:
             believed = self._believed(world, x, y) if self._seen(world, x, y) else None
 
             return (
-                believed is not None and believed[0] is kind and not believed[1]
+                believed is not None
+                and believed[0] is kind
+                and not believed[1]
                 and (may_gather(world, self, x, y, self.restocking) or self._defies_at(world, x, y))
             )
 

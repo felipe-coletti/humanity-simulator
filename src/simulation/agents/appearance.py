@@ -18,6 +18,9 @@ LEFT_HANDED = 0.5
 
 
 def give_looks(world, human, parents=()):
+    '''
+    Draws its skin and hair tones, between its parents', from its own seed.
+    '''
     rng = random.Random(f'looks {world.seed} {human.id}')
 
     for trait in ('skin', 'hair'):

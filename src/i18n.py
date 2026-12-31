@@ -15,10 +15,11 @@ an item's name, is translated too.
 '''
 
 import json
-from pathlib import Path
+
+from resources import ROOT
 
 
-LOCALES = Path(__file__).resolve().parent / 'locales'
+LOCALES = ROOT / 'src' / 'locales'
 
 # Added to a text's key for its feminine form.
 FEMININE = '|female'
@@ -30,10 +31,16 @@ _language = 'en'
 # governante": joined as the language joins them.
 CONTRACTIONS = {
     'pt': (
-        (' de o ', ' do '), (' por o ', ' pelo '), (' em o ', ' no '), (' a o ', ' ao '),
-        (' de a ', ' da '), (' por a ', ' pela '), (' em a ', ' na '), (' a a ', ' à ')
+        (' de o ', ' do '),
+        (' por o ', ' pelo '),
+        (' em o ', ' no '),
+        (' a o ', ' ao '),
+        (' de a ', ' da '),
+        (' por a ', ' pela '),
+        (' em a ', ' na '),
+        (' a a ', ' à '),
     ),
-    'es': ((' de el ', ' del '), (' a el ', ' al '))
+    'es': ((' de el ', ' del '), (' a el ', ' al ')),
 }
 
 
@@ -46,15 +53,25 @@ def _catalog(language):
 
 
 def set_language(language):
+    '''
+    Shows the texts in that language from now on.
+    '''
     global _language
     _language = language
 
 
 def language():
+    '''
+    The code of the language the texts are shown in.
+    '''
     return _language
 
 
 class Phrase:
+    '''
+    A text and what fills its blanks, translated when shown.
+    '''
+
     def __init__(self, template, feminine=False, **params):
         self.template = template
         self.feminine = feminine
@@ -64,7 +81,11 @@ class Phrase:
         return render(self)
 
     def __eq__(self, other):
-        return isinstance(other, Phrase) and (self.template, self.feminine, self.params) == (other.template, other.feminine, other.params)
+        return isinstance(other, Phrase) and (self.template, self.feminine, self.params) == (
+            other.template,
+            other.feminine,
+            other.params,
+        )
 
     def __repr__(self):
         return f'Phrase({self.template!r}, {self.params!r})'
@@ -145,18 +166,52 @@ def joined(names):
 # Words the simulation names that reach the screen alone or in a blank:
 # items, resources, terrain, sexes, goals, broken rules and editor tools.
 WORDS = (
-    'stone', 'wood', 'wheat', 'water', 'bread', 'spear', 'flower', 'fertilizer', 'tree',
-    'grass', 'dirt', 'female', 'male',
-    'rest', 'wander', 'gather', 'craft', 'claim', 'trade', 'home', 'join', 'plant', 'seeds',
-    'secret', 'escort', 'collect', 'smuggle', 'arm', 'challenge', 'raise', 'wait',
-    'secret buy', 'secret trade', 'hidden', 'gathered',
-    'green wheat', 'ripe wheat', 'human', 'eraser',
+    'stone',
+    'wood',
+    'wheat',
+    'water',
+    'bread',
+    'spear',
+    'flower',
+    'fertilizer',
+    'tree',
+    'grass',
+    'dirt',
+    'female',
+    'male',
+    'rest',
+    'wander',
+    'gather',
+    'craft',
+    'claim',
+    'trade',
+    'home',
+    'join',
+    'plant',
+    'seeds',
+    'secret',
+    'escort',
+    'collect',
+    'smuggle',
+    'arm',
+    'challenge',
+    'raise',
+    'wait',
+    'secret buy',
+    'secret trade',
+    'hidden',
+    'gathered',
+    'green wheat',
+    'ripe wheat',
+    'human',
+    'eraser',
 )
 
 # Texts kept in constants.
 CONSTANTS = (
     'Paused',
-    'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · Tab decoration · Esc menu',
+    'WASD move · Shift fast · wheel/+- zoom · click focus · Space pause · I info · H history · R rain · '
+    'Tab decoration · Esc menu',
     'History (H to close, wheel to scroll)',
     'Info (I to close)',
 )

@@ -2,23 +2,27 @@
 Workers breaking the rules: hiding, trading and buying in secret, stealing.
 '''
 
-from simulation.mindsets import decide
+from simulation.agents.common import (
+    ARMS,
+    DEFY_CHANCE,
+    RULER_SIGHT,
+    SEED_REACH,
+    Goal,
+)
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import choose_payment, trade
 from simulation.humanity.economy.credit import may_owe
 from simulation.humanity.economy.prices import value
+from simulation.mindsets import decide
 from simulation.world.events import Kind
 from simulation.world.pathfinding import find_path
-from simulation.agents.common import (
-    SEED_REACH,
-    DEFY_CHANCE,
-    RULER_SIGHT,
-    ARMS,
-    Goal,
-)
 
 
 class Defiance:
+    '''
+    Breaking its ruler's rules, and being caught.
+    '''
+
     def _defies_at(self, world, x, y):
         '''
         A defiant worker gathers for itself in its ruler's territory and,

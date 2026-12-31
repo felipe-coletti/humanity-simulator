@@ -6,6 +6,7 @@ it up.
 
 from collections import Counter
 
+
 # Seconds to take what lies in a grave.
 TAKE_SECONDS = 1.0
 
@@ -26,6 +27,9 @@ def leave(world, human, tile):
 
 
 def holds(world, x, y, item):
+    '''
+    Whether the grave there holds the item.
+    '''
     return world.grave_goods.get((x, y), {}).get(item, 0) > 0
 
 

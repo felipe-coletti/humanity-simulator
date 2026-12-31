@@ -3,9 +3,9 @@ import pickle
 import tempfile
 import unittest
 
+import storage
 from simulation.world import generate_world
 from simulation.world.history import History
-import storage
 
 
 def events(world):
@@ -45,7 +45,7 @@ class StorageTest(unittest.TestCase):
         for n in range(storage.LIMIT):
             storage.save_game(str(n), world, History(), 'seed 3')
 
-        with self.assertRaises(storage.LimitReached):
+        with self.assertRaises(storage.LimitReachedError):
             storage.save_game('new', world, History(), 'seed 3')
 
         storage.save_game('0', world, History(), 'seed 3')
@@ -58,16 +58,17 @@ class StorageTest(unittest.TestCase):
         with path.open('wb') as file:
             pickle.dump({'version': storage.SAVE_VERSION - 1, 'time': 5.0, 'saved_at': 1.0, 'label': 'seed 1'}, file)
 
-        save, = storage.saves()
+        (save,) = storage.saves()
 
         self.assertFalse(save.readable)
 
         with self.assertRaises(ValueError):
             storage.load_game(path)
 
-
     def test_settings_not_understood_fall_back_to_the_defaults(self):
-        (storage.data_dir() / 'settings.json').write_text('{"volume": 3, "window": [1, 2], "language": "xx", "music": 0.5}')
+        (storage.data_dir() / 'settings.json').write_text(
+            '{"volume": 3, "window": [1, 2], "language": "xx", "music": 0.5}'
+        )
         settings = storage.load_settings()
 
         self.assertEqual(settings['window'], list(storage.WINDOW_SIZES[0]))

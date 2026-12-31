@@ -48,6 +48,9 @@ class Weather:
         return next((rain for rain in self.rains if rain[0] <= time < rain[1]), None)
 
     def next_rain(self, time):
+        '''
+        The first rain to start after that time.
+        '''
         self._draw_to(time)
 
         return next(rain for rain in self.rains if rain[0] > time)
@@ -95,6 +98,9 @@ class Rain:
             self._override = None
 
     def toggle(self, world):
+        '''
+        Starts or stops the rain.
+        '''
         self._follow(world)
         now = world.time
         rain = self._weather.rain_at(now)
@@ -116,6 +122,9 @@ class Rain:
         return GLOOM * self.gloom
 
     def update(self, dt, camera, world):
+        '''
+        Moves the drops and the darkening by dt seconds.
+        '''
         self._follow(world)
         now = world.time
 
@@ -145,13 +154,14 @@ class Rain:
 
         while self._pending >= 1:
             self._pending -= 1
-            self.drops.append([
-                camera.x + random.uniform(0, view_width),
-                camera.y + random.uniform(0, view_height),
-                0.0
-            ])
+            self.drops.append(
+                [camera.x + random.uniform(0, view_width), camera.y + random.uniform(0, view_height), 0.0]
+            )
 
     def draw(self, surface, sprites, camera):
+        '''
+        Draws the falling rain or snow and the drops.
+        '''
         if self.gloom > 0:
             self._draw_fall(surface, sprites.snow if self.snow else sprites.rain_fall, camera)
 

@@ -19,6 +19,7 @@ import sys
 from enum import Enum
 from pathlib import Path
 
+
 ROOT = Path(__file__).resolve().parents[1]
 SHAPES = ROOT / 'scripts' / 'save_shapes.json'
 STEP = 0.1
@@ -135,10 +136,16 @@ def made():
 
 
 def recorded():
+    '''
+    The shapes recorded for each save version.
+    '''
     return json.loads(SHAPES.read_text()) if SHAPES.exists() else {}
 
 
 def main():
+    '''
+    Records the shape of the current save version, or fails if it changed.
+    '''
     _setup()
     from storage import SAVE_VERSION
 

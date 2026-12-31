@@ -2,24 +2,28 @@
 Rulers, workers and stores: keep in exchange for work.
 '''
 
-from simulation.humanity.institutions.building import deliver, owes
-from simulation.humanity.territory.buildings import STORE_COST, bring_wood, room, wants_wood
-from simulation.world.events import Kind
-from simulation.humanity.economy import Item
-from simulation.world.pathfinding import find_path
-from simulation.mindsets import decide
 from simulation.agents.common import (
     FOODS,
-    SOURCES,
-    RULER_CARRY,
     HARDSHIP_LIMIT,
+    RULER_CARRY,
+    SOURCES,
     Goal,
-    stock_target,
     offers_keep,
+    stock_target,
 )
+from simulation.humanity.economy import Item
+from simulation.humanity.institutions.building import deliver, owes
+from simulation.humanity.territory.buildings import STORE_COST, bring_wood, room, wants_wood
+from simulation.mindsets import decide
+from simulation.world.events import Kind
+from simulation.world.pathfinding import find_path
 
 
 class Labor:
+    '''
+    Working for a ruler and keeping a store.
+    '''
+
     def _free(self, world):
         '''
         No territory and no employer: bound by no ruler's decisions.
@@ -49,7 +53,11 @@ class Labor:
 
         for attribute, goods in FOODS.items():
             for good in goods:
-                while self._supply(attribute) < self._reserve(attribute, world) and self.inventory.space > 0 and store.remove(good):
+                while (
+                    self._supply(attribute) < self._reserve(attribute, world)
+                    and self.inventory.space > 0
+                    and store.remove(good)
+                ):
                     self.inventory.add(good, 1)
                     taken += 1
 
@@ -230,7 +238,9 @@ class Labor:
             return False
 
         for attribute, goods in FOODS.items():
-            if not any(territory.store.has(good) for good in goods) and self._go_gather_for(territory, SOURCES[attribute], world):
+            if not any(territory.store.has(good) for good in goods) and self._go_gather_for(
+                territory, SOURCES[attribute], world
+            ):
                 return True
 
         return False
@@ -452,7 +462,9 @@ class Labor:
             path = find_path(
                 world,
                 self.tile,
-                lambda x, y: (x, y) in territory.tiles and self._may_target(world, x, y, item, for_ruler=True)
+                lambda x, y, item=item: (
+                    (x, y) in territory.tiles and self._may_target(world, x, y, item, for_ruler=True)
+                ),
             )
 
             if path is not None:
@@ -496,4 +508,7 @@ def by_need(world, territory):
 
 
 def needed(world, territory):
+    '''
+    The resource the territory's store is shortest of.
+    '''
     return by_need(world, territory)[0]

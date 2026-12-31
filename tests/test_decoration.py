@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 
+
 os.environ.setdefault('SDL_VIDEODRIVER', 'dummy')
 os.environ.setdefault('SDL_AUDIODRIVER', 'dummy')
 

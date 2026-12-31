@@ -1,13 +1,12 @@
 import unittest
 
-from simulation.humanity.territory.buildings import STORE_COST, build
-
 from simulation.agents import Human
 from simulation.agents.common import STOCK_TARGET
 from simulation.humanity.economy import UNLIMITED, Inventory, Item
 from simulation.humanity.economy.barter import choose_payment, tradable, trade
 from simulation.humanity.economy.prices import existing_units
-from simulation.world import ResourceKind, Terrain, World
+from simulation.humanity.territory.buildings import STORE_COST, build
+from simulation.world import ResourceKind, World
 
 
 def run(world, seconds, step=0.1):
@@ -72,7 +71,11 @@ class TradeTest(unittest.TestCase):
         human.inventory.add(Item.WHEAT, 4)
 
         self.assertEqual(human._not_to_pay_with(world, 'satiety'), (Item.BREAD,))
-        self.assertTrue(trade(world, human.inventory, territory.store, Item.BREAD, human._not_to_pay_with(world, 'satiety'), free=True))
+        self.assertTrue(
+            trade(
+                world, human.inventory, territory.store, Item.BREAD, human._not_to_pay_with(world, 'satiety'), free=True
+            )
+        )
         self.assertTrue(territory.store.has(Item.WHEAT))
 
         # A worker does not.
@@ -172,7 +175,8 @@ class SeedsTest(unittest.TestCase):
         run(self.world, 15)
 
         field = [
-            node for (x, y), node in self.world.resources.items()
+            node
+            for (x, y), node in self.world.resources.items()
             if node.kind is ResourceKind.WHEAT and (x, y) in self.territory.tiles
         ]
 

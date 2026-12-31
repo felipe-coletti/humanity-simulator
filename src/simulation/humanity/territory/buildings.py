@@ -5,9 +5,6 @@ over 2x2 tiles: the two below block the way, the two above can be
 walked through, and the store is used at its door, the tile below.
 '''
 
-from simulation.humanity.economy.items import Item
-
-
 # Wood a store costs.
 STORE_COST = 20
 
@@ -42,16 +39,25 @@ def room(territory):
 
 
 def wants_wood(territory):
+    '''
+    Whether the store still needs wood before it is built.
+    '''
     return territory.site is None and territory.wood < STORE_COST
 
 
 def footprint(site, offsets=STORE_TILES):
+    '''
+    The tiles a building takes on a site.
+    '''
     x, y = site
 
     return {(x + dx, y + dy) for dx, dy in offsets}
 
 
 def door(site):
+    '''
+    The tile in front of a store's door.
+    '''
     return site[0] + STORE_DOOR[0], site[1] + STORE_DOOR[1]
 
 
@@ -90,6 +96,9 @@ def build(world, territory):
 
 
 def find_site(world, territory):
+    '''
+    The tile nearest the center where the store fits, or None.
+    '''
     cx, cy = territory.center
     sites = sorted(territory.tiles, key=lambda tile: (abs(tile[0] - cx) + abs(tile[1] - cy), tile))
 
@@ -103,6 +112,9 @@ def find_site(world, territory):
 
 
 def fits(world, territory, tile):
+    '''
+    Whether the store fits with its corner on the tile.
+    '''
     return (
         tile in territory.tiles
         and world.terrain_at(*tile).walkable

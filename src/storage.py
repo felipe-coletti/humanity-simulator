@@ -28,7 +28,11 @@ SAVE_VERSION = 6
 APP_NAME = 'humanity-simulator'
 
 
-class LimitReached(Exception):
+class LimitReachedError(Exception):
+    '''
+    No room for another file of that kind.
+    '''
+
     pass
 
 
@@ -61,14 +65,23 @@ def _folder(name):
 
 
 def maps_dir():
+    '''
+    The folder of the player's maps.
+    '''
     return _folder('maps')
 
 
 def saves_dir():
+    '''
+    The folder of the saved games.
+    '''
     return _folder('saves')
 
 
 def custom_maps():
+    '''
+    The player's maps, by name.
+    '''
     return sorted(maps_dir().glob('*.json'), key=lambda path: path.stem)
 
 
@@ -100,7 +113,7 @@ class Save:
             self.saved_at = header['saved_at']
             self.label = header['label']
             self.readable = header['version'] == SAVE_VERSION
-        except Exception:
+        except UNREADABLE:
             self.time, self.saved_at, self.label, self.readable = 0.0, path.stat().st_mtime, self.name, False
 
 
@@ -113,13 +126,13 @@ def saves():
 
 def save_game(name, world, history, label):
     '''
-    Writes a saved game. Raises LimitReached, writing nothing, when LIMIT
+    Writes a saved game. Raises LimitReachedError, writing nothing, when LIMIT
     are kept and none has the name.
     '''
     folder = saves_dir()
 
     if not room_for(folder, name, '.save'):
-        raise LimitReached(name)
+        raise LimitReachedError(name)
 
     header = {'version': SAVE_VERSION, 'time': world.time, 'saved_at': time.time(), 'label': label}
     path = folder / f'{name}.save'
@@ -133,6 +146,21 @@ def save_game(name, world, history, label):
     partial.replace(path)
 
     return path
+
+
+# What reading a save that is broken, cut short or from another version of
+# the game can raise.
+UNREADABLE = (
+    OSError,
+    EOFError,
+    pickle.UnpicklingError,
+    AttributeError,
+    ImportError,
+    IndexError,
+    KeyError,
+    TypeError,
+    ValueError,
+)
 
 
 def load_game(path):
@@ -149,6 +177,9 @@ def load_game(path):
 
 
 def delete(path):
+    '''
+    Deletes a saved game or map.
+    '''
     Path(path).unlink(missing_ok=True)
 
 
@@ -167,7 +198,7 @@ DEFAULT_SETTINGS = {
     'effects': 1.0,
     'music': 1.0,
     'music_on': True,
-    'language': 'en'
+    'language': 'en',
 }
 
 
@@ -202,6 +233,9 @@ def load_settings():
 
 
 def save_settings(settings):
+    '''
+    Writes the settings.
+    '''
     import json
 
     (data_dir() / 'settings.json').write_text(json.dumps(settings, indent=1) + '\n')

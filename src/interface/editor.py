@@ -2,13 +2,13 @@ import random
 
 import pygame
 
+import storage
 from i18n import _ as tr
-
 from settings import TEXT_COLOR
 from simulation.agents.common import STRENGTH_RANGE, Sex
 from simulation.world import ResourceKind, Terrain
-from simulation.world.scenario import NAME_LIMIT as HUMAN_NAME_LIMIT, erase, name_human, paint, place, place_human, remove_human, save
-import storage
+from simulation.world.scenario import NAME_LIMIT as HUMAN_NAME_LIMIT
+from simulation.world.scenario import erase, name_human, paint, place, place_human, remove_human, save
 
 
 PANEL_COLOR = (0, 0, 0, 170)
@@ -135,6 +135,9 @@ class Editor:
 
     @property
     def typing(self):
+        '''
+        Whether a name is being typed.
+        '''
         return self.naming is not None or self.labeling is not None
 
     def _type_label(self, event):
@@ -151,7 +154,11 @@ class Editor:
                 self.message = str(refused)
         elif event.key == pygame.K_BACKSPACE:
             self.labeling = self.labeling[:-1]
-        elif event.unicode and (event.unicode.isalnum() or event.unicode in '#-') and len(self.labeling) < HUMAN_NAME_LIMIT:
+        elif (
+            event.unicode
+            and (event.unicode.isalnum() or event.unicode in '#-')
+            and len(self.labeling) < HUMAN_NAME_LIMIT
+        ):
             self.labeling += event.unicode
 
         return None
@@ -162,8 +169,14 @@ class Editor:
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.naming.isdigit():
             # A name of digits only would read as a seed in the menu.
             self.message = tr('a name needs a letter: digits alone are a seed')
-        elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.naming and not storage.room_for(self.scenarios_dir, self.naming, '.json'):
-            self.message = tr('{limit} maps saved: save over one of them, or delete one in Create a custom map', limit=storage.LIMIT)
+        elif (
+            event.key in (pygame.K_RETURN, pygame.K_KP_ENTER)
+            and self.naming
+            and not storage.room_for(self.scenarios_dir, self.naming, '.json')
+        ):
+            self.message = tr(
+                '{limit} maps saved: save over one of them, or delete one in Create a custom map', limit=storage.LIMIT
+            )
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.naming:
             self.name = self.naming
             self.naming = None
@@ -218,9 +231,15 @@ class Editor:
 
     @property
     def focus(self):
+        '''
+        The number of the selected human, if any.
+        '''
         return self.selected.id if self.selected is not None else None
 
     def draw(self, screen):
+        '''
+        Draws the editor's lines over the map.
+        '''
         name = tr(TOOLS[self.tool][0])
         world = self.world
         seed = tr('seed {seed}', seed=world.seed)
@@ -229,28 +248,52 @@ class Editor:
             seed += ' ' + tr('(map of the seed, {count} humans placed)', count=self.generated)
         lines = [
             (tr('Map editor · {seed}', seed=seed), TEXT_COLOR),
-            (tr(
-                'tool: {tool} · brush {brush} · {humans} humans · {resources} resources',
-                tool=name, brush=BRUSHES[self.brush], humans=len(world.humans), resources=len(world.resources)
-            ), TEXT_COLOR),
-            (tr('1 grass 2 dirt 3 water 4 tree 5 stone 6 green wheat 7 ripe wheat 8 flower 9 human 0 eraser'), HINT_COLOR),
-            (tr('left click paints · right click erases · B brush · WASD move · Ctrl+S save · Enter play · Esc menu'), HINT_COLOR),
+            (
+                tr(
+                    'tool: {tool} · brush {brush} · {humans} humans · {resources} resources',
+                    tool=name,
+                    brush=BRUSHES[self.brush],
+                    humans=len(world.humans),
+                    resources=len(world.resources),
+                ),
+                TEXT_COLOR,
+            ),
+            (
+                tr('1 grass 2 dirt 3 water 4 tree 5 stone 6 green wheat 7 ripe wheat 8 flower 9 human 0 eraser'),
+                HINT_COLOR,
+            ),
+            (
+                tr(
+                    'left click paints · right click erases · B brush · WASD move · Ctrl+S save · Enter play · Esc menu'
+                ),
+                HINT_COLOR,
+            ),
         ]
 
         if self.selected is not None:
             human = self.selected
-            lines.append((
-                tr(
-                    'human {id}: {sex} · ambition {ambition} · strength {strength}',
-                    id=world.label(human.id), sex=human.sex.value, ambition=f'{human.ambition:.2f}', strength=f'{human.strength:.2f}'
-                ),
-                TEXT_COLOR
-            ))
+            lines.append(
+                (
+                    tr(
+                        'human {id}: {sex} · ambition {ambition} · strength {strength}',
+                        id=world.label(human.id),
+                        sex=human.sex.value,
+                        ambition=f'{human.ambition:.2f}',
+                        strength=f'{human.strength:.2f}',
+                    ),
+                    TEXT_COLOR,
+                )
+            )
             lines.append((tr('X sex · J/K ambition · N/M strength · T name · Delete remove'), HINT_COLOR))
 
         if self.labeling is not None:
             cursor = '_' if pygame.time.get_ticks() // 500 % 2 == 0 else ' '
-            lines.append((tr('name: {name}  (Enter keep · empty shows the number · Esc cancel)', name=self.labeling + cursor), TEXT_COLOR))
+            lines.append(
+                (
+                    tr('name: {name}  (Enter keep · empty shows the number · Esc cancel)', name=self.labeling + cursor),
+                    TEXT_COLOR,
+                )
+            )
 
             if self.message:
                 lines.append((self.message, ERROR_COLOR))

@@ -1,12 +1,12 @@
 import random
 
+from simulation.humanity.territory.buildings import STORE_COST, build
+from simulation.humanity.territory.territory import Territories, refresh_found
 from simulation.world.events import Events, Kind
 from simulation.world.farming import FLOWER_INTERVAL, spread_flowers, use_up_graves
 from simulation.world.pathfinding import NEIGHBORS
 from simulation.world.resources import ResourceNode
 from simulation.world.terrain import Terrain
-from simulation.humanity.territory.buildings import STORE_COST, build
-from simulation.humanity.territory.territory import Territories, refresh_found
 
 
 # Seconds of simulated time in each step. The world always advances by
@@ -78,30 +78,50 @@ class World:
         self.grave_goods = {}
 
     def record(self, kind, **data):
+        '''
+        Records an event at the current time.
+        '''
         return self.events.record(self.time, kind, **data)
 
     def in_bounds(self, x, y):
+        '''
+        Whether the tile is inside the world.
+        '''
         return 0 <= x < self.width and 0 <= y < self.height
 
     def terrain_at(self, x, y):
+        '''
+        What the tile is made of.
+        '''
         return self.terrain[y][x]
 
     def set_terrain(self, x, y, terrain):
+        '''
+        Changes what the tile is made of.
+        '''
         self.terrain[y][x] = terrain
 
         if not terrain.walkable:
             self.resources.pop((x, y), None)
 
     def next_to_water(self, x, y):
+        '''
+        Whether the tile touches water.
+        '''
         return any(
-            self.in_bounds(x + dx, y + dy) and self.terrain_at(x + dx, y + dy) is Terrain.WATER
-            for dx, dy in NEIGHBORS
+            self.in_bounds(x + dx, y + dy) and self.terrain_at(x + dx, y + dy) is Terrain.WATER for dx, dy in NEIGHBORS
         )
 
     def resource_at(self, x, y):
+        '''
+        The resource on the tile, or None.
+        '''
         return self.resources.get((x, y))
 
     def can_place_resource(self, x, y):
+        '''
+        Whether a resource can be put on the tile.
+        '''
         return (
             self.in_bounds(x, y)
             and self.terrain_at(x, y).walkable
@@ -123,6 +143,9 @@ class World:
         return node
 
     def remove_resource(self, x, y):
+        '''
+        Takes the resource off the tile and returns it.
+        '''
         return self.resources.pop((x, y), None)
 
     def advance(self, seconds):
@@ -142,10 +165,14 @@ class World:
         return steps
 
     def update(self, dt):
+        '''
+        Advances everything in the world by dt seconds.
+        '''
         # Imported here: the world package must not import the economy
         # at load time.
+        from simulation.agents.family import inherit
+        from simulation.agents.family import update as families
         from simulation.humanity.economy.credit import close, forget, watch_defaults
-        from simulation.agents.family import inherit, update as families
 
         self.time += dt
 
@@ -181,7 +208,8 @@ class World:
         # Imported here: institutions depend on the economy, which the
         # world package must not import at load time.
         from simulation.humanity.institutions import Institution, founders
-        from simulation.humanity.institutions.building import found as found_building, settle
+        from simulation.humanity.institutions.building import found as found_building
+        from simulation.humanity.institutions.building import settle
 
         # Once a second, the rulers who would gain from prices by
         # scarcity see whether they are strong enough to impose them.
@@ -222,7 +250,7 @@ class World:
         hx, hy = human.tile
         tiles = sorted(
             ((x, y) for y in range(self.height) for x in range(self.width) if self.empty_for_grave(x, y)),
-            key=lambda tile: ((tile[0] - hx) ** 2 + (tile[1] - hy) ** 2, tile[1], tile[0])
+            key=lambda tile: ((tile[0] - hx) ** 2 + (tile[1] - hy) ** 2, tile[1], tile[0]),
         )
 
         human.buried = True
@@ -237,9 +265,7 @@ class World:
         Dry land with no resource and no grave.
         '''
         return (
-            self.terrain_at(x, y) is not Terrain.WATER
-            and self.resource_at(x, y) is None
-            and (x, y) not in self.graves
+            self.terrain_at(x, y) is not Terrain.WATER and self.resource_at(x, y) is None and (x, y) not in self.graves
         )
 
     @property
@@ -257,7 +283,8 @@ class World:
         The numbers display names take, written as #12.
         '''
         return {
-            int(human.display_name[1:]) for human in self.humans
+            int(human.display_name[1:])
+            for human in self.humans
             if human.display_name and human.display_name[0] == '#' and human.display_name[1:].isdigit()
         }
 
@@ -277,9 +304,15 @@ class World:
         return f'#{id}'
 
     def human(self, id):
+        '''
+        The human with that number.
+        '''
         return next(human for human in self.humans if human.id == id)
 
     def humans_at(self, x, y):
+        '''
+        The humans standing on the tile.
+        '''
         return [human for human in self.humans if human.tile == (x, y)]
 
 

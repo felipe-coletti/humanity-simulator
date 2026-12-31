@@ -35,6 +35,7 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / 'scripts' / 'reference'
 STEP = 0.1
@@ -43,7 +44,20 @@ STEP = 0.1
 FINGERPRINT_SEED = 966467917
 FINGERPRINT_MINUTES = 30
 
-COUNTED = ('alive', 'humans', 'births', 'deaths', 'claims', 'built', 'conflicts', 'owners', 'trades', 'credit', 'store_goods', 'grave_takes')
+COUNTED = (
+    'alive',
+    'humans',
+    'births',
+    'deaths',
+    'claims',
+    'built',
+    'conflicts',
+    'owners',
+    'trades',
+    'credit',
+    'store_goods',
+    'grave_takes',
+)
 FIRSTS = ('institution', 'institution_built', 'bread_monopoly')
 
 
@@ -68,6 +82,7 @@ def _world(seed, christmas):
 
     if christmas:
         from simulation.mindsets.christmas import CHRISTMAS
+
         world.mindset = CHRISTMAS
 
     return world
@@ -79,13 +94,14 @@ def measure_world(seed, minutes=60, christmas=False):
     some, and what it holds at the end.
     '''
     world = _world(seed, christmas)
-    from simulation.world.events import Kind
     import simulation.agents.actions as actions
+    from simulation.world.events import Kind
 
     takings = Counter()
     take = getattr(actions, 'take', None)
 
     if take is not None:
+
         def counted(*args):
             taken = take(*args)
             takings['units'] += taken
@@ -172,8 +188,14 @@ def death_table(columns):
     '''
     width = max(len(name) for name, _ in columns) + 2
     rows = [' ' * 26 + ''.join(f'{name:>{width}}' for name, _ in columns)]
-    kinds = [('children, ' + cause, lambda d, c=cause: d['child'] and d['cause'] == c) for cause in ('hunger', 'thirst', 'conflict')]
-    kinds += [('grown, ' + cause, lambda d, c=cause: not d['child'] and d['cause'] == c) for cause in ('hunger', 'thirst', 'conflict')]
+    kinds = [
+        ('children, ' + cause, lambda d, c=cause: d['child'] and d['cause'] == c)
+        for cause in ('hunger', 'thirst', 'conflict')
+    ]
+    kinds += [
+        ('grown, ' + cause, lambda d, c=cause: not d['child'] and d['cause'] == c)
+        for cause in ('hunger', 'thirst', 'conflict')
+    ]
     kinds += [
         ('grown, free', lambda d: not d['child'] and d['free']),
         ('grown, free and homeless', lambda d: not d['child'] and d['free'] and d['homeless']),
@@ -197,6 +219,9 @@ def _measure_job(job):
 
 
 def measure_worlds(seeds, minutes=60, christmas=False, jobs=4):
+    '''
+    Measures the seeds in parallel, with their totals and shares.
+    '''
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         worlds = list(pool.map(_measure_job, [(seed, minutes, christmas) for seed in seeds]))
 
@@ -225,6 +250,9 @@ def shares(worlds):
 
 
 def totals(worlds):
+    '''
+    What the worlds add up to, and in how many each first happened.
+    '''
     result = {key: sum(world[key] for world in worlds) for key in COUNTED}
 
     for key in FIRSTS:
@@ -254,6 +282,9 @@ def story(minutes=120, christmas=False, scenario='lake'):
 
 
 def fingerprint():
+    '''
+    The number of lines and a hash of the first minutes of a story.
+    '''
     lines = story(FINGERPRINT_MINUTES, scenario=FINGERPRINT_SEED)[:-1]
 
     return f'{len(lines)} {hashlib.md5(chr(10).join(lines).encode()).hexdigest()}'
@@ -264,6 +295,9 @@ def _story_job(christmas):
 
 
 def everything(jobs=4):
+    '''
+    Everything the reference keeps: the stories and the worlds.
+    '''
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         stories = pool.map(_story_job, (False, True))
         ordinary = measure_worlds(range(1, 17), jobs=jobs)
@@ -300,7 +334,11 @@ def share_table(columns):
     '''
     names = list(dict.fromkeys(name for _, values in columns for name in values))
     width = max(len(name) for name, _ in columns) + 2
-    rows = [' ' * 22 + ''.join(f'{name:>{width}}' for name, _ in columns) + (f'{"change":>{width}}' if len(columns) == 2 else '')]
+    rows = [
+        ' ' * 22
+        + ''.join(f'{name:>{width}}' for name, _ in columns)
+        + (f'{"change":>{width}}' if len(columns) == 2 else '')
+    ]
 
     for name in names:
         values = [shares.get(name, 0.0) for _, shares in columns]
@@ -385,6 +423,9 @@ def check(jobs=4):
 
 
 def main(argv=None):
+    '''
+    Runs the command given.
+    '''
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     commands = parser.add_subparsers(dest='command', required=True)
 

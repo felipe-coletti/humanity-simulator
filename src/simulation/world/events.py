@@ -11,6 +11,10 @@ from enum import Enum
 
 
 class Kind(Enum):
+    '''
+    Kinds of event the world records.
+    '''
+
     # Economy.
     TRADE = 'trade'
     CREDIT_SALE = 'credit sale'
@@ -55,17 +59,28 @@ class Kind(Enum):
 
 @dataclass(frozen=True)
 class Event:
+    '''
+    Something that happened, when, and to whom.
+    '''
+
     time: float
     kind: Kind
     data: dict = field(default_factory=dict)
 
 
 class Events:
+    '''
+    The world's events, oldest first, and how many of each kind.
+    '''
+
     def __init__(self):
         self._events = []
         self._counts = Counter()
 
     def record(self, time, kind, **data):
+        '''
+        Records an event and returns it.
+        '''
         event = Event(time, kind, data)
         self._events.append(event)
         self._counts[kind] += 1
@@ -73,9 +88,15 @@ class Events:
         return event
 
     def count(self, kind):
+        '''
+        How many events of the kind happened.
+        '''
         return self._counts[kind]
 
     def of(self, kind):
+        '''
+        The events of the kind, oldest first.
+        '''
         return [event for event in self._events if event.kind is kind]
 
     def since(self, index):

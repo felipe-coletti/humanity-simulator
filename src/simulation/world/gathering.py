@@ -9,22 +9,10 @@ from simulation.world.resources import ResourceKind
 
 
 # Seconds of work for one gathering.
-GATHER_SECONDS = {
-    Item.WATER: 1.0,
-    Item.WHEAT: 2.0,
-    Item.STONE: 3.0,
-    Item.WOOD: 4.0,
-    Item.FLOWER: 1.0
-}
+GATHER_SECONDS = {Item.WATER: 1.0, Item.WHEAT: 2.0, Item.STONE: 3.0, Item.WOOD: 4.0, Item.FLOWER: 1.0}
 
 # Units one gathering yields.
-YIELD = {
-    Item.WATER: 2,
-    Item.WHEAT: 2,
-    Item.STONE: 1,
-    Item.WOOD: 3,
-    Item.FLOWER: 1
-}
+YIELD = {Item.WATER: 2, Item.WHEAT: 2, Item.STONE: 1, Item.WOOD: 3, Item.FLOWER: 1}
 
 # Resource each item comes from. Water comes from the terrain instead:
 # it is gathered from a tile next to water.
@@ -32,11 +20,14 @@ SOURCES = {
     Item.WHEAT: ResourceKind.WHEAT,
     Item.STONE: ResourceKind.STONE,
     Item.WOOD: ResourceKind.TREE,
-    Item.FLOWER: ResourceKind.FLOWER
+    Item.FLOWER: ResourceKind.FLOWER,
 }
 
 
 def can_gather(world, x, y, item):
+    '''
+    Whether the item can be gathered on the tile.
+    '''
     if item is Item.WATER:
         return world.in_bounds(x, y) and world.next_to_water(x, y)
 

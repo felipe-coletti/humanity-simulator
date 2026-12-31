@@ -14,7 +14,7 @@ COLORS = (
     (220, 130, 60),
     (72, 170, 160),
     (200, 110, 160),
-    (120, 160, 80)
+    (120, 160, 80),
 )
 
 FILL_ALPHA = 56
@@ -23,11 +23,14 @@ EDGES = (
     ((0, -1), lambda px, py: ((px, py), (px + TILE_SIZE - 1, py))),
     ((0, 1), lambda px, py: ((px, py + TILE_SIZE - 1), (px + TILE_SIZE - 1, py + TILE_SIZE - 1))),
     ((-1, 0), lambda px, py: ((px, py), (px, py + TILE_SIZE - 1))),
-    ((1, 0), lambda px, py: ((px + TILE_SIZE - 1, py), (px + TILE_SIZE - 1, py + TILE_SIZE - 1)))
+    ((1, 0), lambda px, py: ((px + TILE_SIZE - 1, py), (px + TILE_SIZE - 1, py + TILE_SIZE - 1))),
 )
 
 
 def territory_color(territory):
+    '''
+    The color a territory is drawn in.
+    '''
     return COLORS[territory.id % len(COLORS)]
 
 
@@ -56,6 +59,9 @@ class TerritoryRenderer:
         return self._fills[color]
 
     def draw(self, canvas, world, camera, visible):
+        '''
+        Draws the territories on the visible tiles.
+        '''
         left, top, right, bottom = visible
 
         for y in range(max(0, top), min(world.height, bottom)):

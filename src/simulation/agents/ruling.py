@@ -2,25 +2,25 @@
 What rulers do for their land: guards, collecting debts, bread and wheat fields.
 '''
 
-from simulation.mindsets import bread_monopoly, decide
+from simulation.agents.common import (
+    ARMS,
+    ESCORT_DISTANCE,
+    SEED_REACH,
+    Goal,
+    richer_than,
+    stock_target,
+)
 from simulation.humanity.economy import Item
 from simulation.humanity.economy.barter import choose_payment, tradable, trade
 from simulation.humanity.economy.credit import ally_of, balance, creditor, enforceable, overdue, postpone, settle
 from simulation.humanity.economy.prices import value
 from simulation.humanity.territory.conflict import guards_of, keeps
-from simulation.world.events import Kind
+from simulation.mindsets import bread_monopoly, decide
 from simulation.world.crafting import RECIPES
+from simulation.world.events import Kind
 from simulation.world.farming import can_plant, plant
 from simulation.world.pathfinding import find_path
 from simulation.world.resources import ResourceKind
-from simulation.agents.common import (
-    SEED_REACH,
-    ARMS,
-    ESCORT_DISTANCE,
-    Goal,
-    stock_target,
-    richer_than,
-)
 
 
 # Wheat plants a human wants for each one it feeds, itself included. A
@@ -30,6 +30,10 @@ PLANTS_PER_MOUTH = 1
 
 
 class Ruling:
+    '''
+    What a ruler and its guards do, and planting wheat.
+    '''
+
     def _escort(self, world):
         '''
         A guard stays near its ruler instead of working.
@@ -76,18 +80,20 @@ class Ruling:
         debtors = {}
 
         for human in overdue(world, territory):
-            if human is not self and self._sees(*human.tile) and human.employer != self.id and not ally_of(world, territory, human) and enforceable(world, territory, human):
+            if (
+                human is not self
+                and self._sees(*human.tile)
+                and human.employer != self.id
+                and not ally_of(world, territory, human)
+                and enforceable(world, territory, human)
+            ):
                 debtors.setdefault(human.tile, human)
 
         if not debtors:
             self.collect_from = None
             return False
 
-        near = {
-            (x + dx, y + dy): human
-            for (x, y), human in debtors.items()
-            for dx in (-1, 0, 1) for dy in (-1, 0, 1)
-        }
+        near = {(x + dx, y + dy): human for (x, y), human in debtors.items() for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
         path = find_path(world, self.tile, lambda x, y: (x, y) in near)
 
         if path is None:
@@ -113,7 +119,12 @@ class Ruling:
         debtor = next((h for h in world.humans if h.id == self.collect_from), None)
         self.collect_from = None
 
-        if territory is None or debtor is None or not debtor.alive or creditor(world, territory, debtor) is not territory:
+        if (
+            territory is None
+            or debtor is None
+            or not debtor.alive
+            or creditor(world, territory, debtor) is not territory
+        ):
             return True
 
         if abs(debtor.x - self.x) > 1.5 or abs(debtor.y - self.y) > 1.5:
@@ -165,9 +176,14 @@ class Ruling:
 
         guards = guards_of(world, self)
         workers = [
-            human for human in world.humans
-            if human.alive and human.employer == self.id and not human.armed and not human.defiant
-            and not human.child and not human.pregnant
+            human
+            for human in world.humans
+            if human.alive
+            and human.employer == self.id
+            and not human.armed
+            and not human.defiant
+            and not human.child
+            and not human.pregnant
         ]
 
         # The heir is armed first, stronger or not.
@@ -221,7 +237,9 @@ class Ruling:
 
         price = value(world, item)
 
-        if choose_payment(world, self.inventory, price, exclude=exclude) is None and not self._take_payment_here(world, price, exclude):
+        if choose_payment(world, self.inventory, price, exclude=exclude) is None and not self._take_payment_here(
+            world, price, exclude
+        ):
             return self._go_fetch_payment(world, price, exclude)
 
         path = find_path(world, self.tile, lambda x, y: (x, y) in stores)
@@ -247,7 +265,9 @@ class Ruling:
         if territory is None or self.tile != territory.door or item is None:
             return False
 
-        if not trade(world, self.inventory, territory.store, item, ARMS + (Item.SPEAR,), account=(territory, self), ruler=True):
+        if not trade(
+            world, self.inventory, territory.store, item, ARMS + (Item.SPEAR,), account=(territory, self), ruler=True
+        ):
             return False
 
         world.record(Kind.ARMS_BOUGHT, ruler=self.id, territory=territory.id, item=item)
@@ -304,10 +324,7 @@ class Ruling:
         if not reacting and not self._wheat_short(world, within):
             return False
 
-        field = sum(
-            1 for (x, y), node in world.resources.items()
-            if node.kind is ResourceKind.WHEAT and within(x, y)
-        )
+        field = sum(1 for (x, y), node in world.resources.items() if node.kind is ResourceKind.WHEAT and within(x, y))
 
         has_seed = self.seeds > 0 and self.inventory.has(Item.WHEAT)
         has_spare = self.inventory.has(Item.WHEAT) and self._supply('satiety') > self._reserve('satiety', world)
@@ -319,7 +336,12 @@ class Ruling:
             if territory.store.count(Item.WHEAT) <= stock_target(world, Item.WHEAT):
                 # Reacting, with no wheat of their own and none free to
                 # gather, rulers buy seeds from the free.
-                if reacting and field == 0 and not territory.store.has(Item.WHEAT) and self._gather_path(Item.WHEAT, world) is None:
+                if (
+                    reacting
+                    and field == 0
+                    and not territory.store.has(Item.WHEAT)
+                    and self._gather_path(Item.WHEAT, world) is None
+                ):
                     return self._go_buy_seeds(world)
 
                 return False
@@ -334,7 +356,12 @@ class Ruling:
 
         # Fertilizer first, for a ruler: made from two flowers, taken from
         # the store or, with flowers in its land, gathered for it.
-        if own is not None and decide(world, self, 'uses_flowers') and not self.inventory.has(Item.FERTILIZER) and self._get_fertilizer(world, own):
+        if (
+            own is not None
+            and decide(world, self, 'uses_flowers')
+            and not self.inventory.has(Item.FERTILIZER)
+            and self._get_fertilizer(world, own)
+        ):
             return True
 
         # Only tiles it saw empty, as far as it remembers; one taken
@@ -453,13 +480,23 @@ class Ruling:
         price = value(world, Item.WHEAT)
         has_richer = any(self.inventory.has(item) for item in richer_than(Item.WHEAT))
 
-        if not has_richer and choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None and not self._take_payment_here(world, price, (Item.WHEAT,)):
+        if (
+            not has_richer
+            and choose_payment(world, self.inventory, price, exclude=(Item.WHEAT,)) is None
+            and not self._take_payment_here(world, price, (Item.WHEAT,))
+        ):
             return self._go_fetch_payment(world, price, (Item.WHEAT,))
 
         sellers = {}
 
         for human in world.humans:
-            if human is not self and human.alive and self._sees(*human.tile) and human._free(world) and self._seed_payment(world, human):
+            if (
+                human is not self
+                and human.alive
+                and self._sees(*human.tile)
+                and human._free(world)
+                and self._seed_payment(world, human)
+            ):
                 sellers.setdefault(human.tile, human)
 
         if not sellers:
@@ -559,7 +596,12 @@ class Ruling:
         rival = territory is not None and Item.WHEAT not in territory.items
 
         # A mindset may keep the rulers from so much as thinking of it.
-        if rival and world.territories.ruled(Item.WHEAT) and world.bread_monopoly is None and decide(world, None, 'keeps_bread_monopoly'):
+        if (
+            rival
+            and world.territories.ruled(Item.WHEAT)
+            and world.bread_monopoly is None
+            and decide(world, None, 'keeps_bread_monopoly')
+        ):
             world.bread_monopoly = world.time
             world.record(Kind.BREAD_MONOPOLY, ruler=self.id)
 

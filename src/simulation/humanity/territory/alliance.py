@@ -7,6 +7,9 @@ alliance lasts while both heirs live.
 
 
 def allied(world, a, b):
+    '''
+    Whether the two are allies: kin in one line.
+    '''
     if a is None or b is None or a is b or not a.alive or not b.alive:
         return False
 
@@ -25,4 +28,7 @@ def allied(world, a, b):
 
 
 def one_line(parent, child):
+    '''
+    Whether the first is a parent of the second.
+    '''
     return parent.id in (child.mother, child.father)

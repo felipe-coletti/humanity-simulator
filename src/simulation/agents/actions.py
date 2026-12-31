@@ -4,33 +4,37 @@ Walking, gathering, making and arriving where a goal leads.
 
 import math
 
-from simulation.humanity.territory.buildings import bring_wood, room
+from simulation.agents.common import (
+    ARMS,
+    ARRIVAL_SPARE,
+    HYDRATION_DECAY,
+    NOURISHMENT,
+    PREGNANCY_DEMAND,
+    REST_SECONDS,
+    SATIETY_DECAY,
+    SOURCES,
+    WALK_SPEED,
+    Facing,
+    Goal,
+)
 from simulation.humanity.economy import CARRY_CAPACITY, Inventory, Item
 from simulation.humanity.economy.credit import creditor, settle
 from simulation.humanity.economy.prices import value
+from simulation.humanity.territory.buildings import bring_wood, room
 from simulation.humanity.territory.rules import claimable_source, is_source, may_claim, may_extend, may_gather
-from simulation.world.events import Kind
 from simulation.world.crafting import RECIPES, can_craft, craft
+from simulation.world.events import Kind
 from simulation.world.gathering import GATHER_SECONDS, can_gather, gather
 from simulation.world.graves import TAKE_SECONDS, take
 from simulation.world.pathfinding import NEIGHBORS, find_path
 from simulation.world.terrain import Terrain
-from simulation.agents.common import (
-    HYDRATION_DECAY,
-    PREGNANCY_DEMAND,
-    SATIETY_DECAY,
-    ARRIVAL_SPARE,
-    NOURISHMENT,
-    SOURCES,
-    ARMS,
-    WALK_SPEED,
-    REST_SECONDS,
-    Goal,
-    Facing,
-)
 
 
 class Actions:
+    '''
+    What a human does once it reaches where it was going.
+    '''
+
     def _be_child(self, world):
         '''
         A child follows whoever raises it. With no one, it gathers what
@@ -78,7 +82,9 @@ class Actions:
         if for_ruler is None:
             for_ruler = self.restocking
 
-        return can_gather(world, x, y, item) and (may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y))
+        return can_gather(world, x, y, item) and (
+            may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y)
+        )
 
     def _may_target(self, world, x, y, item, for_ruler=None):
         '''
@@ -87,7 +93,9 @@ class Actions:
         if for_ruler is None:
             for_ruler = self.restocking
 
-        return self._believes_gatherable(world, x, y, item) and (may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y))
+        return self._believes_gatherable(world, x, y, item) and (
+            may_gather(world, self, x, y, for_ruler) or self._defies_at(world, x, y)
+        )
 
     def _gather_path(self, item, world):
         path = find_path(world, self.tile, lambda x, y: self._may_target(world, x, y, item))
@@ -218,25 +226,21 @@ class Actions:
         if self.goal is Goal.ARM:
             self._buy_arms(world)
 
-        if self.goal is Goal.COLLECT and not self._seize(world):
-            # The debtor walked away: follow them.
-            if self._go_collect(world):
-                return
+        # The debtor walked away: follow them.
+        if self.goal is Goal.COLLECT and not self._seize(world) and self._go_collect(world):
+            return
 
-        if self.goal is Goal.CHALLENGE and self._challenge(world) is None:
-            # The ruler walked away: follow them.
-            if self._go_challenge(world):
-                return
+        # The ruler walked away: follow them.
+        if self.goal is Goal.CHALLENGE and self._challenge(world) is None and self._go_challenge(world):
+            return
 
-        if self.goal is Goal.SECRET and self._trade_in_secret(world) is None:
-            # The partner walked away: follow them.
-            if self._go_trade_in_secret(world):
-                return
+        # The partner walked away: follow them.
+        if self.goal is Goal.SECRET and self._trade_in_secret(world) is None and self._go_trade_in_secret(world):
+            return
 
-        if self.goal is Goal.SEEDS and self._buy_seeds(world) is None:
-            # The seller walked away: follow them.
-            if self._go_buy_seeds(world):
-                return
+        # The seller walked away: follow them.
+        if self.goal is Goal.SEEDS and self._buy_seeds(world) is None and self._go_buy_seeds(world):
+            return
 
         if self.goal is Goal.RAISE:
             self._deliver_wood(world)
@@ -252,13 +256,14 @@ class Actions:
 
         if self.goal is Goal.CLAIM and self.expanding and may_extend(world, self):
             self._grow(world, x, y)
-        elif self.goal is Goal.CLAIM and not self.expanding and claimable_source(world, x, y, self.target_item, self.id):
-            if may_claim(world, self):
-                territory = world.territories.claim(self.id, self.target_item, (x, y))
-                self.aspiring = False
+        elif (
+            self.goal is Goal.CLAIM and not self.expanding and claimable_source(world, x, y, self.target_item, self.id)
+        ) and may_claim(world, self):
+            territory = world.territories.claim(self.id, self.target_item, (x, y))
+            self.aspiring = False
 
-                if territory is not None:
-                    world.record(Kind.CLAIM, ruler=self.id, territory=territory.id, item=self.target_item)
+            if territory is not None:
+                world.record(Kind.CLAIM, ruler=self.id, territory=territory.id, item=self.target_item)
 
         # The target was gone (someone else harvested it first): a short
         # rest, then the human decides again.
@@ -351,7 +356,13 @@ class Actions:
         # Water does not run out: keep filling up while there is room.
         wants_more = item is Item.WATER and self.inventory.count(item) < self._reserve('hydration', world)
 
-        if added and wants_more and not self.from_grave and self.inventory.space > 0 and self._may_gather_at(world, x, y, item):
+        if (
+            added
+            and wants_more
+            and not self.from_grave
+            and self.inventory.space > 0
+            and self._may_gather_at(world, x, y, item)
+        ):
             self.work_time = GATHER_SECONDS[item]
             return
 

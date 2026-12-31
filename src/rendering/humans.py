@@ -1,7 +1,7 @@
 import pygame
 
-from settings import TILE_SIZE
 from rendering.sprites import tile_anchor
+from settings import TILE_SIZE
 from simulation.agents.common import Facing
 
 
@@ -34,7 +34,9 @@ CHILD_WIDTH = 4
 CHILD_HEIGHT = 7
 
 
-def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=0.0, color=None, focus=False, spear=True, ring=None):
+def draw_human(
+    canvas, human, camera, sprites, outline=None, upright=None, time=0.0, color=None, focus=False, spear=True, ring=None
+):
     '''
     outline: of the rectangle, for a ruler or a worker that of the
     territory, white in focus.
@@ -93,7 +95,7 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
         Facing.DOWN: pygame.Rect(inner.left, inner.top + 2, inner.width, 2),
         Facing.LEFT: pygame.Rect(inner.left, inner.top + 1, 1, 3),
         Facing.RIGHT: pygame.Rect(inner.right - 1, inner.top + 1, 1, 3),
-        Facing.UP: None
+        Facing.UP: None,
     }[human.facing]
 
     if front is not None:
@@ -102,7 +104,9 @@ def draw_human(canvas, human, camera, sprites, outline=None, upright=None, time=
     pygame.draw.rect(canvas, outline, rect, 1)
 
     if spear:
-        _spear(canvas, human, sprites, rect, base_y, (rect.right if _hand_side(human) > 0 else rect.left, base_y), upright)
+        _spear(
+            canvas, human, sprites, rect, base_y, (rect.right if _hand_side(human) > 0 else rect.left, base_y), upright
+        )
 
 
 def _hand_side(human):
@@ -140,9 +144,6 @@ def _spear(canvas, human, sprites, rect, base_y, foot, upright, shift=0):
 
         spear = sprites.spears[human.facing.name.lower()]
 
-        if human.facing is Facing.LEFT:
-            spear_x = rect.left - spear.get_width() + 4 + shift
-        else:
-            spear_x = rect.right - 4 - shift
+        spear_x = rect.left - spear.get_width() + 4 + shift if human.facing is Facing.LEFT else rect.right - 4 - shift
 
         canvas.blit(spear, (spear_x, base_y - spear.get_height()))

@@ -298,7 +298,7 @@ class Game:
     def _continue(self, path):
         try:
             world, history = storage.load_game(path)
-        except Exception:
+        except storage.UNREADABLE:
             self.menu.notice(tr('this game could not be opened'))
             return
 

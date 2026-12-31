@@ -113,7 +113,7 @@ class Save:
             self.saved_at = header['saved_at']
             self.label = header['label']
             self.readable = header['version'] == SAVE_VERSION
-        except Exception:
+        except UNREADABLE:
             self.time, self.saved_at, self.label, self.readable = 0.0, path.stat().st_mtime, self.name, False
 
 
@@ -146,6 +146,21 @@ def save_game(name, world, history, label):
     partial.replace(path)
 
     return path
+
+
+# What reading a save that is broken, cut short or from another version of
+# the game can raise.
+UNREADABLE = (
+    OSError,
+    EOFError,
+    pickle.UnpicklingError,
+    AttributeError,
+    ImportError,
+    IndexError,
+    KeyError,
+    TypeError,
+    ValueError,
+)
 
 
 def load_game(path):

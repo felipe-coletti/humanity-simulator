@@ -671,3 +671,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-29 | Tests that run a whole world run at least 20 minutes of it. |
 | 2026-12-29 | A free human left without a home and then freed again from a ruler counts its time without one from then, and settles again; before, it never did. |
 | 2026-12-31 | The market sprite is symmetric: the left post had its light and dark wood swapped on three rows. |
+| 2026-12-31 | A published release gets the game built for Windows, macOS and Linux, a single executable zipped for each, attached by a workflow. |

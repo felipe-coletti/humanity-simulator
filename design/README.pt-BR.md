@@ -671,3 +671,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-29 | Os testes que rodam um mundo inteiro rodam pelo menos 20 minutos dele. |
 | 2026-12-29 | Um humano livre que ficou sem casa e depois volta a ser livre de um governante conta o tempo sem casa a partir daí e se assenta de novo; antes, nunca se assentava. |
 | 2026-12-31 | O sprite do mercado é simétrico: a coluna da esquerda tinha a madeira clara e a escura trocadas em três linhas. |
+| 2026-12-31 | Uma release publicada recebe o jogo gerado para Windows, macOS e Linux, um executável único compactado para cada, anexado por um workflow. |

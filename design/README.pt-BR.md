@@ -670,3 +670,4 @@ Por isso o jogador não interfere. É a única consciência no mapa, e seu papel
 | 2026-12-29 | A reserva conta uma unidade a mais de comida e de água para cada criança criada, e no Natal quem cria volta a uma criança com fome ou sede fora de alcance. No Natal as crianças mortas caíram de 9 para 6; num dia comum ainda morrem 35, 26 de sede, a maioria com quem as cria fora de alcance: cuidar em qualquer dia é a questão aberta. |
 | 2026-12-29 | Os testes que rodam um mundo inteiro rodam pelo menos 20 minutos dele. |
 | 2026-12-29 | Um humano livre que ficou sem casa e depois volta a ser livre de um governante conta o tempo sem casa a partir daí e se assenta de novo; antes, nunca se assentava. |
+| 2026-12-31 | O sprite do mercado é simétrico: a coluna da esquerda tinha a madeira clara e a escura trocadas em três linhas. |

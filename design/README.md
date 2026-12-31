@@ -670,3 +670,4 @@ That is why the player does not intervene. It is the only consciousness on the m
 | 2026-12-29 | The reserve counts one more unit of food and water for each child raised, and on Christmas a raiser goes back to a hungry or thirsty child out of reach. On Christmas children who died went from 9 to 6; on an ordinary day 35 still die, 26 of thirst, most with their raiser out of reach: caring on any day is the open question. |
 | 2026-12-29 | Tests that run a whole world run at least 20 minutes of it. |
 | 2026-12-29 | A free human left without a home and then freed again from a ruler counts its time without one from then, and settles again; before, it never did. |
+| 2026-12-31 | The market sprite is symmetric: the left post had its light and dark wood swapped on three rows. |
